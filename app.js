@@ -358,6 +358,15 @@ function renderAllBranches() {
 
               <div class="branch-cta-area">
                 <div class="branch-cta-buttons">
+                  <button
+                    type="button"
+                    class="btn btn-preview-toggle btn-md"
+                    data-toggle-preview="${escapeHtml(branch.id)}"
+                    aria-expanded="false"
+                    aria-controls="stage-${escapeHtml(branch.id)}"
+                  >
+                    👁 Ver vista previa interactiva
+                  </button>
                   <a
                     href="./demo.html?branch=${encodeURIComponent(branch.id)}"
                     class="btn btn-amber btn-md"
@@ -381,11 +390,11 @@ function renderAllBranches() {
                     ${escapeHtml(branch.ctaText)} →
                   </a>
                 </div>
-                <span class="cta-note">Demo en memoria · Sin registro en base de datos</span>
+                <span class="cta-note">Vista previa cerrada por defecto · Demos en memoria sin base de datos</span>
               </div>
             </div>
 
-            <div class="branch-stage">
+            <div class="branch-stage" id="stage-${escapeHtml(branch.id)}" hidden>
               <div class="stage-toolbar">
                 <div class="stage-title-wrap">
                   <span class="live-chip">
@@ -415,6 +424,13 @@ function renderAllBranches() {
                   >
                     Realizar demo ↗
                   </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-dark btn-sm"
+                    data-close-preview="${escapeHtml(branch.id)}"
+                  >
+                    ✕ Ocultar
+                  </button>
                 </div>
               </div>
 
@@ -426,6 +442,40 @@ function renderAllBranches() {
       `;
     })
     .join("");
+
+  // Bind interactive preview open/close toggles (closed by default)
+  const setPreviewOpen = (branchId, shouldOpen) => {
+    const card = document.querySelector(`.branch-card[data-branch-id="${branchId}"]`);
+    const stage = document.getElementById(`stage-${branchId}`);
+    const toggleBtn = document.querySelector(`[data-toggle-preview="${branchId}"]`);
+    if (!card || !stage || !toggleBtn) return;
+
+    card.classList.toggle("is-preview-open", shouldOpen);
+    stage.hidden = !shouldOpen;
+    toggleBtn.setAttribute("aria-expanded", String(shouldOpen));
+    toggleBtn.classList.toggle("is-open", shouldOpen);
+    toggleBtn.textContent = shouldOpen
+      ? "✕ Ocultar vista previa"
+      : "👁 Ver vista previa interactiva";
+
+    if (shouldOpen && window.innerWidth <= 1020) {
+      stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
+  document.querySelectorAll("[data-toggle-preview]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.togglePreview;
+      const isCurrentlyOpen = btn.getAttribute("aria-expanded") === "true";
+      setPreviewOpen(id, !isCurrentlyOpen);
+    });
+  });
+
+  document.querySelectorAll("[data-close-preview]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setPreviewOpen(btn.dataset.closePreview, false);
+    });
+  });
 
   // Bind media/sim tabs if Cloudinary media is configured
   document.querySelectorAll("[data-media-switcher]").forEach((switcher) => {
