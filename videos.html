@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Videos Demo · EnlacApp</title>
+    <meta
+      name="description"
+      content="Mira las demos en video automatizadas de los 5 modelos de EnlacApp: captura automática de datos ficticios, gráficas en vivo y resultados finales paso a paso."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="./assets/logo-enlacapp.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./videos.css" />
+    <link rel="stylesheet" href="./mascot.css" />
+  </head>
+  <body class="videos-body">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="./index.html" class="brand-link" aria-label="EnlacApp Inicio">
+          <img
+            id="videoHeaderLogo"
+            src="./assets/logo-enlacapp.png"
+            alt="EnlacApp Logo"
+            class="brand-logo"
+          />
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="./index.html#soluciones">Soluciones</a>
+          <a href="./demo.html">Demos</a>
+          <a href="./videos.html" aria-current="page" style="color: var(--primary-blue);">
+            Videos Demo
+          </a>
+          <a href="./terminos.html">Términos y Condiciones</a>
+        </nav>
+
+        <div class="header-actions">
+          <a id="openInteractiveDemoBtn" href="./demo.html" class="btn btn-soft btn-sm">
+            ⚡ Probarlo yo mismo
+          </a>
+          <a
+            id="videoWhatsappBtn"
+            href="https://wa.me/584145732553"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-sm"
+          >
+            Cotizar
+          </a>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuToggle"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Menú móvil" hidden>
+        <div class="container mobile-drawer-inner">
+          <a href="./index.html">🏠 Portafolio Principal</a>
+          <a href="./demo.html">⚡ Laboratorio de Demos</a>
+          <a href="./videos.html">🎬 Videos Demo</a>
+          <a href="./terminos.html">🛡 Términos y Condiciones</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="videos-main">
+      <div class="container">
+        <!-- Cabecera de la pestaña Videos Demo -->
+        <section class="videos-intro">
+          <div>
+            <span class="videos-kicker">🎬 Demostraciones Automáticas en Vivo · 5 Modelos</span>
+            <h1>Mira cómo trabaja cada sistema paso a paso</h1>
+            <p>
+              Cada demo reproduce automáticamente el ingreso de <strong>datos ficticios</strong>,
+              cambios de estatus y el resultado final en gráficos y tableros para que visualices
+              exactamente cómo quedaría tu operación.
+            </p>
+          </div>
+          <div class="videos-intro-actions">
+            <a id="heroTryInteractiveBtn" href="./demo.html" class="btn btn-amber btn-md">
+              ⚡ Abrir simulador interactivo
+            </a>
+          </div>
+        </section>
+
+        <!-- Layout: Reproductor Principal + Lista de los 5 Videos -->
+        <section class="cinema-layout">
+          <div class="cinema-player-wrap">
+            <!-- Marco del Reproductor de Video -->
+            <div class="cinema-frame" id="cinemaFrame">
+              <div class="cinema-topbar">
+                <div class="cinema-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="cinema-url-bar" id="cinemaTitleBar">
+                  REC ● 01 · JD Parfum — Catálogo, Carrito y Salidas
+                </div>
+                <span class="cinema-live-badge" id="cinemaStateBadge">REPRODUCIENDO</span>
+              </div>
+
+              <!-- Escenario animado tipo grabación de pantalla -->
+              <div class="cinema-viewport" id="cinemaViewport">
+                <div class="cinema-stage" id="cinemaStage"></div>
+                <div class="cinema-cursor" id="cinemaCursor" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                    <path
+                      d="M4 3L19 12L12.5 14L9.5 21L4 3Z"
+                      fill="#061830"
+                      stroke="#FFFFFF"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span class="cursor-ripple" id="cursorRipple"></span>
+                </div>
+              </div>
+
+              <!-- Barra de subtítulos explicativos sincronizados -->
+              <div class="cinema-caption-bar">
+                <span class="caption-step-pill" id="captionStepPill">Paso 1 / 5</span>
+                <p id="cinemaCaptionText">Iniciando demostración automática…</p>
+              </div>
+
+              <!-- Controles de reproducción estilo video -->
+              <div class="cinema-controls">
+                <div class="cinema-progress-track" id="cinemaProgressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="cinema-progress-fill" id="cinemaProgressFill"></div>
+                </div>
+
+                <div class="cinema-controls-row">
+                  <div class="cinema-btn-group">
+                    <button type="button" class="cinema-ctrl-btn is-primary" id="btnPlayPause" aria-label="Pausar o reproducir">
+                      ⏸ Pausar
+                    </button>
+                    <button type="button" class="cinema-ctrl-btn" id="btnReplay" aria-label="Reiniciar video">
+                      ↻ Reiniciar
+                    </button>
+                    <button type="button" class="cinema-ctrl-btn" id="btnSpeed" aria-label="Cambiar velocidad">
+                      1x
+                    </button>
+                  </div>
+
+                  <div class="cinema-time-group">
+                    <span class="cinema-timer" id="cinemaTimer">00:00 / 00:18</span>
+                    <button type="button" class="cinema-ctrl-btn" id="btnNextVideo">
+                      Siguiente demo →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Descripción + acciones del modelo en reproducción -->
+            <div class="video-active-details" id="videoActiveDetails"></div>
+          </div>
+
+          <!-- Lista de reproducción de los 5 modelos -->
+          <aside class="playlist-panel" aria-label="Lista de los 5 videos demo">
+            <div class="playlist-head">
+              <div>
+                <h2>Lista de 5 Modelos</h2>
+                <p>Selecciona cualquier sistema para ver su video automático.</p>
+              </div>
+              <label class="autoplay-toggle">
+                <input type="checkbox" id="autoplayNextToggle" checked />
+                <span>Auto</span>
+              </label>
+            </div>
+            <div class="playlist-items" id="videoPlaylist"></div>
+          </aside>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="footer-logo-badge">
+            <img src="./assets/logo-enlacapp.png" alt="EnlacApp" class="footer-logo" />
+          </div>
+          <p>Soluciones que se adaptan a tu forma exacta de trabajar</p>
+        </div>
+        <div class="footer-meta">
+          <span>Servicio remoto</span>
+          <span>·</span>
+          <a href="./index.html">Inicio</a>
+          <span>·</span>
+          <a href="./demo.html">Demos</a>
+          <span>·</span>
+          <a href="./videos.html">Videos Demo</a>
+          <span>·</span>
+          <a href="./terminos.html">Términos y Condiciones</a>
+          <span>·</span>
+          <span>© 2026 EnlacApp</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./videos.js"></script>
+    <script type="module" src="./mascot.js"></script>
+  </body>
+</html>

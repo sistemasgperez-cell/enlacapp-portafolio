@@ -4,12 +4,35 @@ const PAGE_TYPE = detectPageType();
 
 function detectPageType() {
   const path = window.location.pathname.toLowerCase();
+  if (path.includes("videos")) return "videos";
   if (path.includes("demo")) return "demo";
   if (path.includes("terminos")) return "terminos";
   return "home";
 }
 
 function getTourStops() {
+  if (PAGE_TYPE === "videos") {
+    return [
+      {
+        selector: "#cinemaFrame",
+        title: "Reproductor automático en vivo",
+        text: "Aquí ves paso a paso cómo el sistema registra datos ficticios y actualiza los resultados y gráficos sin que tengas que tocar nada.",
+        dock: "bottom-right",
+      },
+      {
+        selector: "#videoPlaylist",
+        title: "Lista de los 5 modelos",
+        text: "Elige cualquier modelo (Perfumería, Logística, Farmacia, ERP o Ferretería) para ver su video demo automático.",
+        dock: "bottom-left",
+      },
+      {
+        selector: "#heroTryInteractiveBtn",
+        title: "¿Quieres probarlo tú mismo?",
+        text: "Pulsa aquí para abrir el simulador interactivo y jugar libremente con tus propios datos ficticios.",
+        dock: "bottom-right",
+      },
+    ];
+  }
   if (PAGE_TYPE === "demo") {
     return [
       {
@@ -146,6 +169,11 @@ function initMascotGuide() {
           PAGE_TYPE !== "demo"
             ? `<a class="enlaceapp-quick-link" href="./demo.html"><span>⚡ Ir al Laboratorio de Demos</span><span>→</span></a>`
             : `<a class="enlaceapp-quick-link" href="./index.html"><span>🏠 Volver al Portafolio</span><span>→</span></a>`
+        }
+        ${
+          PAGE_TYPE !== "videos"
+            ? `<a class="enlaceapp-quick-link" href="./videos.html"><span>🎬 Ver Videos Demo (5 modelos)</span><span>→</span></a>`
+            : ""
         }
         <a class="enlaceapp-quick-link" href="./terminos.html"><span>🛡 Términos y alcance fiscal</span><span>→</span></a>
         <a class="enlaceapp-quick-link" href="${waHref}" target="_blank" rel="noopener noreferrer"><span>💬 Cotizar por WhatsApp</span><span>↗</span></a>

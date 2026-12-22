@@ -551,6 +551,10 @@ function renderBanner(branch) {
   if (topWa) topWa.href = waUrl;
   if (botWa) botWa.href = waUrl;
 
+  const videoUrl = `./videos.html?branch=${encodeURIComponent(branch.id)}`;
+  const topVideosBtn = document.getElementById("demoHeaderVideosBtn");
+  if (topVideosBtn) topVideosBtn.href = videoUrl;
+
   banner.innerHTML = `
     <div>
       <div class="demo-banner-meta">
@@ -559,6 +563,16 @@ function renderBanner(branch) {
       </div>
       <h1>${escapeHtml(prof.company)} — ${escapeHtml(branch.title)}</h1>
       <p>${escapeHtml(prof.nature)}</p>
+      <div style="margin-top:0.85rem;">
+        <a
+          href="${videoUrl}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-amber btn-sm"
+        >
+          🎬 Ver video de demo de este sistema ↗
+        </a>
+      </div>
     </div>
     <div class="banner-rubro-box">
       <span>Naturaleza del sistema</span>

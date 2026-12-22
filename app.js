@@ -365,6 +365,14 @@ function renderAllBranches() {
                     ⚡ Realizar demo
                   </a>
                   <a
+                    href="./videos.html?branch=${encodeURIComponent(branch.id)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-soft btn-md"
+                  >
+                    🎬 Ver video de demo
+                  </a>
+                  <a
                     href="${waHref}"
                     target="_blank"
                     rel="noopener noreferrer"
