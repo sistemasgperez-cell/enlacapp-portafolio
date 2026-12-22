@@ -390,7 +390,7 @@ function renderAllBranches() {
                     ${escapeHtml(branch.ctaText)} →
                   </a>
                 </div>
-                <span class="cta-note">Vista previa cerrada por defecto · Demos en memoria sin base de datos</span>
+                <span class="cta-note">Demos en memoria sin base de datos · En móvil la vista previa es compacta</span>
               </div>
             </div>
 
@@ -443,12 +443,16 @@ function renderAllBranches() {
     })
     .join("");
 
-  // Bind interactive preview open/close toggles (closed by default)
-  const setPreviewOpen = (branchId, shouldOpen) => {
+  // Bind interactive preview open/close toggles (open on desktop web, compact/closed on mobile)
+  const manualPreviewOverrides = new Set();
+
+  const setPreviewOpen = (branchId, shouldOpen, isUserAction = false) => {
     const card = document.querySelector(`.branch-card[data-branch-id="${branchId}"]`);
     const stage = document.getElementById(`stage-${branchId}`);
     const toggleBtn = document.querySelector(`[data-toggle-preview="${branchId}"]`);
     if (!card || !stage || !toggleBtn) return;
+
+    if (isUserAction) manualPreviewOverrides.add(branchId);
 
     card.classList.toggle("is-preview-open", shouldOpen);
     stage.hidden = !shouldOpen;
@@ -458,24 +462,36 @@ function renderAllBranches() {
       ? "✕ Ocultar vista previa"
       : "👁 Ver vista previa interactiva";
 
-    if (shouldOpen && window.innerWidth <= 1020) {
+    if (isUserAction && shouldOpen && window.innerWidth <= 1020) {
       stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
+  };
+
+  const syncDefaultPreviewsForViewport = () => {
+    const isDesktopWeb = window.innerWidth > 1020;
+    sortedBranches.forEach((b) => {
+      if (!manualPreviewOverrides.has(b.id)) {
+        setPreviewOpen(b.id, isDesktopWeb, false);
+      }
+    });
   };
 
   document.querySelectorAll("[data-toggle-preview]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.dataset.togglePreview;
       const isCurrentlyOpen = btn.getAttribute("aria-expanded") === "true";
-      setPreviewOpen(id, !isCurrentlyOpen);
+      setPreviewOpen(id, !isCurrentlyOpen, true);
     });
   });
 
   document.querySelectorAll("[data-close-preview]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setPreviewOpen(btn.dataset.closePreview, false);
+      setPreviewOpen(btn.dataset.closePreview, false, true);
     });
   });
+
+  syncDefaultPreviewsForViewport();
+  window.addEventListener("resize", syncDefaultPreviewsForViewport);
 
   // Bind media/sim tabs if Cloudinary media is configured
   document.querySelectorAll("[data-media-switcher]").forEach((switcher) => {
