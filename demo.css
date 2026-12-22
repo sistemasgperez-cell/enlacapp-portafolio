@@ -470,30 +470,11 @@
 
 .control-select,
 .shipment-status-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  padding-right: 2.5rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230056B3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.8rem center;
-  background-size: 16px;
+  padding-right: 1rem;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
   cursor: pointer;
-}
-
-.control-select::-ms-expand,
-.shipment-status-select::-ms-expand,
-.emit-output-panel select::-ms-expand {
-  display: none;
-}
-
-.control-select::picker-icon,
-.shipment-status-select::picker-icon,
-.emit-output-panel select::picker-icon {
-  display: none;
 }
 
 .control-select:focus,
@@ -710,13 +691,8 @@
 }
 
 .emit-output-panel select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 2.5rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.8rem center;
-  background-size: 16px;
+  padding-right: 1rem;
+  cursor: pointer;
 }
 
 .retail-bottom-grid {
@@ -852,7 +828,7 @@
 .shipment-status-select {
   width: 100%;
   min-height: 42px;
-  padding: 0.5rem 2.4rem 0.5rem 0.75rem;
+  padding: 0.5rem 0.9rem;
   border-radius: 11px;
   border: 1.5px solid rgba(0, 86, 179, 0.25);
   background-color: #f8fbff;
