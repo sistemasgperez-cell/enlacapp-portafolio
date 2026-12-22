@@ -13,7 +13,7 @@ function getTourStops() {
   if (PAGE_TYPE === "demo") {
     return [
       {
-        selector: "#demoSystemSelect",
+        selector: "#systemDropdownTrigger",
         title: "Cambia entre 5 sistemas distintos",
         text: "Usa esta lista desplegable para comparar cómo cada rubro (Perfumería, Logística, Farmacia, ERP y Ferretería) tiene su propia dinámica.",
         dock: "bottom-right",

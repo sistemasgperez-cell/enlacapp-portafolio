@@ -82,7 +82,54 @@
           <label for="demoSystemSelect" class="selector-label">
             Explorar sistema interactivo:
           </label>
-          <select id="demoSystemSelect" class="system-select" aria-label="Seleccionar sistema demo"></select>
+          <div class="custom-system-dropdown" id="customSystemDropdown">
+            <select
+              id="demoSystemSelect"
+              class="system-select sr-only-select"
+              aria-label="Seleccionar sistema demo"
+            ></select>
+            <button
+              type="button"
+              id="systemDropdownTrigger"
+              class="system-trigger-btn"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="systemDropdownMenu"
+            >
+              <span class="system-trigger-badge" id="systemTriggerBadge">01</span>
+              <span class="system-trigger-text">
+                <strong id="systemTriggerTitle">Cargando sistema…</strong>
+                <small id="systemTriggerSub">Rubro y modalidad</small>
+              </span>
+              <span class="system-trigger-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div class="system-sheet-backdrop" id="systemSheetBackdrop" hidden></div>
+            <div
+              class="system-dropdown-menu"
+              id="systemDropdownMenu"
+              role="listbox"
+              aria-label="Lista de los 5 sistemas interactivos"
+              hidden
+            >
+              <div class="system-sheet-handle" aria-hidden="true"></div>
+              <div class="system-sheet-header">
+                <div>
+                  <strong>Elige un sistema interactivo</strong>
+                  <small>5 industrias y dinámicas completamente distintas</small>
+                </div>
+                <button
+                  type="button"
+                  class="system-sheet-close"
+                  id="systemSheetClose"
+                  aria-label="Cerrar lista de sistemas"
+                >
+                  ✕
+                </button>
+              </div>
+              <div class="system-options-list" id="systemOptionsList"></div>
+            </div>
+          </div>
         </div>
 
         <div class="demo-utility-actions">

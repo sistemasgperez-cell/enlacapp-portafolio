@@ -397,6 +397,11 @@ function applySiteConfig() {
 
 function populateSystemDropdown() {
   const select = document.getElementById("demoSystemSelect");
+  const trigger = document.getElementById("systemDropdownTrigger");
+  const menu = document.getElementById("systemDropdownMenu");
+  const backdrop = document.getElementById("systemSheetBackdrop");
+  const closeBtn = document.getElementById("systemSheetClose");
+  const optionsList = document.getElementById("systemOptionsList");
   if (!select) return;
 
   select.innerHTML = sortedBranches
@@ -408,12 +413,109 @@ function populateSystemDropdown() {
     })
     .join("");
 
-  select.addEventListener("change", (e) => {
-    activeBranchId = e.target.value;
+  const selectSystem = (branchId) => {
+    activeBranchId = branchId;
+    select.value = branchId;
     const url = new URL(window.location.href);
     url.searchParams.set("branch", activeBranchId);
     window.history.replaceState({}, "", url);
+    closeSheet();
     renderActiveSystem();
+  };
+
+  const openSheet = () => {
+    if (!menu || !trigger) return;
+    menu.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    if (window.innerWidth <= 720) {
+      document.body.style.overflow = "hidden";
+    }
+  };
+
+  const closeSheet = () => {
+    if (!menu || !trigger) return;
+    menu.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  };
+
+  if (optionsList) {
+    optionsList.innerHTML = sortedBranches
+      .map((b) => {
+        const prof = SYSTEM_PROFILES[b.id];
+        return `
+          <button
+            type="button"
+            class="system-option-item ${b.id === activeBranchId ? "is-selected" : ""}"
+            role="option"
+            aria-selected="${b.id === activeBranchId ? "true" : "false"}"
+            data-pick-system="${escapeHtml(b.id)}"
+          >
+            <span class="system-option-num">0${b.order}</span>
+            <span class="system-option-copy">
+              <strong>${escapeHtml(prof.company)} · ${escapeHtml(b.category)}</strong>
+              <span>${escapeHtml(prof.nature)}</span>
+            </span>
+            <span class="system-option-check" aria-hidden="true">${
+              b.id === activeBranchId ? "✓" : ""
+            }</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    optionsList.addEventListener("click", (e) => {
+      const item = e.target.closest("[data-pick-system]");
+      if (!item) return;
+      selectSystem(item.dataset.pickSystem);
+    });
+  }
+
+  trigger?.addEventListener("click", () => {
+    if (menu?.hidden) openSheet();
+    else closeSheet();
+  });
+
+  backdrop?.addEventListener("click", closeSheet);
+  closeBtn?.addEventListener("click", closeSheet);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu && !menu.hidden) closeSheet();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      menu &&
+      !menu.hidden &&
+      window.innerWidth > 720 &&
+      !e.target.closest("#customSystemDropdown")
+    ) {
+      closeSheet();
+    }
+  });
+
+  select.addEventListener("change", (e) => {
+    selectSystem(e.target.value);
+  });
+}
+
+function syncCustomSystemDropdown(branch) {
+  const prof = SYSTEM_PROFILES[branch.id];
+  const badge = document.getElementById("systemTriggerBadge");
+  const title = document.getElementById("systemTriggerTitle");
+  const sub = document.getElementById("systemTriggerSub");
+  if (badge) badge.textContent = `0${branch.order}`;
+  if (title) title.textContent = `${prof.company} · ${branch.category}`;
+  if (sub) sub.textContent = prof.rubro;
+
+  document.querySelectorAll("[data-pick-system]").forEach((btn) => {
+    const isSelected = btn.dataset.pickSystem === branch.id;
+    btn.classList.toggle("is-selected", isSelected);
+    btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+    const chk = btn.querySelector(".system-option-check");
+    if (chk) chk.textContent = isSelected ? "✓" : "";
   });
 }
 
@@ -992,7 +1094,7 @@ function renderLogisticsSystem(branch, root) {
                     </div>
                   </div>
                   <select
-                    class="shipment-status-select"
+                    class="shipment-status-select is-status-${escapeHtml(s.status)}"
                     data-log-change-status="${escapeHtml(s.id)}"
                     aria-label="Cambiar estatus de ${escapeHtml(s.id)}"
                   >
@@ -1855,6 +1957,7 @@ function renderActiveSystem() {
 
   const select = document.getElementById("demoSystemSelect");
   if (select && select.value !== branch.id) select.value = branch.id;
+  syncCustomSystemDropdown(branch);
 
   renderBanner(branch);
 
