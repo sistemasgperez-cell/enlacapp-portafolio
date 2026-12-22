@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Videos Demo · EnlacApp</title>
+    <title>Video Demo · EnlacApp</title>
     <meta
       name="description"
-      content="Mira las demos en video automatizadas de los 5 modelos de EnlacApp: captura automática de datos ficticios, gráficas en vivo y resultados finales paso a paso."
+      content="Video demo interactivo de EnlacApp: captura automática de datos ficticios, gráficos en vivo y modo pantalla completa / vista horizontal."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,7 +42,7 @@
 
         <div class="header-actions">
           <a id="openInteractiveDemoBtn" href="./demo.html" class="btn btn-soft btn-sm">
-            ⚡ Probarlo yo mismo
+            ⚡ Probarlo
           </a>
           <a
             id="videoWhatsappBtn"
@@ -78,28 +78,9 @@
 
     <main class="videos-main">
       <div class="container">
-        <!-- Cabecera de la pestaña Videos Demo -->
-        <section class="videos-intro">
-          <div>
-            <span class="videos-kicker">🎬 Demostraciones Automáticas en Vivo · 5 Modelos</span>
-            <h1>Mira cómo trabaja cada sistema paso a paso</h1>
-            <p>
-              Cada demo reproduce automáticamente el ingreso de <strong>datos ficticios</strong>,
-              cambios de estatus y el resultado final en gráficos y tableros para que visualices
-              exactamente cómo quedaría tu operación.
-            </p>
-          </div>
-          <div class="videos-intro-actions">
-            <a id="heroTryInteractiveBtn" href="./demo.html" class="btn btn-amber btn-md">
-              ⚡ Abrir simulador interactivo
-            </a>
-          </div>
-        </section>
-
-        <!-- Layout: Reproductor Principal + Lista de los 5 Videos -->
+        <!-- Reproductor principal compacto tipo YouTube (siempre cabe en pantalla móvil) -->
         <section class="cinema-layout">
           <div class="cinema-player-wrap">
-            <!-- Marco del Reproductor de Video -->
             <div class="cinema-frame" id="cinemaFrame">
               <div class="cinema-topbar">
                 <div class="cinema-dots" aria-hidden="true">
@@ -111,32 +92,57 @@
                 <span class="cinema-live-badge" id="cinemaStateBadge">REPRODUCIENDO</span>
               </div>
 
-              <!-- Escenario animado tipo grabación de pantalla -->
+              <!-- Lienzo 16:9 escalado proporcionalmente (nunca supera el alto de la pantalla móvil) -->
               <div class="cinema-viewport" id="cinemaViewport">
-                <div class="cinema-stage" id="cinemaStage"></div>
-                <div class="cinema-cursor" id="cinemaCursor" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <path
-                      d="M4 3L19 12L12.5 14L9.5 21L4 3Z"
-                      fill="#061830"
-                      stroke="#FFFFFF"
-                      stroke-width="1.8"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <span class="cursor-ripple" id="cursorRipple"></span>
+                <div class="cinema-canvas-scaler" id="cinemaCanvasScaler">
+                  <div class="cinema-stage" id="cinemaStage"></div>
+                  <div class="cinema-cursor" id="cinemaCursor" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                      <path
+                        d="M4 3L19 12L12.5 14L9.5 21L4 3Z"
+                        fill="#061830"
+                        stroke="#FFFFFF"
+                        stroke-width="1.8"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span class="cursor-ripple" id="cursorRipple"></span>
+                  </div>
+                </div>
+
+                <!-- Overlay final al terminar el video (sin pasar al siguiente automáticamente) -->
+                <div class="cinema-end-overlay" id="cinemaEndOverlay" hidden>
+                  <div class="cinema-end-card">
+                    <strong>✓ Demostración finalizada</strong>
+                    <p id="cinemaEndText">¿Quieres volver a verla o probar este sistema tú mismo?</p>
+                    <div class="cinema-end-actions">
+                      <button type="button" class="btn btn-amber btn-sm" id="btnOverlayReplay">
+                        ↻ Ver de nuevo
+                      </button>
+                      <a id="btnOverlayTryDemo" href="./demo.html" class="btn btn-primary btn-sm">
+                        ⚡ Probarlo yo mismo
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <!-- Barra de subtítulos explicativos sincronizados -->
+              <!-- Subtítulos sincronizados -->
               <div class="cinema-caption-bar">
                 <span class="caption-step-pill" id="captionStepPill">Paso 1 / 5</span>
                 <p id="cinemaCaptionText">Iniciando demostración automática…</p>
               </div>
 
-              <!-- Controles de reproducción estilo video -->
+              <!-- Controles estilo YouTube: Play/Pause, Reiniciar, Velocidad, Horizontal y Pantalla Completa -->
               <div class="cinema-controls">
-                <div class="cinema-progress-track" id="cinemaProgressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div
+                  class="cinema-progress-track"
+                  id="cinemaProgressTrack"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
                   <div class="cinema-progress-fill" id="cinemaProgressFill"></div>
                 </div>
 
@@ -146,7 +152,7 @@
                       ⏸ Pausar
                     </button>
                     <button type="button" class="cinema-ctrl-btn" id="btnReplay" aria-label="Reiniciar video">
-                      ↻ Reiniciar
+                      ↻
                     </button>
                     <button type="button" class="cinema-ctrl-btn" id="btnSpeed" aria-label="Cambiar velocidad">
                       1x
@@ -154,30 +160,41 @@
                   </div>
 
                   <div class="cinema-time-group">
-                    <span class="cinema-timer" id="cinemaTimer">00:00 / 00:18</span>
-                    <button type="button" class="cinema-ctrl-btn" id="btnNextVideo">
-                      Siguiente demo →
+                    <span class="cinema-timer" id="cinemaTimer">00:00 / 00:17</span>
+                    <button
+                      type="button"
+                      class="cinema-ctrl-btn"
+                      id="btnLandscape"
+                      aria-label="Ver en modo horizontal"
+                      title="Vista horizontal en pantalla completa"
+                    >
+                      ↻ Horizontal
+                    </button>
+                    <button
+                      type="button"
+                      class="cinema-ctrl-btn"
+                      id="btnFullscreen"
+                      aria-label="Pantalla completa"
+                      title="Pantalla completa"
+                    >
+                      ⛶
                     </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Descripción + acciones del modelo en reproducción -->
+            <!-- Descripción + acciones del video actual -->
             <div class="video-active-details" id="videoActiveDetails"></div>
           </div>
 
-          <!-- Lista de reproducción de los 5 modelos -->
-          <aside class="playlist-panel" aria-label="Lista de los 5 videos demo">
+          <!-- Otros modelos (cada uno se abre en su propia pestaña individual) -->
+          <aside class="playlist-panel" aria-label="Otros videos demo individuales">
             <div class="playlist-head">
               <div>
-                <h2>Lista de 5 Modelos</h2>
-                <p>Selecciona cualquier sistema para ver su video automático.</p>
+                <h2>Los 5 Videos Demo</h2>
+                <p>Cada modelo se reproduce individualmente en su propia pestaña.</p>
               </div>
-              <label class="autoplay-toggle">
-                <input type="checkbox" id="autoplayNextToggle" checked />
-                <span>Auto</span>
-              </label>
             </div>
             <div class="playlist-items" id="videoPlaylist"></div>
           </aside>

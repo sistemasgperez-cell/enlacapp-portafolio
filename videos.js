@@ -464,13 +464,16 @@ const VIDEO_CATALOG = [
   },
 ];
 
-/* ==================== Player Engine ==================== */
+/* ==================== Single-Video YouTube-Style Player Engine ==================== */
+const VIRTUAL_W = 840;
+const VIRTUAL_H = 472;
 const STEP_DURATION_MS = 3400;
 const SPEEDS = [1, 1.5, 2];
 
-let activeIndex = getInitialVideoIndex();
+const activeIndex = getInitialVideoIndex();
 let currentStep = 0;
 let isPlaying = true;
+let isEnded = false;
 let speedIdx = 0;
 let stepTimer = null;
 
@@ -490,20 +493,44 @@ function buildWhatsAppUrl(msg) {
   return `${SITE_CONFIG.contact.whatsappBaseUrl}?text=${encodeURIComponent(msg)}`;
 }
 
-function moveCursorToTarget(targetKey) {
+/* Dynamically scales the virtual 840x472 16:9 stage so mobile never exceeds viewport height */
+function fitCinemaCanvas() {
   const viewport = document.getElementById("cinemaViewport");
+  const scaler = document.getElementById("cinemaCanvasScaler");
+  if (!viewport || !scaler) return;
+
+  const vpW = viewport.clientWidth || 360;
+  const vpH = viewport.clientHeight || 202;
+  const scale = Math.min(vpW / VIRTUAL_W, vpH / VIRTUAL_H);
+  scaler.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+}
+
+/* Computes exact virtual coordinates inside 840x472 scaler (immune to scale & 90deg rotation) */
+function getVirtualCenter(el, root) {
+  let x = el.offsetWidth * 0.65;
+  let y = el.offsetHeight * 0.55;
+  let cur = el;
+  while (cur && cur !== root) {
+    x += cur.offsetLeft;
+    y += cur.offsetTop;
+    cur = cur.offsetParent;
+  }
+  return {
+    x: Math.max(20, Math.min(VIRTUAL_W - 36, x)),
+    y: Math.max(20, Math.min(VIRTUAL_H - 36, y)),
+  };
+}
+
+function moveCursorToTarget(targetKey) {
+  const scaler = document.getElementById("cinemaCanvasScaler");
   const cursor = document.getElementById("cinemaCursor");
   const ripple = document.getElementById("cursorRipple");
-  if (!viewport || !cursor) return;
+  if (!scaler || !cursor) return;
 
-  const targetEl = viewport.querySelector(`[data-v-target="${targetKey}"]`);
+  const targetEl = scaler.querySelector(`[data-v-target="${targetKey}"]`);
   if (!targetEl) return;
 
-  const vpRect = viewport.getBoundingClientRect();
-  const tRect = targetEl.getBoundingClientRect();
-  const x = Math.max(16, Math.min(vpRect.width - 34, tRect.left - vpRect.left + tRect.width * 0.65));
-  const y = Math.max(16, Math.min(vpRect.height - 34, tRect.top - vpRect.top + tRect.height * 0.55));
-
+  const { x, y } = getVirtualCenter(targetEl, scaler);
   cursor.style.left = `${x}px`;
   cursor.style.top = `${y}px`;
 
@@ -520,6 +547,8 @@ function renderStep() {
   const stepObj = video.steps[currentStep];
   const totalSteps = video.steps.length;
 
+  document.title = `Video 0${video.order} · ${video.company} — EnlacApp`;
+
   const stage = document.getElementById("cinemaStage");
   const titleBar = document.getElementById("cinemaTitleBar");
   const stepPill = document.getElementById("captionStepPill");
@@ -529,6 +558,8 @@ function renderStep() {
   const timerEl = document.getElementById("cinemaTimer");
   const stateBadge = document.getElementById("cinemaStateBadge");
   const playBtn = document.getElementById("btnPlayPause");
+  const endOverlay = document.getElementById("cinemaEndOverlay");
+  const endText = document.getElementById("cinemaEndText");
 
   if (titleBar) {
     titleBar.textContent = `REC ● 0${video.order} · ${video.company} — ${video.title}`;
@@ -552,18 +583,32 @@ function renderStep() {
   if (timerEl) timerEl.textContent = `${formatSec(elapsedSec)} / ${formatSec(totalSec)}`;
 
   if (stateBadge) {
-    stateBadge.textContent = isPlaying ? "REPRODUCIENDO" : "PAUSADO";
-    stateBadge.classList.toggle("is-paused", !isPlaying);
+    stateBadge.textContent = isEnded
+      ? "FINALIZADO"
+      : isPlaying
+      ? "REPRODUCIENDO"
+      : "PAUSADO";
+    stateBadge.classList.toggle("is-paused", !isPlaying && !isEnded);
+    stateBadge.classList.toggle("is-ended", isEnded);
   }
   if (playBtn) {
-    playBtn.textContent = isPlaying ? "⏸ Pausar" : "▶ Reproducir";
+    playBtn.textContent = isEnded
+      ? "↻ Repetir"
+      : isPlaying
+      ? "⏸ Pausar"
+      : "▶ Reproducir";
+  }
+
+  if (endOverlay) endOverlay.hidden = !isEnded;
+  if (endText) {
+    endText.textContent = `Has visto cómo funciona ${video.company}. Puedes repetir este video o probar el simulador interactivo.`;
   }
 
   const demoUrl = `./demo.html?branch=${encodeURIComponent(video.id)}`;
   const topTryBtn = document.getElementById("openInteractiveDemoBtn");
-  const heroTryBtn = document.getElementById("heroTryInteractiveBtn");
+  const overlayTryBtn = document.getElementById("btnOverlayTryDemo");
   if (topTryBtn) topTryBtn.href = demoUrl;
-  if (heroTryBtn) heroTryBtn.href = demoUrl;
+  if (overlayTryBtn) overlayTryBtn.href = demoUrl;
 
   const waUrl = buildWhatsAppUrl(
     branch?.ctaMessage || `Hola EnlacApp, vi el video demo de ${video.company} y quiero cotizar.`
@@ -585,7 +630,10 @@ function renderStep() {
     `;
   }
 
-  requestAnimationFrame(() => moveCursorToTarget(stepObj.target));
+  requestAnimationFrame(() => {
+    fitCinemaCanvas();
+    moveCursorToTarget(stepObj.target);
+  });
 }
 
 function scheduleNextStep() {
@@ -602,65 +650,148 @@ function scheduleNextStep() {
       renderStep();
       scheduleNextStep();
     } else {
-      const autoNext = document.getElementById("autoplayNextToggle")?.checked;
-      if (autoNext) {
-        selectVideo((activeIndex + 1) % VIDEO_CATALOG.length);
-      } else {
-        isPlaying = false;
-        renderStep();
-      }
+      // Stop cleanly at end of single video — NEVER auto-advance consecutively
+      isPlaying = false;
+      isEnded = true;
+      renderStep();
     }
   }, delay);
 }
 
-function selectVideo(index) {
-  activeIndex = ((index % VIDEO_CATALOG.length) + VIDEO_CATALOG.length) % VIDEO_CATALOG.length;
+function restartVideo() {
   currentStep = 0;
   isPlaying = true;
-  const video = VIDEO_CATALOG[activeIndex];
-  const url = new URL(window.location.href);
-  url.searchParams.set("branch", video.id);
-  window.history.replaceState({}, "", url);
-
-  renderPlaylist();
+  isEnded = false;
   renderStep();
   scheduleNextStep();
 }
 
+/* Each other video opens in its own dedicated browser tab (one video per tab) */
 function renderPlaylist() {
   const list = document.getElementById("videoPlaylist");
   if (!list) return;
-  list.innerHTML = VIDEO_CATALOG.map(
-    (v, idx) => `
-      <button type="button" class="playlist-card ${idx === activeIndex ? "is-active" : ""}" data-video-idx="${idx}">
-        <span class="playlist-thumb">${idx === activeIndex ? "▶" : `0${v.order}`}</span>
+  list.innerHTML = VIDEO_CATALOG.map((v, idx) => {
+    const isCurrent = idx === activeIndex;
+    const href = `./videos.html?branch=${encodeURIComponent(v.id)}`;
+    if (isCurrent) {
+      return `
+        <div class="playlist-card is-active" aria-current="true">
+          <span class="playlist-thumb">▶</span>
+          <span>
+            <strong>${v.company} · ${v.title}</strong>
+            <small>${v.rubro} · Reproduciendo en esta pestaña</small>
+          </span>
+          <span class="playlist-ext">Actual</span>
+        </div>
+      `;
+    }
+    return `
+      <a class="playlist-card" href="${href}" target="_blank" rel="noopener noreferrer">
+        <span class="playlist-thumb">0${v.order}</span>
         <span>
           <strong>${v.company} · ${v.title}</strong>
           <small>${v.rubro} · ${v.durationLabel}</small>
         </span>
-      </button>
-    `
-  ).join("");
+        <span class="playlist-ext" title="Abrir en pestaña individual">↗</span>
+      </a>
+    `;
+  }).join("");
+}
 
-  list.querySelectorAll("[data-video-idx]").forEach((btn) => {
-    btn.addEventListener("click", () => selectVideo(Number(btn.dataset.videoIdx)));
+/* Fullscreen + Mobile Horizontal (YouTube-style) Controllers */
+function syncFullscreenUi() {
+  const fsBtn = document.getElementById("btnFullscreen");
+  const landBtn = document.getElementById("btnLandscape");
+  const isNativeFs = Boolean(document.fullscreenElement);
+  const isCssFs = document.body.classList.contains("is-cinema-fullscreen");
+  const isLandscape = document.body.classList.contains("is-cinema-landscape");
+  const anyFs = isNativeFs || isCssFs;
+
+  if (fsBtn) {
+    fsBtn.classList.toggle("is-active", anyFs);
+    fsBtn.textContent = anyFs ? "✕ Salir" : "⛶";
+    fsBtn.setAttribute("aria-label", anyFs ? "Salir de pantalla completa" : "Pantalla completa");
+  }
+  if (landBtn) {
+    landBtn.classList.toggle("is-active", isLandscape);
+    landBtn.textContent = isLandscape ? "✕ Vertical" : "↻ Horizontal";
+  }
+
+  requestAnimationFrame(() => {
+    fitCinemaCanvas();
+    setTimeout(fitCinemaCanvas, 120);
   });
+}
+
+async function toggleFullscreen() {
+  const frame = document.getElementById("cinemaFrame");
+  if (!frame) return;
+
+  // Exit landscape rotation first if active
+  document.body.classList.remove("is-cinema-landscape");
+
+  const isNativeFs = Boolean(document.fullscreenElement);
+  const isCssFs = document.body.classList.contains("is-cinema-fullscreen");
+
+  if (isNativeFs) {
+    try {
+      await document.exitFullscreen();
+      if (screen.orientation?.unlock) screen.orientation.unlock();
+    } catch {}
+    document.body.classList.remove("is-cinema-fullscreen");
+    syncFullscreenUi();
+    return;
+  }
+
+  if (isCssFs) {
+    document.body.classList.remove("is-cinema-fullscreen");
+    syncFullscreenUi();
+    return;
+  }
+
+  // Try native Fullscreen + landscape lock (Android Chrome / Desktop) with CSS fallback (iOS Safari)
+  if (frame.requestFullscreen) {
+    try {
+      await frame.requestFullscreen();
+      if (window.innerWidth <= 900 && screen.orientation?.lock) {
+        try {
+          await screen.orientation.lock("landscape");
+        } catch {}
+      }
+      syncFullscreenUi();
+      return;
+    } catch {}
+  }
+
+  document.body.classList.add("is-cinema-fullscreen");
+  syncFullscreenUi();
+}
+
+async function toggleLandscapeMode() {
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch {}
+  }
+  document.body.classList.remove("is-cinema-fullscreen");
+  document.body.classList.toggle("is-cinema-landscape");
+  syncFullscreenUi();
 }
 
 function bindControls() {
   document.getElementById("btnPlayPause")?.addEventListener("click", () => {
+    if (isEnded) {
+      restartVideo();
+      return;
+    }
     isPlaying = !isPlaying;
     renderStep();
     if (isPlaying) scheduleNextStep();
     else clearTimeout(stepTimer);
   });
 
-  document.getElementById("btnReplay")?.addEventListener("click", () => {
-    currentStep = 0;
-    isPlaying = true;
-    renderStep();
-    scheduleNextStep();
-  });
+  document.getElementById("btnReplay")?.addEventListener("click", restartVideo);
+  document.getElementById("btnOverlayReplay")?.addEventListener("click", restartVideo);
 
   document.getElementById("btnSpeed")?.addEventListener("click", (e) => {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
@@ -668,8 +799,24 @@ function bindControls() {
     if (isPlaying) scheduleNextStep();
   });
 
-  document.getElementById("btnNextVideo")?.addEventListener("click", () => {
-    selectVideo(activeIndex + 1);
+  document.getElementById("btnFullscreen")?.addEventListener("click", toggleFullscreen);
+  document.getElementById("btnLandscape")?.addEventListener("click", toggleLandscapeMode);
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) {
+      document.body.classList.remove("is-cinema-fullscreen");
+      try {
+        if (screen.orientation?.unlock) screen.orientation.unlock();
+      } catch {}
+    }
+    syncFullscreenUi();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.body.classList.remove("is-cinema-fullscreen", "is-cinema-landscape");
+      syncFullscreenUi();
+    }
   });
 
   document.getElementById("cinemaProgressTrack")?.addEventListener("click", (e) => {
@@ -677,9 +824,17 @@ function bindControls() {
     const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
     const total = VIDEO_CATALOG[activeIndex].steps.length;
     currentStep = Math.floor(ratio * total);
+    isEnded = false;
     renderStep();
     if (isPlaying) scheduleNextStep();
   });
+
+  const viewport = document.getElementById("cinemaViewport");
+  if (viewport && "ResizeObserver" in window) {
+    new ResizeObserver(fitCinemaCanvas).observe(viewport);
+  }
+  window.addEventListener("resize", fitCinemaCanvas);
+  window.addEventListener("orientationchange", () => setTimeout(fitCinemaCanvas, 150));
 }
 
 function initMobileDrawer() {

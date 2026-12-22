@@ -26,9 +26,9 @@ function getTourStops() {
         dock: "bottom-left",
       },
       {
-        selector: "#heroTryInteractiveBtn",
-        title: "¿Quieres probarlo tú mismo?",
-        text: "Pulsa aquí para abrir el simulador interactivo y jugar libremente con tus propios datos ficticios.",
+        selector: "#btnLandscape",
+        title: "Vista horizontal o pantalla completa",
+        text: "En tu celular puedes pulsar '↻ Horizontal' o '⛶' para ver la demo a pantalla completa igual que en YouTube.",
         dock: "bottom-right",
       },
     ];
