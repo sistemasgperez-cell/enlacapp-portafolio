@@ -539,99 +539,173 @@ const VIDEO_CATALOG = [
     id: "arquitectura-integral",
     order: 4,
     company: "Alimentos Andinos C.A.",
-    title: "Conexión en Modo Lectura a Profit Plus Sin Migración",
-    rubro: "Mayorista + ERP Intacto",
+    title: "Enlace Seguro a Profit Plus: Histórico, Abonos y Saldos",
+    rubro: "Mayorista + Profit Plus",
     phases: [
-      { label: "Fase 1 · Pedido y ruta", startStep: 0, endStep: 2 },
-      { label: "Fase 2 · Lectura Profit Plus", startStep: 3, endStep: 4 },
-      { label: "Fase 3 · Dashboard seguro", startStep: 5, endStep: 6 },
+      { label: "Fase 1 · Enlace Profit Plus", startStep: 0, endStep: 1 },
+      { label: "Fase 2 · Histórico y abonos", startStep: 2, endStep: 4 },
+      { label: "Fase 3 · Estado de cuenta", startStep: 5, endStep: 6 },
     ],
     summary:
-      "Proceso real de integración segura: un pedido mayorista pasa por pre-facturación, consulta existencias en Profit Plus solo en modo lectura (0 escrituras fiscales) y alimenta el dashboard gerencial.",
+      "Una vez realizado el enlace seguro en modo solo lectura con Profit Plus, consulta al instante el histórico de movimientos, los abonos registrados y el estado de cuenta actualizado sin alterar el sistema contable.",
     steps: [
       {
-        caption: 'Paso 1/7 · Se configura el sistema existente de la empresa ("Profit Plus") en modo SOLO LECTURA.',
-        target: "arch-erp",
-        state: { erp: "Profit Plus", route: "", typingRoute: false, sql: "", activeNode: 0, n1: 128, n2: 96, n3: 224, n4: 224, highlight: "arch-erp" },
+        caption: 'Paso 1/7 · Se selecciona el sistema contable existente ("Profit Plus") bajo permiso estricto de Solo Lectura.',
+        target: "pr-erp",
+        state: {
+          erp: "Profit Plus", linked: false, client: "", typingClient: false,
+          showHistory: false, showCredits: false, showSummary: false, highlight: "pr-erp",
+        },
       },
       {
-        caption: "Paso 2/7 · Entra el pedido mayorista PED-904 (40 cajas · $1,280) desde el Catálogo Web (Nodo 01).",
-        target: "node-1",
-        state: { erp: "Profit Plus", route: "", typingRoute: false, sql: "", activeNode: 1, n1: 168, n2: 96, n3: 224, n4: 224, highlight: "node-1" },
+        caption: "Paso 2/7 · Se establece el enlace seguro con Profit Plus — 0 alteraciones fiscales y base de datos intacta.",
+        target: "pr-link",
+        state: {
+          erp: "Profit Plus", linked: true, client: "", typingClient: false,
+          showHistory: false, showCredits: false, showSummary: false, highlight: "pr-link",
+        },
       },
       {
-        caption: 'Paso 3/7 · En Logística Pre-facturación (Nodo 02) se asigna la ruta: "Despacho Muelle B · Mayorista".',
-        target: "arch-route",
-        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: true, sql: "", activeNode: 2, n1: 168, n2: 136, n3: 224, n4: 224, highlight: "arch-route" },
+        caption: 'Paso 3/7 · Con el enlace activo, se consulta el cliente "Inversiones El Valle C.A." en tiempo real.',
+        target: "pr-client",
+        state: {
+          erp: "Profit Plus", linked: true, client: "Inversiones El Valle C.A.", typingClient: true,
+          showHistory: false, showCredits: false, showSummary: false, highlight: "pr-client",
+        },
       },
       {
-        caption: "Paso 4/7 · EnlacApp ejecuta una consulta segura SELECT (solo lectura) contra la BD de Profit Plus.",
-        target: "arch-sql",
-        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "SELECT sku, stock, precio FROM sa_articulos WHERE activo = 1;", activeNode: 3, n1: 168, n2: 136, n3: 264, n4: 224, highlight: "arch-sql" },
+        caption: "Paso 4/7 · Se despliega el Histórico de movimientos y facturas emitidas directamente desde Profit Plus.",
+        target: "pr-history",
+        state: {
+          erp: "Profit Plus", linked: true, client: "Inversiones El Valle C.A.", typingClient: false,
+          showHistory: true, showCredits: false, showSummary: false, highlight: "pr-history",
+        },
       },
       {
-        caption: "Paso 5/7 · Escudo fiscal verificado: 0 escrituras contables y facturación oficial 100% intacta.",
-        target: "node-3",
-        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "SELECT sku, stock, precio FROM sa_articulos WHERE activo = 1;", activeNode: 3, n1: 168, n2: 136, n3: 264, n4: 224, highlight: "node-3" },
+        caption: "Paso 5/7 · Se visualizan todos los Abonos registrados (#AB-912, #AB-928, #AB-941) con fecha y método de pago.",
+        target: "pr-credits",
+        state: {
+          erp: "Profit Plus", linked: true, client: "Inversiones El Valle C.A.", typingClient: false,
+          showHistory: true, showCredits: true, showSummary: false, highlight: "pr-credits",
+        },
       },
       {
-        caption: "Paso 6/7 · Profit Plus factura normalmente y el Nodo 04 actualiza los Dashboards Gerenciales en vivo.",
-        target: "node-4",
-        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "✓ 200 OK · 0 tablas fiscales alteradas · Dashboard sincronizado", activeNode: 4, n1: 168, n2: 136, n3: 264, n4: 264, highlight: "node-4" },
+        caption: "Paso 6/7 · El Estado de cuenta calcula al instante: Facturado $4,050 · Abonado $2,450 · Saldo $1,600.",
+        target: "pr-summary",
+        state: {
+          erp: "Profit Plus", linked: true, client: "Inversiones El Valle C.A.", typingClient: false,
+          showHistory: true, showCredits: true, showSummary: true, highlight: "pr-summary",
+        },
       },
       {
-        caption: "Paso 7/7 · Resultado final: automatizas pedidos, logística y gerencia sin cambiar tu sistema contable.",
-        target: "node-3",
-        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "✓ 200 OK · 0 tablas fiscales alteradas · Dashboard sincronizado", activeNode: 4, n1: 168, n2: 136, n3: 264, n4: 264, highlight: "node-3" },
+        caption: "Paso 7/7 · Resultado final: consultas histórico, abonos y saldos al día manteniendo Profit Plus 100% intacto.",
+        target: "pr-summary",
+        state: {
+          erp: "Profit Plus", linked: true, client: "Inversiones El Valle C.A.", typingClient: false,
+          showHistory: true, showCredits: true, showSummary: true, highlight: "pr-summary",
+        },
       },
     ],
     render(s) {
-      const nodes = [
-        { id: "node-1", num: "01", title: "Catálogo Web", items: s.n1, intact: false },
-        { id: "node-2", num: "02", title: "Pre-facturación", items: s.n2, intact: false },
-        { id: "node-3", num: "03", title: `BD ${s.erp}`, items: s.n3, intact: true },
-        { id: "node-4", num: "04", title: "Dashboards", items: s.n4, intact: false },
-      ];
       return `
         <div class="v-app-bar">
-          <span>🛡 Alimentos Andinos C.A. · Integración Sin Migración</span>
-          <span class="v-app-bar-user">Permiso BD: READ-ONLY · Alteraciones fiscales: 0</span>
+          <span>🛡 Alimentos Andinos C.A. · Enlace Seguro con ${s.erp}</span>
+          <span class="v-app-bar-user">${
+            s.linked ? "● Enlace activo · Solo Lectura (0 cambios fiscales)" : "Configurando enlace…"
+          }</span>
+        </div>
+
+        <div class="v-grid-2" style="grid-template-columns: 1fr 1.15fr;">
+          <div class="v-card ${s.highlight === "pr-erp" ? "v-focus" : ""}" data-v-target="pr-erp" style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;">
+            <span style="font-size:12px;">Sistema enlazado: <strong>${s.erp}</strong></span>
+            <span class="v-pill ${s.linked ? "v-pill-green" : "v-pill-amber"}" data-v-target="pr-link">${
+              s.linked ? "✓ Enlazado (Solo lectura)" : "Conectando…"
+            }</span>
+          </div>
+
+          <div class="v-fake-input ${s.highlight === "pr-client" ? "v-focus" : ""}" data-v-target="pr-client">
+            <span ${s.typingClient ? `data-typewriter="${s.client}"` : ""}>${
+              s.typingClient ? "" : s.client || "Buscar cliente para ver estado de cuenta…"
+            }</span>
+            <span style="font-size:11px;color:#0056b3;">🔍</span>
+          </div>
         </div>
 
         <div class="v-grid-2">
-          <div class="v-fake-input ${s.highlight === "arch-erp" ? "v-focus" : ""}" data-v-target="arch-erp">
-            <span>Sistema Actual Protegido: <strong>${s.erp}</strong></span>
-            <span>▾</span>
+          <!-- Histórico de movimientos / facturas -->
+          <div class="v-card ${s.highlight === "pr-history" ? "v-focus" : ""}" data-v-target="pr-history" style="display:grid;gap:6px;align-content:start;">
+            <span class="v-label">📄 Histórico de Movimientos (Profit Plus)</span>
+            ${
+              s.showHistory
+                ? `
+              <div style="display:grid;gap:5px;font-size:11.2px;">
+                <div style="display:flex;justify-content:space-between;padding:5px 7px;border-radius:7px;background:#f8fafc;">
+                  <span><strong>#FAC-4410</strong> · 05/12 · Despacho Mayorista</span>
+                  <strong>$1,850.00</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:5px 7px;border-radius:7px;background:#f8fafc;">
+                  <span><strong>#FAC-4425</strong> · 12/12 · Reposición Secos</span>
+                  <strong>$1,240.00</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:5px 7px;border-radius:7px;background:#f8fafc;">
+                  <span><strong>#FAC-4439</strong> · 19/12 · Lote Bebidas</span>
+                  <strong>$960.00</strong>
+                </div>
+              </div>
+            `
+                : `<div style="font-size:11.5px;color:#64748b;padding:18px 0;text-align:center;">${
+                    s.linked ? "Selecciona un cliente para cargar el histórico…" : "Esperando enlace con Profit Plus…"
+                  }</div>`
+            }
           </div>
-          <div class="v-fake-input ${s.highlight === "arch-route" ? "v-focus" : ""}" data-v-target="arch-route">
-            <span ${s.typingRoute ? `data-typewriter="${s.route}"` : ""}>${
-              s.typingRoute ? "" : s.route || "Ruta pre-facturación…"
-            }</span>
+
+          <!-- Abonos registrados -->
+          <div class="v-card ${s.highlight === "pr-credits" ? "v-focus" : ""}" data-v-target="pr-credits" style="display:grid;gap:6px;align-content:start;">
+            <span class="v-label">💳 Abonos Registrados</span>
+            ${
+              s.showCredits
+                ? `
+              <div style="display:grid;gap:5px;font-size:11.2px;">
+                <div style="display:flex;justify-content:space-between;padding:5px 7px;border-radius:7px;background:#ecfdf5;">
+                  <span><strong>#AB-912</strong> · 08/12 · Transferencia</span>
+                  <strong style="color:#059669;">−$1,000.00</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:5px 7px;border-radius:7px;background:#ecfdf5;">
+                  <span><strong>#AB-928</strong> · 15/12 · Zelle</span>
+                  <strong style="color:#059669;">−$850.00</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:5px 7px;border-radius:7px;background:#ecfdf5;">
+                  <span><strong>#AB-941</strong> · 21/12 · Pago Móvil</span>
+                  <strong style="color:#059669;">−$600.00</strong>
+                </div>
+              </div>
+            `
+                : `<div style="font-size:11.5px;color:#64748b;padding:18px 0;text-align:center;">Sincronizando abonos y cobros…</div>`
+            }
           </div>
         </div>
 
-        <div class="v-grid-4">
-          ${nodes
-            .map(
-              (n) => `
-            <div class="v-card ${s.highlight === n.id ? "v-focus" : ""}" data-v-target="${n.id}" style="${
-                n.intact ? "background:#fffbeb;border:2px dashed #f59e0b;" : ""
-              }">
-              <span class="v-pill ${n.intact ? "v-pill-amber" : "v-pill-blue"}">Nodo ${n.num}</span>
-              <strong style="display:block;font-size:12px;margin:5px 0 3px;color:#061830;">${n.title}</strong>
-              <div class="v-big-num">${n.items}</div>
-              <span style="font-size:10.5px;color:#64748b;">${n.intact ? "Intacto · Solo lectura" : "ítems sincronizados"}</span>
+        <!-- Estado de cuenta consolidado -->
+        <div class="v-card is-dark ${s.highlight === "pr-summary" ? "v-focus" : ""}" data-v-target="pr-summary" style="display:grid;gap:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span class="v-label">📊 Estado de Cuenta Actualizado en Tiempo Real</span>
+              <div style="font-size:11.5px;color:#cbd5e1;">
+                ${
+                  s.showSummary
+                    ? "Facturado: <strong>$4,050.00</strong> · Abonado: <strong style='color:#6ee7b7;'>$2,450.00</strong> (60% cobrado)"
+                    : "Calculando saldo consolidado desde Profit Plus…"
+                }
+              </div>
             </div>
-          `
-            )
-            .join("")}
-        </div>
-
-        <div class="v-sql-box ${s.highlight === "arch-sql" ? "v-focus" : ""}" data-v-target="arch-sql">
-          <div style="color:#94a3b8;font-size:10px;">CONSOLA DE SEGURIDAD Y LECTURA SQL</div>
-          <div style="margin-top:3px;" ${s.sql.startsWith("SELECT") ? `data-typewriter="${s.sql}"` : ""}>${
-            s.sql.startsWith("SELECT") ? "" : s.sql || "[IDLE] Esperando pedido en Nodo 01…"
-          }</div>
+            <div style="text-align:right;">
+              <span style="display:block;font-size:10px;color:#93c5fd;">SALDO PENDIENTE</span>
+              <span class="v-big-num">${s.showSummary ? "$1,600.00" : "—"}</span>
+            </div>
+          </div>
+          <div class="v-bar-track" style="background:rgba(255,255,255,0.14);">
+            <div class="v-bar-fill" style="width:${s.showSummary ? 60 : 0}%;background:linear-gradient(90deg,#10b981,#00b4d8);"></div>
+          </div>
         </div>
       `;
     },
