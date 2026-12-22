@@ -1,0 +1,17 @@
+name: Keep Alive & Uptime Check
+
+on:
+  schedule:
+    # Ejecuta un ping cada 14 minutos (esquema keep-alive + monitoreo de disponibilidad)
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping EnlacApp Portafolio (Home & Demos)
+        run: |
+          echo "Verificando disponibilidad de EnlacApp..."
+          curl -fsSL -o /dev/null -w "Home HTTP %{http_code} (%{time_total}s)\n" "https://sistemasgperez-cell.github.io/enlacapp-portafolio/"
+          curl -fsSL -o /dev/null -w "Demo HTTP %{http_code} (%{time_total}s)\n" "https://sistemasgperez-cell.github.io/enlacapp-portafolio/demo.html"
