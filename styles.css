@@ -1914,7 +1914,7 @@ select {
 /* ==================== Floating WhatsApp & Toast ==================== */
 .floating-wa {
   position: fixed;
-  right: 1.25rem;
+  left: 1.15rem;
   bottom: 1.25rem;
   z-index: 70;
   display: inline-flex;
@@ -2357,7 +2357,8 @@ select {
     height: 50px;
     padding: 0;
     justify-content: center;
-    right: 1rem;
+    left: 1rem;
+    right: auto;
     bottom: max(1rem, env(safe-area-inset-bottom));
   }
 

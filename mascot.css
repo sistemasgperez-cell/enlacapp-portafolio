@@ -1,0 +1,320 @@
+/* ==================== EnlacApp Interactive Roaming Guide Mascot ==================== */
+#enlaceapp-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  font-family: var(--font-sans, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    right 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+#enlaceapp-widget.is-roaming {
+  right: auto;
+  bottom: auto;
+}
+
+#enlaceapp-widget.is-dragging {
+  transition: none !important;
+}
+
+#enlaceapp-widget > * {
+  pointer-events: auto;
+}
+
+/* Contextual mini speech bubble above mascot */
+#enlaceapp-bubble {
+  max-width: 245px;
+  margin-bottom: 10px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px 14px 4px 14px;
+  background: #061830;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.38;
+  box-shadow: 0 12px 28px rgba(6, 24, 48, 0.28);
+  border: 1px solid rgba(0, 180, 216, 0.45);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+#enlaceapp-bubble.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+#enlaceapp-bubble-close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#enlaceapp-bubble-close:hover {
+  color: #ffffff;
+}
+
+/* Interactive Guide Panel */
+#enlaceapp-panel {
+  display: none;
+  width: min(310px, calc(100vw - 24px));
+  margin-bottom: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 18px;
+  padding: 15px;
+  box-shadow: 0 18px 46px rgba(6, 24, 48, 0.24);
+  border: 1.5px solid rgba(0, 180, 216, 0.35);
+}
+
+#enlaceapp-panel.open {
+  display: grid;
+  gap: 10px;
+  animation: enlaceapp-pop 0.22s ease;
+}
+
+.enlaceapp-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.enlaceapp-panel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0056b3;
+  background: rgba(0, 180, 216, 0.14);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.enlaceapp-panel-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(6, 24, 48, 0.12);
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#enlaceapp-panel h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #061830;
+  line-height: 1.25;
+}
+
+#enlaceapp-panel p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.enlaceapp-tour-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.enlaceapp-btn-primary {
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  padding: 9px 12px;
+  background: linear-gradient(90deg, #0056b3, #00b4d8);
+  color: #ffffff;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.enlaceapp-btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.enlaceapp-btn-secondary {
+  width: 100%;
+  border: 1px solid rgba(6, 24, 48, 0.14);
+  border-radius: 11px;
+  padding: 8px 10px;
+  background: #f4f8fc;
+  color: #061830;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.enlaceapp-btn-secondary:hover {
+  background: #e6f0fa;
+}
+
+.enlaceapp-quick-links {
+  display: grid;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(6, 24, 48, 0.08);
+}
+
+.enlaceapp-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.enlaceapp-quick-link:hover {
+  background: #eff6ff;
+  border-color: rgba(0, 86, 179, 0.2);
+  color: #0056b3;
+}
+
+/* Floating Mascot Avatar Button */
+#enlaceapp-toggle {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 999px;
+  border: 2.5px solid #00b4d8;
+  background: #061830;
+  padding: 0;
+  cursor: grab;
+  overflow: visible;
+  box-shadow: 0 12px 28px rgba(6, 24, 48, 0.32), 0 0 0 5px rgba(0, 180, 216, 0.16);
+  animation: enlaceapp-float 3s ease-in-out infinite;
+  touch-action: none;
+}
+
+#enlaceapp-toggle:active {
+  cursor: grabbing;
+}
+
+.enlaceapp-avatar-clip {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  display: block;
+}
+
+#enlaceapp-toggle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center bottom;
+  animation: enlaceapp-wave 2.6s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
+}
+
+.enlaceapp-online-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Spotlight highlight on guided target */
+.enlaceapp-spotlight {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.18) !important;
+  border-radius: 16px;
+  transition: outline-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@keyframes enlaceapp-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes enlaceapp-wave {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(-2deg);
+  }
+}
+
+@keyframes enlaceapp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  #enlaceapp-widget {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  #enlaceapp-toggle {
+    width: 62px;
+    height: 62px;
+  }
+
+  #enlaceapp-bubble {
+    max-width: 215px;
+    font-size: 0.74rem;
+  }
+}
+
+@media print {
+  #enlaceapp-widget {
+    display: none !important;
+  }
+}

@@ -13,6 +13,7 @@ export const SITE_CONFIG = {
   slogan: "Soluciones que se adaptan a tu forma exacta de trabajar",
   serviceMode: "Servicio remoto",
   logoPath: "./assets/logo-enlacapp.png", // Logo oficial de EnlacApp (PNG transparente)
+  mascotPath: "./assets/mascot-enlacapp.jpg", // Mascota guía interactiva (puedes cambiar por una URL pública o GIF)
   contact: {
     phoneDisplay: "04145732553",
     whatsappNumber: "584145732553",
