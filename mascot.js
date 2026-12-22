@@ -124,9 +124,12 @@ function initMascotGuide() {
         <span class="enlaceapp-panel-badge" id="enlaceapp-step-badge">✦ Guía interactiva</span>
         <button type="button" class="enlaceapp-panel-close" id="enlaceapp-close-panel" aria-label="Cerrar panel">✕</button>
       </div>
-      <h4 id="enlaceapp-panel-title">¡Hola! Soy tu guía EnlacApp</h4>
+      <div class="enlaceapp-panel-profile">
+        <img class="enlaceapp-panel-thumb" src="${mascotSrc}" alt="Mascota EnlacApp" />
+        <h4 id="enlaceapp-panel-title">¡Hola! ¿En qué te ayudo?</h4>
+      </div>
       <p id="enlaceapp-panel-desc">
-        Te acompaño por la página para ubicar módulos, demos y reportes sin alterar tu sistema contable. También puedes arrastrarme a donde prefieras.
+        Soy tu guía EnlacApp. Te acompaño por la página para ubicar módulos, demos y reportes sin alterar tu sistema contable. También puedes arrastrarme donde prefieras.
       </p>
 
       <button type="button" class="enlaceapp-btn-primary" id="enlaceapp-highlight">
@@ -267,9 +270,9 @@ function initMascotGuide() {
     clearSpotlight();
     currentStop = -1;
     stepBadge.textContent = "✦ Guía interactiva";
-    panelTitle.textContent = "¡Hola! Soy tu guía EnlacApp";
+    panelTitle.textContent = "¡Hola! ¿En qué te ayudo?";
     panelDesc.textContent =
-      "Te acompaño por la página para ubicar módulos, demos y reportes sin alterar tu sistema contable. También puedes arrastrarme a donde prefieras.";
+      "Soy tu guía EnlacApp. Te acompaño por la página para ubicar módulos, demos y reportes sin alterar tu sistema contable. También puedes arrastrarme donde prefieras.";
     startBtn.hidden = false;
     tourNav.hidden = true;
     moveMascotToDock("bottom-right");
