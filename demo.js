@@ -1,0 +1,1888 @@
+import { SITE_CONFIG, AUTOMATION_BRANCHES } from "./data/branches.js";
+
+const sortedBranches = [...AUTOMATION_BRANCHES].sort((a, b) => a.order - b.order);
+
+const SYSTEM_PROFILES = {
+  "catalogo-web": {
+    dropdownLabel: "01 · Ventas, Carrito y Salidas de Stock — JD Parfum (Perfumería Retail)",
+    rubro: "Perfumería Retail · Ventas y Despacho",
+    company: "JD Parfum",
+    nature: "Tienda con carrito, emisión de salidas y gráfico Entrada vs. Salida",
+    bannerClass: "banner-retail",
+  },
+  "excel-a-sistema": {
+    dropdownLabel: "02 · Control Logístico y Estados de Despacho — DistriPartes Express (Repuestos)",
+    rubro: "Logística y Distribución Automotriz",
+    company: "DistriPartes Express",
+    nature: "Tablero de despacho por listas desplegables y cantidades exactas por etapa",
+    bannerClass: "banner-logistics",
+  },
+  "reportes-vs-dashboards": {
+    dropdownLabel: "03 · Centro Gerencial y Auditoría de Turnos — FarmaVital 360 (Farmacias)",
+    rubro: "Consumo Masivo y Red de Sucursales",
+    company: "FarmaVital 360",
+    nature: "Centro de mando dual: KPIs en vivo + inspector de auditoría histórica",
+    bannerClass: "banner-audit",
+  },
+  "arquitectura-integral": {
+    dropdownLabel: "04 · Ecosistema Conectado Sin Migración — Alimentos Andinos (Mayorista)",
+    rubro: "Distribución Mayorista + ERP Existente",
+    company: "Alimentos Andinos C.A.",
+    nature: "Simulador de integración sobre Saint / Profit / A2 sin alterar el núcleo fiscal",
+    bannerClass: "banner-arch",
+  },
+  "control-inventario": {
+    dropdownLabel: "05 · Matriz Semáforo y Simulador de Demanda — FerroTech Industrial (Ferretería)",
+    rubro: "Almacén e Insumos Industriales",
+    company: "FerroTech Industrial",
+    nature: "Proyección de quiebres a N días, escenarios de demanda y orden de compra",
+    bannerClass: "banner-warehouse",
+  },
+};
+
+let activeBranchId = getInitialBranchId();
+
+// Datos 100% ficticios en memoria temporal (nunca se guardan en base de datos)
+const memoryStore = {};
+
+/* ==================== Utilities ==================== */
+function getInitialBranchId() {
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get("branch");
+  return sortedBranches.some((b) => b.id === requested) ? requested : sortedBranches[0].id;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatMoney(amount) {
+  const num = Number(amount) || 0;
+  return `$${num.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function buildWhatsAppUrl(message) {
+  const base = SITE_CONFIG.contact.whatsappBaseUrl.replace(/\/$/, "");
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+function nowTime() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+let toastTimer = null;
+function showToast(message) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2800);
+}
+
+/* ==================== Initial Fictional In-Memory States ==================== */
+function createSeedState(branchId) {
+  switch (branchId) {
+    case "catalogo-web": {
+      const branch = sortedBranches.find((b) => b.id === branchId);
+      const products = branch.simulatorData.products.map((p) => ({
+        ...p,
+        entries: p.stock + 6,
+        exits: 6,
+      }));
+      return {
+        categoryFilter: "Todos",
+        cart: { "jd-01": 2, "jd-02": 1 },
+        dispatchOpen: true,
+        lastReceipt: null,
+        products,
+        movements: [
+          {
+            id: "MOV-901",
+            time: "09:10",
+            type: "entrada",
+            productId: "jd-01",
+            productName: "Aroma Nocturno EDP 100ml",
+            qty: 20,
+            detail: "Reposición proveedor",
+          },
+          {
+            id: "MOV-902",
+            time: "10:45",
+            type: "salida",
+            productId: "jd-01",
+            productName: "Aroma Nocturno EDP 100ml",
+            qty: 6,
+            detail: "Venta Web · Instagram",
+          },
+          {
+            id: "MOV-903",
+            time: "11:20",
+            type: "entrada",
+            productId: "jd-02",
+            productName: "Brisa Floral Intense 100ml",
+            qty: 15,
+            detail: "Ingreso lote mensual",
+          },
+          {
+            id: "MOV-904",
+            time: "12:05",
+            type: "salida",
+            productId: "jd-02",
+            productName: "Brisa Floral Intense 100ml",
+            qty: 6,
+            detail: "Despacho Express",
+          },
+        ],
+      };
+    }
+
+    case "excel-a-sistema":
+      return {
+        catalog: [
+          "Kit Frenos Cerámicos",
+          "Batería 12V Reforzada",
+          "Aceite Sintético 5W-30 (Caja)",
+          "Filtro de Aire Industrial",
+          "Amortiguador Delantero HD",
+        ],
+        shipments: [
+          {
+            id: "LOT-401",
+            product: "Kit Frenos Cerámicos",
+            qty: 24,
+            route: "Zona Industrial I",
+            status: "despacho",
+            updatedAt: "09:30",
+          },
+          {
+            id: "LOT-402",
+            product: "Aceite Sintético 5W-30 (Caja)",
+            qty: 18,
+            route: "Ruta Cabudare",
+            status: "despacho",
+            updatedAt: "10:15",
+          },
+          {
+            id: "LOT-403",
+            product: "Batería 12V Reforzada",
+            qty: 15,
+            route: "Centro-Oeste",
+            status: "carga",
+            updatedAt: "11:00",
+          },
+          {
+            id: "LOT-404",
+            product: "Filtro de Aire Industrial",
+            qty: 40,
+            route: "Envío Nacional",
+            status: "carga",
+            updatedAt: "11:40",
+          },
+          {
+            id: "LOT-405",
+            product: "Amortiguador Delantero HD",
+            qty: 32,
+            route: "Zona Industrial I",
+            status: "despachado",
+            updatedAt: "12:10",
+          },
+        ],
+      };
+
+    case "reportes-vs-dashboards":
+      return {
+        branchFilter: "Todas",
+        selectedFindingId: "AUD-1",
+        hourlySales: [
+          { label: "08h", value: 1120 },
+          { label: "10h", value: 1680 },
+          { label: "12h", value: 2340 },
+          { label: "14h", value: 1950 },
+          { label: "16h", value: 2890 },
+        ],
+        branchesData: [
+          { name: "Sucursal Este", sales: 4480, margin: 33.4 },
+          { name: "Sucursal Centro", sales: 3210, margin: 29.8 },
+          { name: "Sucursal Norte", sales: 2290, margin: 31.2 },
+        ],
+        findings: [
+          {
+            id: "AUD-1",
+            sku: "FAR-402",
+            branch: "Sucursal Este",
+            title: "Diferencia de precio en 3 facturas turno mañana",
+            amount: 145,
+            severity: "alta",
+            status: "Pendiente",
+          },
+          {
+            id: "AUD-2",
+            sku: "FAR-118",
+            branch: "Sucursal Centro",
+            title: "Nota de entrega duplicada en recepción",
+            amount: 82,
+            severity: "media",
+            status: "En revisión",
+          },
+          {
+            id: "AUD-3",
+            sku: "FAR-890",
+            branch: "Sucursal Norte",
+            title: "Lote próximo a vencer con baja rotación (42 días)",
+            amount: 210,
+            severity: "baja",
+            status: "Pendiente",
+          },
+          {
+            id: "AUD-4",
+            sku: "FAR-215",
+            branch: "Sucursal Este",
+            title: "Descuento manual fuera de política",
+            amount: 65,
+            severity: "media",
+            status: "Conciliado",
+          },
+        ],
+      };
+
+    case "arquitectura-integral":
+      return {
+        erpName: "Saint Enterprise",
+        activePulseStage: 3,
+        stageStats: {
+          1: { packets: 14, items: 128 },
+          2: { packets: 11, items: 96 },
+          3: { packets: 25, items: 224 },
+          4: { packets: 25, items: 224 },
+        },
+        fiscalWrites: 0,
+        transactions: [
+          {
+            id: "TX-701",
+            time: "10:12",
+            event: "Pedido móvil desde Catálogo Web",
+            items: 18,
+            stage: 2,
+            erp: "Saint Enterprise",
+          },
+          {
+            id: "TX-702",
+            time: "11:05",
+            event: "Lectura segura para Dashboard Gerencial",
+            items: 45,
+            stage: 4,
+            erp: "Saint Enterprise",
+          },
+          {
+            id: "TX-703",
+            time: "11:48",
+            event: "Validación logística de Pre-facturación",
+            items: 24,
+            stage: 3,
+            erp: "Saint Enterprise",
+          },
+        ],
+      };
+
+    case "control-inventario":
+      return {
+        scenarioMultiplier: 1.0,
+        scenarioLabel: "Demanda normal (1.0x)",
+        familyFilter: "Todas",
+        projectionDays: 10,
+        items: [
+          {
+            sku: "FER-101",
+            name: "Empaque Industrial 500u",
+            family: "Empaques",
+            stock: 12,
+            minStock: 25,
+            dailySales: 4.0,
+            unitCost: 14.5,
+            decision: "Reponer automático",
+          },
+          {
+            sku: "FER-204",
+            name: "Válvula Bronce 1/2 Pulg",
+            family: "Válvulas",
+            stock: 14,
+            minStock: 20,
+            dailySales: 2.2,
+            unitCost: 11.0,
+            decision: "Reponer automático",
+          },
+          {
+            sku: "FER-309",
+            name: "Tornillo Especial Ed. Ant.",
+            family: "Fijaciones",
+            stock: 72,
+            minStock: 12,
+            dailySales: 0.15,
+            unitCost: 6.5,
+            decision: "Promoción / Liquidar",
+          },
+          {
+            sku: "FER-415",
+            name: "Breaker Trifásico 40A",
+            family: "Eléctricos",
+            stock: 46,
+            minStock: 20,
+            dailySales: 2.5,
+            unitCost: 22.0,
+            decision: "En observación",
+          },
+          {
+            sku: "FER-520",
+            name: "Brida Acero 2 Pulgadas",
+            family: "Válvulas",
+            stock: 9,
+            minStock: 18,
+            dailySales: 1.8,
+            unitCost: 19.0,
+            decision: "Reponer automático",
+          },
+          {
+            sku: "FER-608",
+            name: "Rollo Cinta Aislante Pro",
+            family: "Eléctricos",
+            stock: 85,
+            minStock: 15,
+            dailySales: 0.2,
+            unitCost: 4.0,
+            decision: "Promoción / Liquidar",
+          },
+        ],
+      };
+
+    default:
+      return {};
+  }
+}
+
+function getState(branchId) {
+  if (!memoryStore[branchId]) {
+    memoryStore[branchId] = createSeedState(branchId);
+  }
+  return memoryStore[branchId];
+}
+
+/* ==================== Theme & Top Chrome ==================== */
+function applySiteConfig() {
+  const { theme, brandName, logoPath } = SITE_CONFIG;
+  const root = document.documentElement;
+  if (theme) {
+    root.style.setProperty("--primary-blue", theme.primaryBlue);
+    root.style.setProperty("--tech-cyan", theme.techCyan);
+    root.style.setProperty("--amber-accent", theme.amberAccent);
+    root.style.setProperty("--deep-navy", theme.deepNavy);
+    root.style.setProperty("--light-bg", theme.lightBg);
+    root.style.setProperty("--surface-white", theme.surfaceWhite);
+  }
+  const logo = document.getElementById("demoHeaderLogo");
+  if (logo && logoPath) {
+    logo.src = logoPath;
+    logo.alt = `${brandName} Logo`;
+  }
+}
+
+function populateSystemDropdown() {
+  const select = document.getElementById("demoSystemSelect");
+  if (!select) return;
+
+  select.innerHTML = sortedBranches
+    .map((b) => {
+      const prof = SYSTEM_PROFILES[b.id];
+      return `<option value="${escapeHtml(b.id)}" ${
+        b.id === activeBranchId ? "selected" : ""
+      }>${escapeHtml(prof?.dropdownLabel || b.title)}</option>`;
+    })
+    .join("");
+
+  select.addEventListener("change", (e) => {
+    activeBranchId = e.target.value;
+    const url = new URL(window.location.href);
+    url.searchParams.set("branch", activeBranchId);
+    window.history.replaceState({}, "", url);
+    renderActiveSystem();
+  });
+}
+
+function renderBanner(branch) {
+  const banner = document.getElementById("demoBanner");
+  const prof = SYSTEM_PROFILES[branch.id];
+  if (!banner || !prof) return;
+
+  banner.className = `demo-hero-banner ${prof.bannerClass}`;
+  document.title = `${prof.company} · Demo ${SITE_CONFIG.brandName}`;
+
+  const waUrl = buildWhatsAppUrl(
+    `${branch.ctaMessage} (Probé la demo interactiva de ${prof.company})`
+  );
+  const topWa = document.getElementById("demoWhatsappBtn");
+  const botWa = document.getElementById("demoBottomWhatsappBtn");
+  if (topWa) topWa.href = waUrl;
+  if (botWa) botWa.href = waUrl;
+
+  banner.innerHTML = `
+    <div>
+      <div class="demo-banner-meta">
+        <span class="demo-banner-pill">Sistema 0${branch.order} · ${escapeHtml(prof.rubro)}</span>
+        <span class="demo-banner-pill demo-banner-amber">${escapeHtml(branch.badge)}</span>
+      </div>
+      <h1>${escapeHtml(prof.company)} — ${escapeHtml(branch.title)}</h1>
+      <p>${escapeHtml(prof.nature)}</p>
+    </div>
+    <div class="banner-rubro-box">
+      <span>Naturaleza del sistema</span>
+      <strong>${escapeHtml(branch.category)}</strong>
+      <small>Cambia de sistema arriba en la lista desplegable para comparar cómo varía cada solución.</small>
+    </div>
+  `;
+}
+
+/* ==================== SYSTEM 1: SALES CART + EMIT DISPATCH OUTPUT + IN/OUT CHART ==================== */
+function renderInOutGroupedChart(products) {
+  const width = 520;
+  const height = 215;
+  const padL = 36;
+  const padR = 16;
+  const padT = 24;
+  const padB = 46;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+  const maxVal = Math.max(...products.flatMap((p) => [p.entries, p.exits]), 10);
+  const groupW = plotW / products.length;
+  const barW = Math.min(28, groupW * 0.28);
+
+  const groupsSvg = products
+    .map((p, idx) => {
+      const cx = padL + idx * groupW + groupW / 2;
+      const inH = (p.entries / maxVal) * plotH;
+      const outH = (p.exits / maxVal) * plotH;
+      const inX = cx - barW - 3;
+      const outX = cx + 3;
+      const shortName = p.name.split(" ").slice(0, 2).join(" ");
+
+      return `
+        <rect x="${inX.toFixed(1)}" y="${(padT + plotH - inH).toFixed(1)}" width="${barW}" height="${Math.max(
+          2,
+          inH
+        ).toFixed(1)}" rx="5" fill="#059669" />
+        <text x="${(inX + barW / 2).toFixed(1)}" y="${(padT + plotH - inH - 5).toFixed(
+          1
+        )}" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46" font-family="JetBrains Mono, monospace">+${
+          p.entries
+        }</text>
+
+        <rect x="${outX.toFixed(1)}" y="${(padT + plotH - outH).toFixed(1)}" width="${barW}" height="${Math.max(
+          2,
+          outH
+        ).toFixed(1)}" rx="5" fill="#F59E0B" />
+        <text x="${(outX + barW / 2).toFixed(1)}" y="${(padT + plotH - outH - 5).toFixed(
+          1
+        )}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309" font-family="JetBrains Mono, monospace">−${
+          p.exits
+        }</text>
+
+        <text x="${cx.toFixed(1)}" y="${height - 18}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${escapeHtml(
+          shortName
+        )}</text>
+        <text x="${cx.toFixed(1)}" y="${height - 5}" text-anchor="middle" font-size="9" fill="#64748b">Disp: ${
+          p.stock
+        } u.</text>
+      `;
+    })
+    .join("");
+
+  return `
+    <svg class="grouped-bars-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Movimientos de entrada y salida">
+      <line x1="${padL}" y1="${padT}" x2="${width - padR}" y2="${padT}" stroke="#e2ecf6" stroke-dasharray="4 4" />
+      <line x1="${padL}" y1="${padT + plotH / 2}" x2="${width - padR}" y2="${padT + plotH / 2}" stroke="#e2ecf6" stroke-dasharray="4 4" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#cbd5e1" />
+      ${groupsSvg}
+    </svg>
+  `;
+}
+
+function renderRetailSystem(branch, root) {
+  const state = getState(branch.id);
+  const categories = branch.simulatorData.categories;
+  const visibleProducts = state.products.filter(
+    (p) => state.categoryFilter === "Todos" || p.category === state.categoryFilter
+  );
+
+  const cartLines = Object.entries(state.cart)
+    .filter(([, q]) => q > 0)
+    .map(([id, q]) => {
+      const prod = state.products.find((p) => p.id === id);
+      return prod ? { ...prod, qty: q, subtotal: prod.price * q } : null;
+    })
+    .filter(Boolean);
+
+  const cartTotalQty = cartLines.reduce((s, l) => s + l.qty, 0);
+  const cartTotalUsd = cartLines.reduce((s, l) => s + l.subtotal, 0);
+  const totalIn = state.products.reduce((s, p) => s + p.entries, 0);
+  const totalOut = state.products.reduce((s, p) => s + p.exits, 0);
+  const totalStock = state.products.reduce((s, p) => s + p.stock, 0);
+
+  root.innerHTML = `
+    <!-- Barra de acciones rápidas: filtrar categoría + registrar entrada de inventario -->
+    <div class="control-strip">
+      <div class="control-group">
+        <label for="ret-cat-filter">Filtrar vitrina por categoría</label>
+        <select id="ret-cat-filter" class="control-select">
+          ${categories
+            .map(
+              (c) =>
+                `<option value="${escapeHtml(c)}" ${
+                  state.categoryFilter === c ? "selected" : ""
+                }>${escapeHtml(c)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="ret-entry-prod">Simular Entrada (Reposición de mercancía)</label>
+        <select id="ret-entry-prod" class="control-select">
+          ${state.products
+            .map(
+              (p) =>
+                `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (Stock: ${p.stock})</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group" style="max-width:130px;">
+        <label for="ret-entry-qty">Cant. entrada</label>
+        <input id="ret-entry-qty" type="number" min="1" max="100" value="10" class="control-input" />
+      </div>
+      <button type="button" class="btn btn-soft btn-md" id="retBtnAddEntry">
+        + Registrar Entrada
+      </button>
+    </div>
+
+    <!-- Zona superior: Vitrina de Productos + Carrito y Panel para Emitir Salida -->
+    <div class="retail-top-grid">
+      <div class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <h2>1. Selecciona productos y arma el pedido</h2>
+            <p class="lab-card-sub">Suma unidades al carrito para generar la orden y emitir una salida de inventario.</p>
+          </div>
+          <span class="live-chip">Stock total: ${totalStock} u.</span>
+        </div>
+
+        <div class="retail-products-grid">
+          ${visibleProducts
+            .map((p) => {
+              const qty = state.cart[p.id] || 0;
+              const swClass = `swatch-${p.category.toLowerCase()}`;
+              return `
+              <div class="retail-card">
+                <div class="retail-card-top">
+                  <div class="retail-swatch ${swClass}" aria-hidden="true">${escapeHtml(
+                    p.category.slice(0, 1)
+                  )}</div>
+                  <div>
+                    <span class="product-tag">${escapeHtml(p.tag)}</span>
+                    <div class="product-name">${escapeHtml(p.name)}</div>
+                    <div class="product-meta"><strong>${formatMoney(p.price)}</strong> · ${escapeHtml(
+                      p.category
+                    )}</div>
+                  </div>
+                </div>
+                <div class="retail-stock-line">
+                  <span>Disponible: <strong>${p.stock} u.</strong></span>
+                  <div class="qty-control">
+                    <button type="button" class="qty-btn" data-ret-dec="${escapeHtml(p.id)}">−</button>
+                    <span class="qty-val">${qty}</span>
+                    <button type="button" class="qty-btn is-add" data-ret-inc="${escapeHtml(p.id)}">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            })
+            .join("")}
+        </div>
+      </div>
+
+      <!-- Carrito + Panel de Emisión de Salida -->
+      <aside class="retail-cart-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <span style="font-size:0.72rem;text-transform:uppercase;color:#38bdf8;font-weight:800;">
+              2. Carrito de Pedido
+            </span>
+            <h3 style="margin:0.15rem 0 0;font-size:1.1rem;">${cartTotalQty} unidad(es) seleccionada(s)</h3>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:1.25rem;font-weight:800;color:#fcd34d;">
+            ${formatMoney(cartTotalUsd)}
+          </span>
+        </div>
+
+        <div class="cart-lines">
+          ${
+            cartLines.length
+              ? cartLines
+                  .map(
+                    (l) => `
+                <div class="cart-line">
+                  <span><strong>${l.qty}×</strong> ${escapeHtml(l.name)}</span>
+                  <span style="font-family:var(--font-mono);color:#fde68a;">${formatMoney(
+                    l.subtotal
+                  )}</span>
+                </div>
+              `
+                  )
+                  .join("")
+              : `<div style="font-size:0.83rem;color:#94a3b8;">Agrega productos desde la vitrina para armar el pedido.</div>`
+          }
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-amber btn-md"
+          id="retToggleDispatchBtn"
+          ${cartLines.length ? "" : "disabled"}
+        >
+          ${state.dispatchOpen ? "Ocultar panel de salida" : "Armar pedido y Emitir Salida →"}
+        </button>
+
+        ${
+          state.dispatchOpen && cartLines.length
+            ? `
+          <form class="emit-output-panel" id="retEmitOutputForm">
+            <strong style="font-size:0.86rem;color:#ffffff;">📤 Panel para Emitir Salida de Inventario</strong>
+            <div>
+              <label for="ret-client">Cliente / Destinatario</label>
+              <input id="ret-client" name="client" type="text" value="Mariana Rivas" required />
+            </div>
+            <div>
+              <label for="ret-out-type">Motivo / Canal de salida</label>
+              <select id="ret-out-type" name="outType">
+                <option value="Venta Catálogo Web">Venta Catálogo Web (WhatsApp)</option>
+                <option value="Despacho Delivery">Despacho Delivery Express</option>
+                <option value="Retiro en Tienda">Retiro directo en tienda</option>
+                <option value="Pedido Mayorista">Pedido Mayorista</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-md" style="width:100%;">
+              ✓ Confirmar y Emitir Salida (${cartTotalQty} u.)
+            </button>
+          </form>
+        `
+            : ""
+        }
+
+        ${
+          state.lastReceipt
+            ? `
+          <div style="background:rgba(5,150,105,0.18);border:1px solid rgba(52,211,153,0.4);border-radius:12px;padding:0.8rem;font-size:0.8rem;">
+            <strong style="color:#6ee7b7;display:block;margin-bottom:0.25rem;">
+              ✓ Salida ${escapeHtml(state.lastReceipt.code)} emitida (${escapeHtml(state.lastReceipt.client)})
+            </strong>
+            <div style="color:#d1fae5;margin-bottom:0.5rem;">
+              ${state.lastReceipt.qty} u. descontadas · Total ${formatMoney(state.lastReceipt.total)} · ${escapeHtml(
+                state.lastReceipt.outType
+              )}
+            </div>
+            <a
+              href="${buildWhatsAppUrl(state.lastReceipt.waText)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline-light btn-sm"
+            >
+              Ver ticket en WhatsApp ↗
+            </a>
+          </div>
+        `
+            : ""
+        }
+      </aside>
+    </div>
+
+    <!-- Zona inferior: Gráfico Entrada vs Salida + Bitácora de Movimientos -->
+    <div class="retail-bottom-grid">
+      <div class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <h3>3. Gráfico en vivo: Movimientos de Entrada vs. Salida</h3>
+            <p class="lab-card-sub">
+              <strong style="color:#059669;">■ Entradas (${totalIn} u.)</strong> vs.
+              <strong style="color:#d97706;">■ Salidas emitidas (${totalOut} u.)</strong> por producto
+            </p>
+          </div>
+        </div>
+        ${renderInOutGroupedChart(state.products)}
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <h3>Historial reciente de Entradas y Salidas</h3>
+            <p class="lab-card-sub">Cada salida emitida o reposición aparece aquí al instante.</p>
+          </div>
+        </div>
+        <div class="movement-feed">
+          ${state.movements
+            .slice(0, 8)
+            .map(
+              (m) => `
+            <div class="movement-item">
+              <div>
+                <strong>${escapeHtml(m.productName)}</strong>
+                <div style="font-size:0.74rem;color:#64748b;">
+                  ${escapeHtml(m.time)} · ${escapeHtml(m.detail)}
+                </div>
+              </div>
+              <span class="${m.type === "entrada" ? "mov-badge-in" : "mov-badge-out"}">
+                ${m.type === "entrada" ? `+${m.qty} Entrada` : `−${m.qty} Salida`}
+              </span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("ret-cat-filter")?.addEventListener("change", (e) => {
+    state.categoryFilter = e.target.value;
+    renderRetailSystem(branch, root);
+  });
+
+  document.getElementById("retBtnAddEntry")?.addEventListener("click", () => {
+    const prodId = document.getElementById("ret-entry-prod").value;
+    const qty = Math.max(1, Number(document.getElementById("ret-entry-qty").value) || 1);
+    const prod = state.products.find((p) => p.id === prodId);
+    if (!prod) return;
+    prod.stock += qty;
+    prod.entries += qty;
+    state.movements.unshift({
+      id: `MOV-${Math.floor(100 + Math.random() * 900)}`,
+      time: nowTime(),
+      type: "entrada",
+      productId: prod.id,
+      productName: prod.name,
+      qty,
+      detail: "Entrada / Reposición manual",
+    });
+    showToast(`Entrada registrada: +${qty} u. en ${prod.name}.`);
+    renderRetailSystem(branch, root);
+  });
+
+  root.querySelectorAll("[data-ret-inc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.retInc;
+      const prod = state.products.find((p) => p.id === id);
+      const cur = state.cart[id] || 0;
+      if (prod && cur < prod.stock) {
+        state.cart[id] = cur + 1;
+        state.dispatchOpen = true;
+        renderRetailSystem(branch, root);
+      } else {
+        showToast("No hay más stock disponible para sumar. Registra una entrada arriba.");
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-ret-dec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.retDec;
+      const cur = state.cart[id] || 0;
+      if (cur > 0) {
+        state.cart[id] = cur - 1;
+        renderRetailSystem(branch, root);
+      }
+    });
+  });
+
+  document.getElementById("retToggleDispatchBtn")?.addEventListener("click", () => {
+    state.dispatchOpen = !state.dispatchOpen;
+    renderRetailSystem(branch, root);
+  });
+
+  document.getElementById("retEmitOutputForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const client = form.client.value.trim() || "Cliente Demo";
+    const outType = form.outType.value;
+    const code = `SAL-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const summaryLines = [];
+    cartLines.forEach((line) => {
+      const prod = state.products.find((p) => p.id === line.id);
+      if (!prod) return;
+      const take = Math.min(prod.stock, line.qty);
+      if (take <= 0) return;
+      prod.stock -= take;
+      prod.exits += take;
+      state.movements.unshift({
+        id: code,
+        time: nowTime(),
+        type: "salida",
+        productId: prod.id,
+        productName: prod.name,
+        qty: take,
+        detail: `${outType} · ${client}`,
+      });
+      summaryLines.push(`• ${take}x ${prod.name} (${formatMoney(take * prod.price)})`);
+    });
+
+    state.lastReceipt = {
+      code,
+      client,
+      outType,
+      qty: cartTotalQty,
+      total: cartTotalUsd,
+      waText: `Nota de Salida ${code} — JD Parfum\nCliente: ${client}\nCanal: ${outType}\n${summaryLines.join(
+        "\n"
+      )}\nTotal: ${formatMoney(cartTotalUsd)}`,
+    };
+    state.cart = {};
+    state.dispatchOpen = false;
+    showToast(`Salida ${code} emitida y graficada en tiempo real.`);
+    renderRetailSystem(branch, root);
+  });
+}
+
+/* ==================== SYSTEM 2: LOGISTICS DISPATCH STATUS & EXACT QUANTITIES ==================== */
+function renderLogisticsSystem(branch, root) {
+  const state = getState(branch.id);
+
+  const stages = [
+    { key: "despacho", label: "En proceso de despacho", icon: "📦", laneClass: "lane-despacho", color: "#D97706" },
+    { key: "carga", label: "En proceso de carga", icon: "🚚", laneClass: "lane-carga", color: "#0056B3" },
+    { key: "despachado", label: "Despachado", icon: "✅", laneClass: "lane-despachado", color: "#059669" },
+  ];
+
+  const stats = stages.map((st) => {
+    const items = state.shipments.filter((s) => s.status === st.key);
+    const totalQty = items.reduce((acc, s) => acc + s.qty, 0);
+    return { ...st, items, count: items.length, totalQty };
+  });
+
+  const grandTotalQty = stats.reduce((s, st) => s + st.totalQty, 0);
+
+  // Breakdown by product across the 3 exact points
+  const byProduct = {};
+  state.shipments.forEach((s) => {
+    if (!byProduct[s.product]) {
+      byProduct[s.product] = { despacho: 0, carga: 0, despachado: 0, total: 0 };
+    }
+    byProduct[s.product][s.status] += s.qty;
+    byProduct[s.product].total += s.qty;
+  });
+
+  root.innerHTML = `
+    <!-- Dashboard exacto de cantidades en cada punto -->
+    <div class="kpi-row-3">
+      ${stats
+        .map(
+          (st) => `
+        <div class="stat-tile ${
+          st.key === "despacho" ? "tile-amber" : st.key === "carga" ? "tile-blue" : "tile-green"
+        }">
+          <span class="stat-tile-label">${st.icon} ${escapeHtml(st.label)}</span>
+          <span class="stat-tile-val">${st.totalQty} u.</span>
+          <span class="stat-tile-sub">
+            En <strong>${st.count}</strong> lote(s) · ${
+              grandTotalQty ? Math.round((st.totalQty / grandTotalQty) * 100) : 0
+            }% del volumen total
+          </span>
+        </div>
+      `
+        )
+        .join("")}
+    </div>
+
+    <!-- Barra visual proporcional de cantidades en los 3 puntos -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <div>
+          <h2>Dashboard Logístico · Distribución exacta de ${grandTotalQty} unidades</h2>
+          <p class="lab-card-sub">
+            Cambia cualquier lista desplegable en el tablero inferior y observa cómo se recalculan al instante las cantidades en cada punto.
+          </p>
+        </div>
+      </div>
+      <div class="pipeline-bar-track">
+        ${stats
+          .map((st) => {
+            const pct = grandTotalQty ? (st.totalQty / grandTotalQty) * 100 : 0;
+            return pct > 0
+              ? `<div class="pipeline-seg" style="width:${pct.toFixed(1)}%;background:${st.color};">${
+                  st.totalQty
+                } u.</div>`
+              : "";
+          })
+          .join("")}
+      </div>
+    </div>
+
+    <!-- Barra de simulación rápida con listas desplegables -->
+    <form class="control-strip" id="logAddShipmentForm">
+      <div class="control-group">
+        <label for="log-prod">Producto / Repuesto</label>
+        <select id="log-prod" name="product" class="control-select">
+          ${state.catalog
+            .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group" style="max-width:130px;">
+        <label for="log-qty">Cantidad (u.)</label>
+        <input id="log-qty" name="qty" type="number" min="1" max="500" value="20" class="control-input" required />
+      </div>
+      <div class="control-group">
+        <label for="log-route">Ruta / Destino</label>
+        <select id="log-route" name="route" class="control-select">
+          <option value="Zona Industrial I">Zona Industrial I</option>
+          <option value="Ruta Cabudare">Ruta Cabudare</option>
+          <option value="Centro-Oeste">Centro-Oeste</option>
+          <option value="Envío Nacional">Envío Nacional</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="log-stage">Estatus inicial</label>
+        <select id="log-stage" name="status" class="control-select">
+          <option value="despacho">En proceso de despacho</option>
+          <option value="carga">En proceso de carga</option>
+          <option value="despachado">Despachado</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-md">+ Simular lote</button>
+    </form>
+
+    <!-- Tablero de 3 columnas con lista desplegable de estatus en cada tarjeta -->
+    <div class="logistics-board">
+      ${stats
+        .map(
+          (st) => `
+        <div class="lane-col ${st.laneClass}">
+          <div class="lane-head">
+            <h3>${st.icon} ${escapeHtml(st.label)}</h3>
+            <span class="lane-qty-badge">${st.totalQty} u.</span>
+          </div>
+          ${
+            st.items.length
+              ? st.items
+                  .map(
+                    (s) => `
+                <div class="shipment-card">
+                  <div class="shipment-top">
+                    <span class="sku-code">${escapeHtml(s.id)}</span>
+                    <span class="shipment-units">${s.qty} unidades</span>
+                  </div>
+                  <div>
+                    <strong style="font-size:0.88rem;color:#061830;">${escapeHtml(s.product)}</strong>
+                    <div style="font-size:0.75rem;color:#64748b;">
+                      Destino: ${escapeHtml(s.route)} · Act: ${escapeHtml(s.updatedAt)}
+                    </div>
+                  </div>
+                  <select
+                    class="shipment-status-select"
+                    data-log-change-status="${escapeHtml(s.id)}"
+                    aria-label="Cambiar estatus de ${escapeHtml(s.id)}"
+                  >
+                    <option value="despacho" ${s.status === "despacho" ? "selected" : ""}>
+                      📦 En proceso de despacho
+                    </option>
+                    <option value="carga" ${s.status === "carga" ? "selected" : ""}>
+                      🚚 En proceso de carga
+                    </option>
+                    <option value="despachado" ${s.status === "despachado" ? "selected" : ""}>
+                      ✅ Despachado
+                    </option>
+                  </select>
+                </div>
+              `
+                  )
+                  .join("")
+              : `<div style="font-size:0.8rem;color:#64748b;text-align:center;padding:1rem 0;">Sin lotes en este punto</div>`
+          }
+        </div>
+      `
+        )
+        .join("")}
+    </div>
+
+    <!-- Matriz exacta por producto en cada punto -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <div>
+          <h3>Resumen exacto por producto en cada punto logístico</h3>
+          <p class="lab-card-sub">Evidencia clara de cuántas unidades de cada artículo están en despacho, carga o ya despachadas.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="demo-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>📦 En proceso de despacho</th>
+              <th>🚚 En proceso de carga</th>
+              <th>✅ Despachado</th>
+              <th>Total producto</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${Object.entries(byProduct)
+              .map(
+                ([prod, q]) => `
+              <tr>
+                <td><strong>${escapeHtml(prod)}</strong></td>
+                <td class="mono-cell" style="color:#b45309;">${q.despacho} u.</td>
+                <td class="mono-cell" style="color:#0056b3;">${q.carga} u.</td>
+                <td class="mono-cell" style="color:#059669;">${q.despachado} u.</td>
+                <td class="mono-cell">${q.total} u.</td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("logAddShipmentForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const id = `LOT-${Math.floor(410 + Math.random() * 580)}`;
+    state.shipments.unshift({
+      id,
+      product: form.product.value,
+      qty: Math.max(1, Number(form.qty.value) || 1),
+      route: form.route.value,
+      status: form.status.value,
+      updatedAt: nowTime(),
+    });
+    showToast(`Lote ${id} ingresado al tablero logístico.`);
+    renderLogisticsSystem(branch, root);
+  });
+
+  root.querySelectorAll("[data-log-change-status]").forEach((sel) => {
+    sel.addEventListener("change", (e) => {
+      const item = state.shipments.find((s) => s.id === sel.dataset.logChangeStatus);
+      if (!item) return;
+      item.status = e.target.value;
+      item.updatedAt = nowTime();
+      const label = stages.find((st) => st.key === item.status)?.label || item.status;
+      showToast(`${item.id} (${item.qty} u.) movido a "${label}".`);
+      renderLogisticsSystem(branch, root);
+    });
+  });
+}
+
+/* ==================== SYSTEM 3: AUDIT & FINANCIAL DUAL COMMAND CENTER ==================== */
+function renderMarginGauge(marginPct) {
+  const clamped = Math.max(0, Math.min(50, marginPct));
+  const pct = clamped / 50;
+  const arcLen = Math.PI * 80;
+  const dash = pct * arcLen;
+  return `
+    <div class="gauge-wrap">
+      <svg class="gauge-svg" viewBox="0 0 200 115" role="img" aria-label="Margen operativo">
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e2ecf6" stroke-width="18" stroke-linecap="round" />
+        <path
+          d="M 20 100 A 80 80 0 0 1 180 100"
+          fill="none"
+          stroke="#00B4D8"
+          stroke-width="18"
+          stroke-linecap="round"
+          stroke-dasharray="${dash.toFixed(1)} ${arcLen.toFixed(1)}"
+        />
+        <text x="100" y="84" text-anchor="middle" font-size="24" font-weight="800" fill="#061830" font-family="JetBrains Mono, monospace">
+          ${marginPct.toFixed(1)}%
+        </text>
+        <text x="100" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">
+          MARGEN OPERATIVO VIVO
+        </text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderSalesCurveSvg(points) {
+  const width = 460;
+  const height = 175;
+  const padX = 32;
+  const padT = 22;
+  const padB = 28;
+  const plotW = width - padX * 2;
+  const plotH = height - padT - padB;
+  const maxVal = Math.max(...points.map((p) => p.value), 1000);
+  const coords = points.map((p, i) => ({
+    ...p,
+    x: padX + (i / Math.max(1, points.length - 1)) * plotW,
+    y: padT + plotH - (p.value / maxVal) * plotH,
+  }));
+  const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const area = `${coords[0].x},${padT + plotH} ${poly} ${coords[coords.length - 1].x},${padT + plotH}`;
+
+  return `
+    <svg class="line-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Ventas intradía">
+      <defs>
+        <linearGradient id="farmaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0056B3" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#00B4D8" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <polygon points="${area}" fill="url(#farmaGrad)" />
+      <polyline points="${poly}" fill="none" stroke="#0056B3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      ${coords
+        .map(
+          (c) => `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0056B3" stroke-width="2.5" />
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#061830" font-family="JetBrains Mono, monospace">$${c.value}</text>
+        <text x="${c.x.toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="9.5" fill="#64748b">${escapeHtml(
+            c.label
+          )}</text>
+      `
+        )
+        .join("")}
+    </svg>
+  `;
+}
+
+function renderAuditSystem(branch, root) {
+  const state = getState(branch.id);
+  const filteredFindings = state.findings.filter(
+    (f) => state.branchFilter === "Todas" || f.branch === state.branchFilter
+  );
+  const selectedFinding =
+    filteredFindings.find((f) => f.id === state.selectedFindingId) || filteredFindings[0];
+
+  const totalBranchSales = state.branchesData
+    .filter((b) => state.branchFilter === "Todas" || b.name === state.branchFilter)
+    .reduce((s, b) => s + b.sales, 0);
+
+  const avgMargin =
+    state.branchesData.reduce((s, b) => s + b.margin, 0) / state.branchesData.length;
+  const pendingImpact = filteredFindings
+    .filter((f) => f.status !== "Conciliado")
+    .reduce((s, f) => s + f.amount, 0);
+  const recoveredImpact = filteredFindings
+    .filter((f) => f.status === "Conciliado")
+    .reduce((s, f) => s + f.amount, 0);
+
+  const maxBranchSales = Math.max(...state.branchesData.map((b) => b.sales), 1);
+
+  root.innerHTML = `
+    <!-- Barra de escenarios operativos por listas desplegables -->
+    <div class="control-strip">
+      <div class="control-group">
+        <label for="aud-branch-filter">Filtrar por sucursal</label>
+        <select id="aud-branch-filter" class="control-select">
+          <option value="Todas" ${state.branchFilter === "Todas" ? "selected" : ""}>Todas las sucursales</option>
+          ${state.branchesData
+            .map(
+              (b) =>
+                `<option value="${escapeHtml(b.name)}" ${
+                  state.branchFilter === b.name ? "selected" : ""
+                }>${escapeHtml(b.name)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="aud-sim-event">Simular evento operativo en turno</label>
+        <select id="aud-sim-event" class="control-select">
+          <option value="sale-peak">📈 Venta pico en caja (+$640 Sucursal Este)</option>
+          <option value="price-diff">⚠ Hallazgo: Diferencia de precio en factura (-$120)</option>
+          <option value="shrink">⚠ Hallazgo: Merma detectada en lote (-$95)</option>
+          <option value="reconcile-all">✓ Aprobar auditoría y conciliar pendientes</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary btn-md" id="audTriggerBtn">
+        ▶ Ejecutar evento
+      </button>
+    </div>
+
+    <div class="kpi-row-4">
+      <div class="stat-tile tile-blue">
+        <span class="stat-tile-label">Ventas en vivo</span>
+        <span class="stat-tile-val">${formatMoney(totalBranchSales)}</span>
+        <span class="stat-tile-sub">Capa Dashboard (¿Qué pasa ahora?)</span>
+      </div>
+      <div class="stat-tile tile-cyan">
+        <span class="stat-tile-label">Hallazgos activos</span>
+        <span class="stat-tile-val">${filteredFindings.filter((f) => f.status !== "Conciliado").length}</span>
+        <span class="stat-tile-sub">Capa Reporte (¿Qué pasó?)</span>
+      </div>
+      <div class="stat-tile tile-red">
+        <span class="stat-tile-label">Desviación abierta</span>
+        <span class="stat-tile-val">${formatMoney(pendingImpact)}</span>
+        <span class="stat-tile-sub">Pendiente de corrección</span>
+      </div>
+      <div class="stat-tile tile-green">
+        <span class="stat-tile-label">Monto conciliado</span>
+        <span class="stat-tile-val">${formatMoney(recoveredImpact)}</span>
+        <span class="stat-tile-sub">Auditado y respaldado</span>
+      </div>
+    </div>
+
+    <div class="command-split">
+      <!-- Izquierda: Dashboard en Tiempo Real -->
+      <div class="lab-card" style="display:grid;gap:1.1rem;">
+        <div class="lab-card-head" style="margin-bottom:0;">
+          <div>
+            <h2>Vista A · Dashboard Gerencial en Vivo</h2>
+            <p class="lab-card-sub">Responde "¿Qué está pasando ahora?" con métricas instantáneas.</p>
+          </div>
+          <span class="live-chip"><span class="pulse-dot"></span>En vivo</span>
+        </div>
+
+        ${renderSalesCurveSvg(state.hourlySales)}
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;align-items:center;">
+          ${renderMarginGauge(avgMargin)}
+          <div class="bar-chart-list">
+            <strong style="font-size:0.82rem;color:#061830;">Comparativa por sucursal</strong>
+            ${state.branchesData
+              .map(
+                (b) => `
+              <div>
+                <div class="hbar-top">
+                  <span><strong>${escapeHtml(b.name)}</strong></span>
+                  <span class="mono-cell">${formatMoney(b.sales)}</span>
+                </div>
+                <div class="hbar-track">
+                  <div class="hbar-fill" style="width:${Math.round(
+                    (b.sales / maxBranchSales) * 100
+                  )}%;background:linear-gradient(90deg,#0056B3,#00B4D8);"></div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>
+
+      <!-- Derecha: Reporte Histórico + Inspector interactivo -->
+      <div class="lab-card" style="display:grid;gap:1rem;align-content:start;">
+        <div class="lab-card-head" style="margin-bottom:0;">
+          <div>
+            <h2>Vista B · Reporte e Inspector de Auditoría</h2>
+            <p class="lab-card-sub">Haz clic en un hallazgo y cambia su estatus de auditoría abajo.</p>
+          </div>
+        </div>
+
+        <div class="audit-ledger-list">
+          ${filteredFindings
+            .map(
+              (f) => `
+            <button
+              type="button"
+              class="audit-row-btn ${selectedFinding?.id === f.id ? "is-selected" : ""}"
+              data-aud-select="${escapeHtml(f.id)}"
+            >
+              <span class="sku-code">${escapeHtml(f.sku)}</span>
+              <span>
+                <span style="display:block;font-weight:700;font-size:0.83rem;color:#061830;">${escapeHtml(
+                  f.title
+                )}</span>
+                <span style="font-size:0.74rem;color:#64748b;">${escapeHtml(f.branch)} · ${formatMoney(
+                  f.amount
+                )}</span>
+              </span>
+              <span class="status-pill ${
+                f.status === "Conciliado"
+                  ? "status-optimo"
+                  : f.severity === "alta"
+                  ? "status-critico"
+                  : "status-baja-rotacion"
+              }">${escapeHtml(f.status)}</span>
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+
+        ${
+          selectedFinding
+            ? `
+          <div class="audit-inspector">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.74rem;color:#38bdf8;font-weight:800;text-transform:uppercase;">
+                Inspector · ${escapeHtml(selectedFinding.sku)} (${escapeHtml(selectedFinding.branch)})
+              </span>
+              <strong style="font-family:var(--font-mono);color:#fcd34d;">
+                Impacto: ${formatMoney(selectedFinding.amount)}
+              </strong>
+            </div>
+            <div style="font-size:0.88rem;">${escapeHtml(selectedFinding.title)}</div>
+            <div>
+              <label for="aud-status-select" style="display:block;font-size:0.74rem;color:#bae6fd;margin-bottom:0.3rem;font-weight:700;">
+                Cambiar resolución de auditoría:
+              </label>
+              <select id="aud-status-select" class="control-select" style="width:100%;">
+                <option value="Pendiente" ${selectedFinding.status === "Pendiente" ? "selected" : ""}>
+                  🔴 Pendiente de revisión
+                </option>
+                <option value="En revisión" ${selectedFinding.status === "En revisión" ? "selected" : ""}>
+                  🟡 En investigación con administración
+                </option>
+                <option value="Conciliado" ${selectedFinding.status === "Conciliado" ? "selected" : ""}>
+                  🟢 Conciliado y cerrado
+                </option>
+              </select>
+            </div>
+          </div>
+        `
+            : ""
+        }
+      </div>
+    </div>
+  `;
+
+  document.getElementById("aud-branch-filter")?.addEventListener("change", (e) => {
+    state.branchFilter = e.target.value;
+    renderAuditSystem(branch, root);
+  });
+
+  document.getElementById("audTriggerBtn")?.addEventListener("click", () => {
+    const ev = document.getElementById("aud-sim-event").value;
+    if (ev === "sale-peak") {
+      state.branchesData[0].sales += 640;
+      state.hourlySales.push({ label: nowTime(), value: 2400 + Math.floor(Math.random() * 900) });
+      if (state.hourlySales.length > 7) state.hourlySales.shift();
+      showToast("Venta pico registrada en Sucursal Este (+$640).");
+    } else if (ev === "price-diff" || ev === "shrink") {
+      const id = `AUD-${Math.floor(10 + Math.random() * 90)}`;
+      const isPrice = ev === "price-diff";
+      state.findings.unshift({
+        id,
+        sku: `FAR-${Math.floor(300 + Math.random() * 600)}`,
+        branch: state.branchFilter === "Todas" ? "Sucursal Centro" : state.branchFilter,
+        title: isPrice
+          ? "Diferencia de precio detectada en facturación"
+          : "Merma detectada en conteo de lote",
+        amount: isPrice ? 120 : 95,
+        severity: isPrice ? "alta" : "media",
+        status: "Pendiente",
+      });
+      state.selectedFindingId = id;
+      showToast("Nuevo hallazgo registrado en el Reporte de Auditoría.");
+    } else if (ev === "reconcile-all") {
+      state.findings.forEach((f) => {
+        f.status = "Conciliado";
+      });
+      showToast("Todos los hallazgos fueron conciliados en el cierre.");
+    }
+    renderAuditSystem(branch, root);
+  });
+
+  root.querySelectorAll("[data-aud-select]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedFindingId = btn.dataset.audSelect;
+      renderAuditSystem(branch, root);
+    });
+  });
+
+  document.getElementById("aud-status-select")?.addEventListener("change", (e) => {
+    if (!selectedFinding) return;
+    selectedFinding.status = e.target.value;
+    showToast(`Hallazgo ${selectedFinding.sku} actualizado a "${selectedFinding.status}".`);
+    renderAuditSystem(branch, root);
+  });
+}
+
+/* ==================== SYSTEM 4: LIVE ARCHITECTURE ECOSYSTEM PIPELINE ==================== */
+function renderArchitectureSystem(branch, root) {
+  const state = getState(branch.id);
+  const stageMeta = [
+    { num: 1, title: "Catálogo Web", owner: "EnlacApp", desc: "Pedidos digitales móviles", intact: false },
+    { num: 2, title: "Logística Pre-fact.", owner: "EnlacApp", desc: "Validación y despacho previo", intact: false },
+    { num: 3, title: `BD ${state.erpName}`, owner: "Tu Sistema Intacto", desc: "Núcleo contable y fiscal protegido", intact: true },
+    { num: 4, title: "Dashboards y Reportes", owner: "EnlacApp", desc: "Lectura segura en tiempo real", intact: false },
+  ];
+
+  root.innerHTML = `
+    <!-- Control de ecosistema con listas desplegables -->
+    <div class="control-strip">
+      <div class="control-group">
+        <label for="arch-erp">Tu sistema administrativo actual</label>
+        <select id="arch-erp" class="control-select">
+          ${["Saint Enterprise", "Profit Plus", "A2 Softway", "Galac / SQL Propio"]
+            .map(
+              (erp) =>
+                `<option value="${escapeHtml(erp)}" ${
+                  state.erpName === erp ? "selected" : ""
+                }>${escapeHtml(erp)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="arch-event">Operación a simular en el ecosistema</label>
+        <select id="arch-event" class="control-select">
+          <option value="1|Pedido móvil desde Catálogo Web">01 · Nuevo pedido desde Catálogo Web</option>
+          <option value="2|Validación logística de Pre-facturación">02 · Preparación y pre-facturación</option>
+          <option value="3|Consulta segura de existencias al ERP">03 · Consulta de lectura a tu BD actual</option>
+          <option value="4|Actualización de Dashboard Gerencial">04 · Generación de Dashboard y Reporte</option>
+        </select>
+      </div>
+      <div class="control-group" style="max-width:140px;">
+        <label for="arch-items">Ítems del lote</label>
+        <select id="arch-items" class="control-select">
+          <option value="10">10 ítems</option>
+          <option value="25" selected>25 ítems</option>
+          <option value="50">50 ítems</option>
+          <option value="120">120 ítems</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-amber btn-md" id="archRunBtn">
+        ▶ Simular tráfico
+      </button>
+    </div>
+
+    <!-- Lienzo visual de los 4 nodos conectados -->
+    <div class="arch-canvas">
+      ${stageMeta
+        .map((st) => {
+          const stat = state.stageStats[st.num];
+          return `
+          <div class="arch-stage-card ${st.intact ? "is-intact-core" : ""} ${
+            state.activePulseStage === st.num ? "is-pulsing" : ""
+          }">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+              <span class="arch-step">0${st.num}</span>
+              <span class="arch-owner">${escapeHtml(st.owner)}</span>
+            </div>
+            <div>
+              <strong style="display:block;font-size:0.96rem;color:#061830;">${escapeHtml(
+                st.title
+              )}</strong>
+              <span style="font-size:0.76rem;color:#64748b;">${escapeHtml(st.desc)}</span>
+            </div>
+            <div style="padding-top:0.65rem;border-top:1px solid rgba(6,24,48,0.08);">
+              <div class="arch-packet-count">${stat.items} ítems</div>
+              <div style="font-size:0.75rem;color:#475569;font-weight:700;">
+                ${stat.packets} eventos procesados
+              </div>
+            </div>
+          </div>
+        `;
+        })
+        .join("")}
+    </div>
+
+    <!-- Evidencia de seguridad fiscal + trazabilidad -->
+    <div class="kpi-row-3">
+      <div class="stat-tile tile-amber">
+        <span class="stat-tile-label">🛡 Sistema Protegido</span>
+        <span class="stat-tile-val" style="font-size:1.15rem;">${escapeHtml(state.erpName)}</span>
+        <span class="stat-tile-sub">Sigue operando al 100% sin migración</span>
+      </div>
+      <div class="stat-tile tile-green">
+        <span class="stat-tile-label">Alteraciones fiscales</span>
+        <span class="stat-tile-val">${state.fiscalWrites}</span>
+        <span class="stat-tile-sub">Solo lectura en base de datos oficial</span>
+      </div>
+      <div class="stat-tile tile-blue">
+        <span class="stat-tile-label">Eventos sincronizados</span>
+        <span class="stat-tile-val">${state.transactions.length}</span>
+        <span class="stat-tile-sub">Trazabilidad completa en memoria</span>
+      </div>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <div>
+          <h3>Consola de Trazabilidad del Ecosistema</h3>
+          <p class="lab-card-sub">Avanza cualquier paquete para ver cómo fluye sin tocar tu facturación fiscal.</p>
+        </div>
+      </div>
+      <div class="table-scroll" style="margin-bottom:1rem;">
+        <table class="demo-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hora</th>
+              <th>Evento</th>
+              <th>ERP conectado</th>
+              <th>Ítems</th>
+              <th>Nodo actual</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.transactions
+              .map(
+                (tx) => `
+              <tr>
+                <td class="mono-cell">${escapeHtml(tx.id)}</td>
+                <td class="mono-cell">${escapeHtml(tx.time)}</td>
+                <td><strong>${escapeHtml(tx.event)}</strong></td>
+                <td>${escapeHtml(tx.erp)}</td>
+                <td class="mono-cell">${tx.items}</td>
+                <td>
+                  <span class="status-pill ${
+                    tx.stage === 3 ? "status-baja-rotacion" : tx.stage === 4 ? "status-optimo" : "sku-code"
+                  }">
+                    0${tx.stage} · ${escapeHtml(stageMeta[tx.stage - 1].title)}
+                  </span>
+                </td>
+                <td>
+                  <button type="button" class="mini-action-btn is-restock" data-arch-advance="${escapeHtml(
+                    tx.id
+                  )}">
+                    ${tx.stage < 4 ? "Avanzar nodo →" : "Completado ✓"}
+                  </button>
+                </td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="arch-log-stream">
+        <div>[SAFE-READ] Conexión activa con <strong>${escapeHtml(state.erpName)}</strong> · Modo: Solo lectura de BD (0 modificaciones fiscales).</div>
+        ${state.transactions
+          .slice(0, 4)
+          .map(
+            (tx) =>
+              `<div>[${escapeHtml(tx.time)}] ${escapeHtml(tx.id)} → Nodo 0${tx.stage} (${escapeHtml(
+                stageMeta[tx.stage - 1].title
+              )}) · ${tx.items} ítems · OK</div>`
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("arch-erp")?.addEventListener("change", (e) => {
+    state.erpName = e.target.value;
+    showToast(`Ecosistema configurado alrededor de ${state.erpName} (sin migración).`);
+    renderArchitectureSystem(branch, root);
+  });
+
+  document.getElementById("archRunBtn")?.addEventListener("click", () => {
+    const [stageStr, eventLabel] = document.getElementById("arch-event").value.split("|");
+    const stage = Number(stageStr) || 1;
+    const items = Number(document.getElementById("arch-items").value) || 25;
+    state.activePulseStage = stage;
+    state.stageStats[stage].packets += 1;
+    state.stageStats[stage].items += items;
+    state.transactions.unshift({
+      id: `TX-${Math.floor(710 + Math.random() * 280)}`,
+      time: nowTime(),
+      event: eventLabel,
+      items,
+      stage,
+      erp: state.erpName,
+    });
+    showToast(`Evento ejecutado en Nodo 0${stage} (${items} ítems). Núcleo ${state.erpName} intacto.`);
+    renderArchitectureSystem(branch, root);
+  });
+
+  root.querySelectorAll("[data-arch-advance]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tx = state.transactions.find((t) => t.id === btn.dataset.archAdvance);
+      if (!tx || tx.stage >= 4) return;
+      tx.stage += 1;
+      state.activePulseStage = tx.stage;
+      state.stageStats[tx.stage].packets += 1;
+      state.stageStats[tx.stage].items += tx.items;
+      showToast(`${tx.id} avanzó al Nodo 0${tx.stage}.`);
+      renderArchitectureSystem(branch, root);
+    });
+  });
+}
+
+/* ==================== SYSTEM 5: WAREHOUSE SHELF & DEMAND PROJECTION ==================== */
+function evalWarehouseItem(item, multiplier, days) {
+  const effectiveDaily = item.dailySales * multiplier;
+  const projectedStock = Math.max(0, Math.round(item.stock - effectiveDaily * days));
+  const daysLeft = effectiveDaily > 0 ? item.stock / effectiveDaily : 999;
+
+  let status = "optimo";
+  let reorderQty = 0;
+  if (item.stock < item.minStock || projectedStock < item.minStock * 0.5) {
+    status = "critico";
+    reorderQty = Math.max(5, Math.ceil(item.minStock * 2 - projectedStock));
+  } else if (effectiveDaily <= 0.35 && item.stock >= item.minStock * 2) {
+    status = "baja-rotacion";
+    reorderQty = 0;
+  }
+  return { effectiveDaily, projectedStock, daysLeft, status, reorderQty };
+}
+
+function renderWarehouseSystem(branch, root) {
+  const state = getState(branch.id);
+  const families = ["Todas", "Empaques", "Válvulas", "Fijaciones", "Eléctricos"];
+
+  const evaluated = state.items
+    .filter((i) => state.familyFilter === "Todas" || i.family === state.familyFilter)
+    .map((item) => ({
+      ...item,
+      calc: evalWarehouseItem(item, state.scenarioMultiplier, state.projectionDays),
+    }));
+
+  const critical = evaluated.filter((i) => i.calc.status === "critico");
+  const slow = evaluated.filter((i) => i.calc.status === "baja-rotacion");
+  const optimal = evaluated.filter((i) => i.calc.status === "optimo");
+
+  const purchaseTotalUsd = critical.reduce(
+    (s, i) => s + i.calc.reorderQty * i.unitCost,
+    0
+  );
+  const frozenCapitalUsd = slow.reduce((s, i) => s + i.stock * i.unitCost, 0);
+
+  const statusLabels = {
+    critico: "🔴 Crítico",
+    "baja-rotacion": "🟡 Baja rotación",
+    optimo: "🟢 Óptimo",
+  };
+
+  root.innerHTML = `
+    <!-- Simulador de Escenarios y Horizonte de Proyección -->
+    <div class="control-strip">
+      <div class="control-group">
+        <label for="wh-scenario">Escenario de demanda</label>
+        <select id="wh-scenario" class="control-select">
+          <option value="0.5" ${state.scenarioMultiplier === 0.5 ? "selected" : ""}>Semana lenta (0.5x ventas)</option>
+          <option value="1" ${state.scenarioMultiplier === 1 ? "selected" : ""}>Demanda normal (1.0x)</option>
+          <option value="1.5" ${state.scenarioMultiplier === 1.5 ? "selected" : ""}>Pico de demanda (+50%)</option>
+          <option value="2" ${state.scenarioMultiplier === 2 ? "selected" : ""}>Alta temporada (+100%)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="wh-family">Familia / Bodega</label>
+        <select id="wh-family" class="control-select">
+          ${families
+            .map(
+              (f) =>
+                `<option value="${escapeHtml(f)}" ${
+                  state.familyFilter === f ? "selected" : ""
+                }>${escapeHtml(f)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group" style="min-width:220px;">
+        <label for="wh-days">Proyectar consumo a: <strong style="color:#0056b3;">${state.projectionDays} días</strong></label>
+        <input id="wh-days" type="range" min="1" max="30" value="${state.projectionDays}" class="range-slider" />
+      </div>
+    </div>
+
+    <div class="kpi-row-4">
+      <div class="stat-tile tile-red">
+        <span class="stat-tile-label">Alertas de quiebre</span>
+        <span class="stat-tile-val">${critical.length} SKUs</span>
+        <span class="stat-tile-sub">Proyectado a ${state.projectionDays} días</span>
+      </div>
+      <div class="stat-tile tile-amber">
+        <span class="stat-tile-label">Capital estancado</span>
+        <span class="stat-tile-val">${formatMoney(frozenCapitalUsd)}</span>
+        <span class="stat-tile-sub">${slow.length} SKU(s) sin rotación</span>
+      </div>
+      <div class="stat-tile tile-green">
+        <span class="stat-tile-label">SKUs saludables</span>
+        <span class="stat-tile-val">${optimal.length}</span>
+        <span class="stat-tile-sub">Stock por encima del mínimo</span>
+      </div>
+      <div class="stat-tile tile-blue">
+        <span class="stat-tile-label">Orden sugerida</span>
+        <span class="stat-tile-val">${formatMoney(purchaseTotalUsd)}</span>
+        <span class="stat-tile-sub">Inversión óptima de reposición</span>
+      </div>
+    </div>
+
+    <!-- Matriz Visual de Estanterías por Semáforo -->
+    <div class="warehouse-grid">
+      ${evaluated
+        .map((item) => {
+          const barPct = Math.min(100, Math.round((item.stock / Math.max(item.minStock * 2, 1)) * 100));
+          return `
+          <div class="sku-tile is-${escapeHtml(item.calc.status)}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;">
+              <div>
+                <span class="sku-code">${escapeHtml(item.sku)} · ${escapeHtml(item.family)}</span>
+                <div style="font-weight:800;font-size:0.9rem;color:#061830;margin-top:0.35rem;">
+                  ${escapeHtml(item.name)}
+                </div>
+              </div>
+              <span class="status-pill status-${escapeHtml(item.calc.status)}">
+                ${statusLabels[item.calc.status]}
+              </span>
+            </div>
+
+            <div>
+              <div class="hbar-top">
+                <span>Actual: <strong>${item.stock} u.</strong> (Mín: ${item.minStock})</span>
+                <span>En ${state.projectionDays}d: <strong>${item.calc.projectedStock} u.</strong></span>
+              </div>
+              <div class="hbar-track">
+                <div class="hbar-fill fill-${escapeHtml(item.calc.status)}" style="width:${barPct}%;"></div>
+              </div>
+            </div>
+
+            <div style="font-size:0.76rem;color:#475569;display:flex;justify-content:space-between;">
+              <span>Cobertura: <strong>${
+                item.calc.daysLeft > 99 ? "+99" : item.calc.daysLeft.toFixed(1)
+              } días</strong></span>
+              <span>${
+                item.calc.reorderQty > 0
+                  ? `<strong style="color:#dc2626;">Pedir +${item.calc.reorderQty} u. (${formatMoney(
+                      item.calc.reorderQty * item.unitCost
+                    )})</strong>`
+                  : "Sin compra requerida"
+              }</span>
+            </div>
+
+            <select class="shipment-status-select" data-wh-decision="${escapeHtml(item.sku)}">
+              <option value="Reponer automático" ${
+                item.decision === "Reponer automático" ? "selected" : ""
+              }>🛒 Acción: Reponer automático</option>
+              <option value="Promoción / Liquidar" ${
+                item.decision === "Promoción / Liquidar" ? "selected" : ""
+              }>🏷 Acción: Promoción / Liquidar</option>
+              <option value="En observación" ${
+                item.decision === "En observación" ? "selected" : ""
+              }>👁 Acción: Mantener en observación</option>
+            </select>
+
+            <div style="display:flex;gap:0.45rem;">
+              <button type="button" class="mini-action-btn" style="flex:1;" data-wh-sell="${escapeHtml(
+                item.sku
+              )}">−5 salida</button>
+              <button type="button" class="mini-action-btn is-restock" style="flex:1;" data-wh-restock="${escapeHtml(
+                item.sku
+              )}">+ Reponer</button>
+            </div>
+          </div>
+        `;
+        })
+        .join("")}
+    </div>
+
+    <!-- Orden de Compra Automática -->
+    <div class="lab-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+      <div>
+        <h3 style="margin:0;color:#061830;">Orden de Compra Inteligente (proyección a ${state.projectionDays} días)</h3>
+        <p class="lab-card-sub" style="margin-top:0.25rem;">
+          ${
+            critical.length
+              ? critical
+                  .map((c) => `${c.sku}: +${c.calc.reorderQty} u.`)
+                  .join(" · ")
+              : "Todos los SKUs filtrados cubren el horizonte seleccionado sin quiebres."
+          }
+        </p>
+      </div>
+      <a
+        href="${buildWhatsAppUrl(
+          `Orden de Reposición Sugerida (${state.projectionDays} días) — FerroTech:\n${critical
+            .map((c) => `• ${c.sku} ${c.name}: pedir +${c.calc.reorderQty} u.`)
+            .join("\n")}\nTotal estimado: ${formatMoney(purchaseTotalUsd)}`
+        )}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-amber btn-md"
+      >
+        Enviar orden sugerida (${formatMoney(purchaseTotalUsd)}) ↗
+      </a>
+    </div>
+  `;
+
+  document.getElementById("wh-scenario")?.addEventListener("change", (e) => {
+    state.scenarioMultiplier = Number(e.target.value) || 1;
+    renderWarehouseSystem(branch, root);
+  });
+
+  document.getElementById("wh-family")?.addEventListener("change", (e) => {
+    state.familyFilter = e.target.value;
+    renderWarehouseSystem(branch, root);
+  });
+
+  document.getElementById("wh-days")?.addEventListener("input", (e) => {
+    state.projectionDays = Number(e.target.value) || 10;
+    renderWarehouseSystem(branch, root);
+  });
+
+  root.querySelectorAll("[data-wh-decision]").forEach((sel) => {
+    sel.addEventListener("change", (e) => {
+      const item = state.items.find((i) => i.sku === sel.dataset.whDecision);
+      if (!item) return;
+      item.decision = e.target.value;
+      showToast(`Acción de ${item.sku} actualizada a "${item.decision}".`);
+    });
+  });
+
+  root.querySelectorAll("[data-wh-sell]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.items.find((i) => i.sku === btn.dataset.whSell);
+      if (!item) return;
+      item.stock = Math.max(0, item.stock - 5);
+      renderWarehouseSystem(branch, root);
+    });
+  });
+
+  root.querySelectorAll("[data-wh-restock]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.items.find((i) => i.sku === btn.dataset.whRestock);
+      if (!item) return;
+      const ev = evalWarehouseItem(item, state.scenarioMultiplier, state.projectionDays);
+      const add = ev.reorderQty > 0 ? ev.reorderQty : 15;
+      item.stock += add;
+      showToast(`Reposición simulada: +${add} u. en ${item.sku}.`);
+      renderWarehouseSystem(branch, root);
+    });
+  });
+}
+
+/* ==================== Dispatcher & Bootstrap ==================== */
+function renderActiveSystem() {
+  const branch = sortedBranches.find((b) => b.id === activeBranchId) || sortedBranches[0];
+  const root = document.getElementById("demoStageRoot");
+  if (!root) return;
+
+  const select = document.getElementById("demoSystemSelect");
+  if (select && select.value !== branch.id) select.value = branch.id;
+
+  renderBanner(branch);
+
+  switch (branch.simulatorType) {
+    case "catalog":
+      renderRetailSystem(branch, root);
+      break;
+    case "excel-transform":
+      renderLogisticsSystem(branch, root);
+      break;
+    case "analytics":
+      renderAuditSystem(branch, root);
+      break;
+    case "architecture":
+      renderArchitectureSystem(branch, root);
+      break;
+    case "inventory":
+      renderWarehouseSystem(branch, root);
+      break;
+  }
+}
+
+document.getElementById("btnResetDemo")?.addEventListener("click", () => {
+  memoryStore[activeBranchId] = createSeedState(activeBranchId);
+  showToast("Datos ficticios reiniciados en memoria.");
+  renderActiveSystem();
+});
+
+applySiteConfig();
+populateSystemDropdown();
+renderActiveSystem();

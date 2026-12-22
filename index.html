@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EnlacApp · Portafolio Interactivo de Soluciones y Automatización</title>
+    <meta
+      name="description"
+      content="EnlacApp: Soluciones que se adaptan a tu forma exacta de trabajar. Catálogos web a WhatsApp, automatización de Excel, reportes, dashboards e inventario inteligente."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="./assets/logo-enlacapp.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Barra de navegación principal -->
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="#inicio" class="brand-link" aria-label="EnlacApp Inicio">
+          <img
+            id="headerLogo"
+            src="./assets/logo-enlacapp.png"
+            alt="EnlacApp Logo"
+            class="brand-logo"
+          />
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="#soluciones">Soluciones</a>
+          <a href="#arquitectura-integral">Arquitectura</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+
+        <div class="header-actions">
+          <span class="service-pill" id="headerServiceMode">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Servicio remoto
+          </span>
+          <a
+            id="headerWhatsappBtn"
+            href="https://wa.me/584145732553"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-sm"
+          >
+            Cotizar ahora
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero-section" id="inicio">
+        <div class="hero-bg-grid" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="hero-badge">
+              <span class="pulse-dot pulse-dot-cyan" aria-hidden="true"></span>
+              <span id="heroServiceMode">Servicio remoto</span> · Portafolio Interactivo
+            </div>
+            <h1 id="heroSlogan">
+              Soluciones que se adaptan a tu forma exacta de trabajar
+            </h1>
+            <p class="hero-lead">
+              Automatizamos tus ventas, hojas de Excel, inventario y reportes gerenciales
+              <strong>sin reemplazar tu sistema administrativo actual</strong>. Prueba cada
+              solución en vivo directamente desde este portafolio.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#soluciones" class="btn btn-amber btn-lg">
+                Explorar demos interactivas
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a
+                id="heroWhatsappBtn"
+                href="https://wa.me/584145732553"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline-light btn-lg"
+              >
+                Hablar por WhatsApp
+              </a>
+            </div>
+
+            <div class="hero-metrics">
+              <div class="metric-item">
+                <strong>5 Demos</strong>
+                <span>Interactivas en vivo</span>
+              </div>
+              <div class="metric-divider" aria-hidden="true"></div>
+              <div class="metric-item">
+                <strong>0% Migración</strong>
+                <span>Tu sistema sigue intacto</span>
+              </div>
+              <div class="metric-divider" aria-hidden="true"></div>
+              <div class="metric-item">
+                <strong>100% A Medida</strong>
+                <span>Flujos reales de negocio</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-hub" aria-label="Acceso rápido a soluciones">
+            <div class="hub-header">
+              <div>
+                <span class="hub-eyebrow">Mapa Interactivo</span>
+                <h2>¿Qué deseas probar hoy?</h2>
+              </div>
+              <span class="hub-count" id="branchCountPill">5 ramas</span>
+            </div>
+            <div class="hub-list" id="heroQuickNav"></div>
+            <div class="hub-footer">
+              <span class="hub-tip">
+                Haz clic en cualquier módulo para probar el simulador en vivo.
+              </span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Barra pegajosa de navegación por ramas -->
+      <section class="branch-nav-bar" id="soluciones" aria-label="Selector de ramas de automatización">
+        <div class="container branch-nav-inner">
+          <div class="branch-pills" id="branchPills"></div>
+          <div class="view-mode-toggle" role="group" aria-label="Modo de visualización">
+            <button type="button" class="mode-btn is-active" data-view-mode="all">
+              Ver todas
+            </button>
+            <button type="button" class="mode-btn" data-view-mode="focused">
+              Modo enfoque
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contenedor dinámico de las 5 ramas interactivas -->
+      <section class="branches-wrapper">
+        <div class="container" id="branchesContainer"></div>
+      </section>
+
+      <!-- Sección de cierre y contacto -->
+      <section class="contact-section" id="contacto">
+        <div class="container">
+          <div class="contact-card">
+            <div class="contact-copy">
+              <span class="contact-kicker">Empieza sin fricción</span>
+              <h2>¿Listo para ordenar tu operación sin cambiar tu sistema actual?</h2>
+              <p>
+                Cuéntanos cómo trabajas hoy (Excel, WhatsApp, inventario o reportes) y te
+                mostramos una propuesta clara, remota y hecha exactamente a la medida de tu
+                negocio.
+              </p>
+              <div class="contact-actions">
+                <a
+                  id="contactWhatsappBtn"
+                  href="https://wa.me/584145732553"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-amber btn-lg"
+                >
+                  Escribir por WhatsApp
+                </a>
+                <a
+                  id="contactEmailBtn"
+                  href="mailto:enlacapp.contacto@gmail.com"
+                  class="btn btn-outline-light btn-lg"
+                >
+                  Enviar correo
+                </a>
+              </div>
+            </div>
+
+            <div class="contact-details" id="contactDetailsGrid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="footer-logo-badge">
+            <img
+              id="footerLogo"
+              src="./assets/logo-enlacapp.png"
+              alt="EnlacApp"
+              class="footer-logo"
+            />
+          </div>
+          <p id="footerSlogan">Soluciones que se adaptan a tu forma exacta de trabajar</p>
+        </div>
+        <div class="footer-meta">
+          <span id="footerServiceMode">Servicio remoto</span>
+          <span>·</span>
+          <a id="footerInstagramLink" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+          <span>·</span>
+          <span id="footerYear">© EnlacApp</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a
+      id="floatingWhatsapp"
+      class="floating-wa"
+      href="https://wa.me/584145732553"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Contactar a EnlacApp por WhatsApp"
+    >
+      <span class="floating-wa-icon" aria-hidden="true">💬</span>
+      <span class="floating-wa-text">WhatsApp</span>
+    </a>
+
+    <!-- Toast de notificaciones para acciones interactivas -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EnlacApp · Laboratorio de Sistemas Interactivos</title>
+    <meta
+      name="description"
+      content="Explora 5 sistemas interactivos de distintas industrias creados por EnlacApp: ventas y salidas, logística de despacho, auditoría y dashboards, arquitectura conectada e inventario inteligente."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="./assets/logo-enlacapp.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body class="demo-body">
+    <!-- Barra superior del Laboratorio -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="./index.html" class="brand-link" aria-label="Volver al portafolio de EnlacApp">
+          <img
+            id="demoHeaderLogo"
+            src="./assets/logo-enlacapp.png"
+            alt="EnlacApp Logo"
+            class="brand-logo"
+          />
+        </a>
+
+        <div class="demo-header-center">
+          <span class="sandbox-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Sandbox en memoria · Datos ficticios (sin base de datos)
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <a href="./index.html" class="btn btn-soft btn-sm">
+            ← Volver al portafolio
+          </a>
+          <a
+            id="demoWhatsappBtn"
+            href="https://wa.me/584145732553"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-sm"
+          >
+            Cotizar este sistema
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Selector desplegable completo de sistemas + utilidades -->
+    <section class="demo-switcher-bar" aria-label="Selector completo de sistemas interactivos">
+      <div class="container demo-switcher-inner">
+        <div class="system-selector-group">
+          <label for="demoSystemSelect" class="selector-label">
+            Explorar sistema interactivo:
+          </label>
+          <select id="demoSystemSelect" class="system-select" aria-label="Seleccionar sistema demo"></select>
+        </div>
+
+        <div class="demo-utility-actions">
+          <button type="button" class="btn btn-outline-dark btn-sm" id="btnResetDemo">
+            ↻ Reiniciar datos ficticios
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="demo-main">
+      <div class="container">
+        <!-- Banner dinámico con identidad del sistema/rubro activo -->
+        <section class="demo-hero-banner" id="demoBanner"></section>
+
+        <!-- Escenario completamente personalizado por cada sistema -->
+        <section id="demoStageRoot" class="demo-stage-root"></section>
+
+        <!-- Cierre informativo -->
+        <section class="demo-footer-banner">
+          <div>
+            <strong>Cada sistema se diseña según la operación exacta de tu negocio</strong>
+            <p>
+              Todos los movimientos, estados y gráficos que pruebas aquí viven únicamente en
+              memoria temporal para que explores libremente sin afectar ninguna base de datos.
+            </p>
+          </div>
+          <a
+            id="demoBottomWhatsappBtn"
+            href="https://wa.me/584145732553"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-amber btn-md"
+          >
+            Quiero un sistema adaptado a mi operación →
+          </a>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>
