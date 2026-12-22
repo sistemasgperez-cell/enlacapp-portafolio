@@ -407,101 +407,182 @@ const VIDEO_CATALOG = [
     id: "reportes-vs-dashboards",
     order: 3,
     company: "FarmaVital 360",
-    title: "Suite BI Ejecutiva: Acceso, Filtros, Paneles y Modo Claro/Oscuro",
+    title: "Operación Diaria, Filtros Múltiples y Dashboard Ejecutivo",
     rubro: "Red de Farmacias · BI",
     phases: [
-      { label: "1. Acceso seguro", startStep: 0, endStep: 0 },
-      { label: "2. Panel centralizado", startStep: 1, endStep: 2 },
-      { label: "3. Vistas y control", startStep: 3, endStep: 5 },
-      { label: "4. Claro/Oscuro + Reporte", startStep: 6, endStep: 7 },
+      { label: "1. Operación diaria", startStep: 0, endStep: 2 },
+      { label: "2. Filtros y panel", startStep: 3, endStep: 4 },
+      { label: "3. Vistas y metas", startStep: 5, endStep: 6 },
+      { label: "4. Claro/Oscuro + Reporte", startStep: 7, endStep: 7 },
     ],
     summary:
-      "Experiencia ejecutiva inspirada en suite BI moderna: acceso protegido por roles, panel centralizado con filtros desplegables, vistas de Compras/Ventas/Facturación/Cobranza/Metas, cambio a modo claro y reporte exportable.",
+      "Muestra cómo cada venta, cobro o movimiento ingresado por el equipo en su formulario de operación diaria se refleja automáticamente en el panel centralizado con filtros de Cliente, Sucursal, Vendedor y Período.",
     steps: [
       {
-        caption: "Fase 1 · Acceso seguro: autenticación protegida por usuario y rol gerencial para ingresar a FarmaVital 360.",
-        target: "fv-login-btn",
-        state: { scene: "login", user: "ana.castillo@farmavital.com", highlight: "fv-login-btn" },
+        caption: "Paso 1/8 · Todo parte de la operación diaria: el equipo abre el formulario digital para registrar ventas, cobros y movimientos.",
+        target: "op-form",
+        state: {
+          scene: "daily-op", operator: "Marcos Silva · Vendedor", moveType: "Venta Facturada",
+          client: "", typingClient: false, branch: "Sucursal Este", seller: "Marcos Silva",
+          amount: "$1,450.00", savedCount: 1, lastSaved: "", highlight: "op-form",
+        },
       },
       {
-        caption: "Fase 2 · Panel centralizado (Modo Oscuro): filtros desplegables por Sucursal, Período y Módulo + búsqueda en vivo.",
+        caption: 'Paso 2/8 · Marcos Silva registra una venta diaria para "Clínica El Este" ($1,450) — entra automáticamente al sistema.',
+        target: "op-client",
+        state: {
+          scene: "daily-op", operator: "Marcos Silva · Vendedor", moveType: "Venta Facturada",
+          client: "Clínica El Este", typingClient: true, branch: "Sucursal Este", seller: "Marcos Silva",
+          amount: "$1,450.00", savedCount: 2, lastSaved: "Venta #V-904 · Clínica El Este ($1,450) registrada ✓", highlight: "op-client",
+        },
+      },
+      {
+        caption: 'Paso 3/8 · Laura Gómez registra en caja un cobro diario de "Seguros Horizonte" ($850) — se refleja en cobranza al instante.',
+        target: "op-submit",
+        state: {
+          scene: "daily-op", operator: "Laura Gómez · Cobranza", moveType: "Cobro / Abono CxC",
+          client: "Seguros Horizonte", typingClient: true, branch: "Sucursal Centro", seller: "Carla Ruiz",
+          amount: "$850.00", savedCount: 3, lastSaved: "Cobro #CB-412 · Seguros Horizonte (+$850) aplicado ✓", highlight: "op-submit",
+        },
+      },
+      {
+        caption: "Paso 4/8 · Panel centralizado: los registros del equipo ya aparecen en vivo con filtros de Cliente, Sucursal, Vendedor y Período.",
         target: "fv-filters",
         state: {
-          scene: "central", theme: "dark", rail: "home", branch: "Todas las sucursales", period: "Mes actual",
+          scene: "central", theme: "dark", rail: "home",
+          client: "Todos los clientes", branch: "Todas", seller: "Todos", period: "Mes actual",
           dropdownOpen: true, highlight: "fv-filters",
         },
       },
       {
-        caption: "Fase 2 · Vista Ventas + Inventarios actuales: tabla consolidada de movimientos Profit y gráfico de barras en vivo.",
+        caption: 'Paso 5/8 · Al filtrar por "Sucursal Este · Vendedor: Marcos Silva · Mes actual", la tabla y barras se recalculan al instante.',
         target: "fv-bars",
         state: {
-          scene: "central", theme: "dark", rail: "home", branch: "Sucursal Este", period: "Mes actual",
+          scene: "central", theme: "dark", rail: "home",
+          client: "Clínica El Este", branch: "Sucursal Este", seller: "Marcos Silva", period: "Mes actual",
           dropdownOpen: false, highlight: "fv-bars",
         },
       },
       {
-        caption: "Fase 3 · Registro y control — Módulo Compras e Inventario: 1,600 u. en stock, 14 bajo mínimo y recepciones al día.",
-        target: "rail-compras",
-        state: {
-          scene: "modules", theme: "dark", rail: "compras", moduleName: "Compras e Inventarios",
-          highlight: "rail-compras",
-        },
-      },
-      {
-        caption: "Fase 3 · Módulo Facturación y Cobranza (CxC): cartera Cobrada (74%), Por vencer (17%), Vencida (9%) y auditoría #FAC-8842.",
+        caption: "Paso 6/8 · Módulo Compras, Facturación y Cobranza: el cobro de $850 de Seguros Horizonte ya eleva la cartera cobrada al 76%.",
         target: "rail-cobranza",
         state: {
-          scene: "modules", theme: "dark", rail: "cobranza", moduleName: "Facturación y Cobranza",
-          highlight: "rail-cobranza",
+          scene: "modules", theme: "dark", rail: "cobranza", moduleName: "Cobranza y Facturación",
+          client: "Todos", branch: "Todas", seller: "Todos", period: "Mes actual", highlight: "rail-cobranza",
         },
       },
       {
-        caption: "Fase 3 · Módulo Metas Comerciales: cumplimiento global al 94% ($48,620 / $52,000) liderado por Sucursal Este (104%).",
+        caption: "Paso 7/8 · Módulo Metas por Vendedor y Sucursal: Marcos Silva alcanza 106% y Carla Ruiz 94% gracias a la operación del día.",
         target: "rail-metas",
         state: {
-          scene: "modules", theme: "dark", rail: "metas", moduleName: "Metas y Desempeño",
-          highlight: "rail-metas",
+          scene: "modules", theme: "dark", rail: "metas", moduleName: "Metas por Vendedor y Sucursal",
+          client: "Todos", branch: "Todas", seller: "Todos", period: "Mes actual", highlight: "rail-metas",
         },
       },
       {
-        caption: "Fase 4 · Cambio a Modo Claro: pulsando el interruptor superior, toda la suite cambia al tablero ejecutivo claro.",
-        target: "fv-theme-toggle",
-        state: {
-          scene: "light-report", theme: "light", rail: "reportes", showExport: false,
-          highlight: "fv-theme-toggle",
-        },
-      },
-      {
-        caption: "Fase 4 · Dashboard y Reporte exportable: velocímetro de metas, curva de tendencia, barras y reporte listo para exportar.",
+        caption: "Paso 8/8 · Modo Claro y Reporte Exportable: toda la operación diaria consolidada en velocímetro (96.3%), gráficos y PDF/Excel.",
         target: "fv-export-card",
         state: {
           scene: "light-report", theme: "light", rail: "reportes", showExport: true,
-          highlight: "fv-export-card",
+          client: "Todos", branch: "Todas", seller: "Todos", period: "Mes actual", highlight: "fv-export-card",
         },
       },
     ],
     render(s) {
-      if (s.scene === "login") {
+      if (s.scene === "daily-op") {
         return `
-          <div class="fv-login-stage">
-            <div class="fv-login-card">
-              <div class="fv-shield-emblem">🛡</div>
-              <div>
-                <div style="font-size:11px;color:#7dd3fc;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">1. Acceso Seguro · EnlacApp BI</div>
-                <strong style="font-size:17px;display:block;margin-top:2px;">FarmaVital 360</strong>
+          <div class="fv-shell is-dark">
+            <aside class="fv-sidebar">
+              <div class="fv-rail-icon is-active" title="Operación Diaria">📝</div>
+              <div class="fv-rail-icon" title="Dashboard">⊞</div>
+              <div class="fv-rail-icon" title="Compras">🛒</div>
+              <div class="fv-rail-icon" title="Cobranza">💳</div>
+              <div class="fv-rail-icon" title="Metas">🎯</div>
+            </aside>
+            <div class="fv-main">
+              <div class="fv-topbar">
+                <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📝 1. Formulario de Operación Diaria · FarmaVital 360</span>
+                <span class="v-pill v-pill-green">En sesión: ${s.operator}</span>
               </div>
-              <div class="v-fake-input" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);color:#fff;">
-                <span data-typewriter="${s.user}"></span>
-                <span>👤</span>
+
+              <div class="v-grid-2" style="grid-template-columns:1.15fr 0.85fr;flex:1;">
+                <div class="fv-glass-card ${s.highlight === "op-form" ? "v-focus" : ""}" data-v-target="op-form" style="display:grid;gap:8px;align-content:start;">
+                  <span class="v-label" style="color:#fbbf24;">Capturar Movimiento Diario (Venta / Cobro / Compra)</span>
+                  <div class="v-grid-2" style="gap:7px;">
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Tipo de movimiento</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(0,180,216,0.45);">
+                        <span>${s.moveType}</span><span>▾</span>
+                      </div>
+                    </div>
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Sucursal</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);">
+                        <span>${s.branch}</span><span>▾</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="v-field-row">
+                    <label style="color:#93c5fd;">Cliente</label>
+                    <div class="v-fake-input ${s.highlight === "op-client" ? "v-focus" : ""}" data-v-target="op-client" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">
+                      <span ${s.typingClient ? `data-typewriter="${s.client}"` : ""}>${
+                        s.typingClient ? "" : s.client || "Seleccionar o escribir cliente…"
+                      }</span>
+                    </div>
+                  </div>
+                  <div class="v-grid-2" style="gap:7px;">
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Vendedor responsable</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);">
+                        <span>${s.seller}</span><span>▾</span>
+                      </div>
+                    </div>
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Monto USD</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fcd34d;border-color:rgba(245,158,11,0.45);">
+                        <span>${s.amount}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="v-fake-btn is-amber ${s.highlight === "op-submit" ? "v-focus" : ""}" data-v-target="op-submit" style="margin-top:2px;">
+                    ✓ Registrar movimiento y reflejar en el Dashboard
+                  </button>
+                  ${s.lastSaved ? `<div class="v-toast-banner">${s.lastSaved}</div>` : ""}
+                </div>
+
+                <!-- Cola en vivo de movimientos del día que alimentan el dashboard -->
+                <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="v-label" style="margin:0;color:#7dd3fc;">⚡ Reflejado en vivo hoy</span>
+                    <span class="v-pill v-pill-blue">${s.savedCount} registros</span>
+                  </div>
+                  <div style="display:grid;gap:6px;font-size:10.8px;">
+                    <div style="padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                      <div style="display:flex;justify-content:space-between;"><strong>#OC-899 · Compra recibida</strong><span style="color:#38bdf8;">+180 u.</span></div>
+                      <div style="color:#94a3b8;font-size:10px;">Almacén Principal · Pedro León</div>
+                    </div>
+                    ${
+                      s.savedCount >= 2
+                        ? `<div style="padding:6px 8px;border-radius:8px;background:rgba(0,180,216,0.16);border:1px solid rgba(0,180,216,0.4);">
+                             <div style="display:flex;justify-content:space-between;"><strong>#V-904 · Clínica El Este</strong><span style="color:#fcd34d;">$1,450</span></div>
+                             <div style="color:#cbd5e1;font-size:10px;">Sucursal Este · Vendedor: Marcos Silva</div>
+                           </div>`
+                        : ""
+                    }
+                    ${
+                      s.savedCount >= 3
+                        ? `<div style="padding:6px 8px;border-radius:8px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);">
+                             <div style="display:flex;justify-content:space-between;"><strong>#CB-412 · Seguros Horizonte</strong><span style="color:#6ee7b7;">+$850</span></div>
+                             <div style="color:#d1fae5;font-size:10px;">Cobro CxC · Vendedora: Carla Ruiz</div>
+                           </div>`
+                        : ""
+                    }
+                  </div>
+                  <div style="margin-top:auto;font-size:10px;color:#93c5fd;border-top:1px solid rgba(255,255,255,0.1);padding-top:6px;">
+                    Cada formulario enviado por el equipo actualiza ventas, cobranza, inventario y metas automáticamente.
+                  </div>
+                </div>
               </div>
-              <div class="v-fake-input" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);color:#fff;">
-                <span>••••••••••••</span>
-                <span>🔒</span>
-              </div>
-              <button type="button" class="v-fake-btn ${s.highlight === "fv-login-btn" ? "v-focus" : ""}" data-v-target="fv-login-btn" style="padding:9px;">
-                Iniciar sesión segura →
-              </button>
-              <div style="font-size:10.5px;color:#93c5fd;">Conexión solo lectura con Profit Plus · Roles por gerencia</div>
             </div>
           </div>
         `;
@@ -518,119 +599,115 @@ const VIDEO_CATALOG = [
 
       let inner = "";
       if (s.scene === "central") {
+        const isFiltered = s.seller === "Marcos Silva";
         inner = `
           <div class="v-grid-2" style="grid-template-columns:1.25fr 0.95fr;flex:1;">
-            <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
+            <div class="fv-glass-card" style="display:grid;gap:6px;align-content:start;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="v-label" style="margin:0;color:#7dd3fc;">📋 Movimientos Centralizados (${s.branch})</span>
-                <span class="v-pill v-pill-green">En vivo</span>
+                <span class="v-label" style="margin:0;color:#7dd3fc;">📋 Operación Reflejada (${isFiltered ? "Marcos Silva · Este" : "Todo el equipo"})</span>
+                <span class="v-pill v-pill-green">Sincronizado</span>
               </div>
-              <div style="display:grid;gap:5px;font-size:11px;">
-                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
-                  <span>☑ <strong>Ventas · Sucursal Este</strong></span><span style="color:#38bdf8;font-weight:800;">$21,480</span>
+              <div style="display:grid;gap:5px;font-size:10.8px;">
+                <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:8px;background:rgba(0,180,216,0.16);border:1px solid rgba(0,180,216,0.35);">
+                  <span>☑ <strong>#V-904 · Clínica El Este</strong> (Marcos Silva)</span><span style="color:#fcd34d;font-weight:800;">$1,450</span>
                 </div>
-                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                ${
+                  !isFiltered
+                    ? `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:8px;background:rgba(16,185,129,0.16);">
+                         <span>☑ <strong>#CB-412 · Seguros Horizonte</strong> (Carla Ruiz)</span><span style="color:#6ee7b7;font-weight:800;">+$850 CxC</span>
+                       </div>`
+                    : ""
+                }
+                <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Ventas acumuladas</strong> (${s.branch})</span><span style="color:#38bdf8;font-weight:800;">${isFiltered ? "$22,930" : "$50,070"}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
                   <span>☑ <strong>Inventario actual</strong> · 1,600 u.</span><span style="color:#fbbf24;font-weight:800;">14 bajo mín.</span>
                 </div>
-                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
-                  <span>☑ <strong>Cobranza CxC</strong> · Cobrado 74%</span><span style="color:#6ee7b7;font-weight:800;">$31,400</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
-                  <span>☑ <strong>Compras recibidas</strong> · OC #899</span><span style="color:#cbd5e1;font-weight:800;">$26,400</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
-                  <span>☑ <strong>Meta mensual</strong> · $48,620 / $52k</span><span style="color:#fbbf24;font-weight:800;">93.5%</span>
+                <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Cobranza cobrada</strong> · 76%</span><span style="color:#6ee7b7;font-weight:800;">$32,250</span>
                 </div>
               </div>
             </div>
 
-            <div class="fv-glass-card ${s.highlight === "fv-bars" ? "v-focus" : ""}" data-v-target="fv-bars" style="display:grid;gap:8px;align-content:space-between;">
+            <div class="fv-glass-card ${s.highlight === "fv-bars" ? "v-focus" : ""}" data-v-target="fv-bars" style="display:grid;gap:7px;align-content:space-between;">
               <div>
-                <span class="v-label" style="color:#7dd3fc;">📊 Volumen Intradía por Módulo</span>
-                <div style="font-family:var(--font-mono);font-size:20px;font-weight:800;color:#ffffff;">$48,620 <span style="font-size:11px;color:#6ee7b7;">+16.4%</span></div>
+                <span class="v-label" style="color:#7dd3fc;">📊 Resultado del Filtro Activo</span>
+                <div style="font-family:var(--font-mono);font-size:19px;font-weight:800;color:#ffffff;">${isFiltered ? "$22,930" : "$50,070"} <span style="font-size:11px;color:#6ee7b7;">+${isFiltered ? "19.2%" : "17.8%"}</span></div>
+                <div style="font-size:10px;color:#93c5fd;">${s.client} · ${s.seller} · ${s.period}</div>
               </div>
               <div class="fv-vbars">
-                <div class="fv-vbar" style="height:44%;"></div>
-                <div class="fv-vbar" style="height:68%;"></div>
-                <div class="fv-vbar is-amber" style="height:56%;"></div>
-                <div class="fv-vbar" style="height:82%;"></div>
-                <div class="fv-vbar" style="height:62%;"></div>
-                <div class="fv-vbar is-amber" style="height:75%;"></div>
-                <div class="fv-vbar" style="height:96%;"></div>
+                <div class="fv-vbar" style="height:${isFiltered ? 55 : 44}%;"></div>
+                <div class="fv-vbar" style="height:${isFiltered ? 78 : 68}%;"></div>
+                <div class="fv-vbar is-amber" style="height:${isFiltered ? 64 : 56}%;"></div>
+                <div class="fv-vbar" style="height:${isFiltered ? 90 : 82}%;"></div>
+                <div class="fv-vbar" style="height:66%;"></div>
+                <div class="fv-vbar is-amber" style="height:82%;"></div>
+                <div class="fv-vbar" style="height:98%;"></div>
               </div>
-              <div style="display:grid;gap:5px;">
-                <div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:74%;background:#00b4d8;"></div></div>
-                <div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:93%;background:#f59e0b;"></div></div>
+              <div style="display:grid;gap:4px;">
+                <div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:76%;background:#00b4d8;"></div></div>
+                <div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:95%;background:#f59e0b;"></div></div>
               </div>
             </div>
           </div>
         `;
       } else if (s.scene === "modules") {
-        const isCompras = s.rail === "compras";
         const isCobranza = s.rail === "cobranza";
         inner = `
           <div class="v-grid-3">
             <div class="fv-glass-card">
-              <span class="v-label" style="color:#fbbf24;">${isCompras ? "Compras mes" : isCobranza ? "Cobrado (74%)" : "Meta mensual"}</span>
-              <div class="v-big-num" style="color:#ffffff;">${isCompras ? "$26,400" : isCobranza ? "$31,400" : "$52,000"}</div>
+              <span class="v-label" style="color:#fbbf24;">${isCobranza ? "Cobrado (76%)" : "Meta mensual"}</span>
+              <div class="v-big-num" style="color:#ffffff;">${isCobranza ? "$32,250" : "$52,000"}</div>
             </div>
             <div class="fv-glass-card">
-              <span class="v-label" style="color:#7dd3fc;">${isCompras ? "Inventario actual" : isCobranza ? "Por vencer (17%)" : "Ejecutado"}</span>
-              <div class="v-big-num" style="color:#38bdf8;">${isCompras ? "1,600 u." : isCobranza ? "$7,210" : "$48,620"}</div>
+              <span class="v-label" style="color:#7dd3fc;">${isCobranza ? "Por vencer (16%)" : "Ejecutado hoy"}</span>
+              <div class="v-big-num" style="color:#38bdf8;">${isCobranza ? "$6,790" : "$50,070"}</div>
             </div>
             <div class="fv-glass-card">
-              <span class="v-label" style="color:#fca5a5;">${isCompras ? "Bajo mínimo" : isCobranza ? "Vencido (9%)" : "Cumplimiento"}</span>
-              <div class="v-big-num" style="color:#fbbf24;">${isCompras ? "14 SKUs" : isCobranza ? "$3,820" : "93.5%"}</div>
+              <span class="v-label" style="color:#6ee7b7;">${isCobranza ? "Vencido (8%)" : "Cumplimiento"}</span>
+              <div class="v-big-num" style="color:#fbbf24;">${isCobranza ? "$3,390" : "96.3%"}</div>
             </div>
           </div>
 
           <div class="v-grid-2" style="flex:1;">
             <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
-              <span class="v-label" style="color:#7dd3fc;">✦ Panel Activo: ${s.moduleName}</span>
+              <span class="v-label" style="color:#7dd3fc;">✦ ${s.moduleName}</span>
               ${
-                isCompras
+                isCobranza
                   ? `
                 <div style="font-size:11px;display:grid;gap:6px;">
-                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);"><span>Droguería Nena · OC #891</span><strong style="color:#6ee7b7;">+420 u. ✓</strong></div>
-                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);"><span>FarmaDistribuciones · OC #894</span><strong style="color:#6ee7b7;">+310 u. ✓</strong></div>
-                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.15);"><span>Insumos Médicos · OC #899</span><strong style="color:#fbbf24;">+180 u. hoy</strong></div>
-                </div>
-              `
-                  : isCobranza
-                  ? `
-                <div style="font-size:11px;display:grid;gap:6px;">
-                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(16,185,129,0.14);"><span>Seguros Horizonte · Abono</span><strong style="color:#6ee7b7;">Al día ✓</strong></div>
-                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.15);"><span>Clínica El Este · Por vencer</span><strong style="color:#fbbf24;">$2,410</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(16,185,129,0.18);"><span>Seguros Horizonte · #CB-412 (+$850)</span><strong style="color:#6ee7b7;">Al día ✓</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.15);"><span>Clínica El Este · #V-904</span><strong style="color:#fbbf24;">$2,410</strong></div>
                   <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(239,68,68,0.18);"><span>#FAC-8842 · Auditoría precio</span><strong style="color:#fca5a5;">Conciliado ✓</strong></div>
                 </div>
               `
                   : `
                 <div style="font-size:11px;display:grid;gap:7px;">
-                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Sucursal Este 🏆</span><strong style="color:#6ee7b7;">104%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:100%;background:#10b981;"></div></div></div>
-                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Sucursal Centro</span><strong style="color:#38bdf8;">88%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:88%;background:#00b4d8;"></div></div></div>
-                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Sucursal Norte</span><strong style="color:#fbbf24;">76%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:76%;background:#f59e0b;"></div></div></div>
+                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Marcos Silva · Sucursal Este 🏆</span><strong style="color:#6ee7b7;">106%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:100%;background:#10b981;"></div></div></div>
+                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Carla Ruiz · Sucursal Centro</span><strong style="color:#38bdf8;">94%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:94%;background:#00b4d8;"></div></div></div>
+                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Pedro León · Sucursal Norte</span><strong style="color:#fbbf24;">82%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:82%;background:#f59e0b;"></div></div></div>
                 </div>
               `
               }
             </div>
 
             <div class="fv-glass-card" style="display:grid;gap:8px;align-content:center;text-align:center;">
-              <span class="v-label" style="color:#fbbf24;">Indicador en Vivo · ${s.moduleName}</span>
-              <svg viewBox="0 0 220 96" width="100%" height="94" aria-hidden="true">
-                <polyline points="12,78 48,60 88,65 130,38 170,44 208,18" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="208" cy="18" r="5" fill="#fbbf24"/>
-                <rect x="20" y="64" width="16" height="22" rx="3" fill="#0056b3" opacity="0.7"/>
-                <rect x="52" y="52" width="16" height="34" rx="3" fill="#0084c7" opacity="0.8"/>
-                <rect x="84" y="44" width="16" height="42" rx="3" fill="#00b4d8" opacity="0.85"/>
-                <rect x="116" y="34" width="16" height="52" rx="3" fill="#fbbf24" opacity="0.9"/>
-                <rect x="148" y="26" width="16" height="60" rx="3" fill="#38bdf8"/>
+              <span class="v-label" style="color:#fbbf24;">Reflejo Automático de la Operación Diaria</span>
+              <svg viewBox="0 0 220 92" width="100%" height="90" aria-hidden="true">
+                <polyline points="12,74 48,58 88,60 130,36 170,40 208,14" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="208" cy="14" r="5" fill="#fbbf24"/>
+                <rect x="20" y="60" width="16" height="22" rx="3" fill="#0056b3" opacity="0.7"/>
+                <rect x="52" y="48" width="16" height="34" rx="3" fill="#0084c7" opacity="0.8"/>
+                <rect x="84" y="40" width="16" height="42" rx="3" fill="#00b4d8" opacity="0.85"/>
+                <rect x="116" y="30" width="16" height="52" rx="3" fill="#fbbf24" opacity="0.9"/>
+                <rect x="148" y="22" width="16" height="60" rx="3" fill="#38bdf8"/>
               </svg>
-              <div style="font-size:10.5px;color:#cbd5e1;">Sincronización automática con Profit Plus · 0 trabajo manual</div>
+              <div style="font-size:10.5px;color:#cbd5e1;">Sin copiar y pegar hojas de cálculo · Datos auditados al segundo</div>
             </div>
           </div>
         `;
       } else {
-        // Phase 4: Crisp Light Executive Dashboard + Gauge + Vertical Bars + Floating Report Card (just like c.mp4!)
         inner = `
           <div class="v-grid-2" style="grid-template-columns:1.25fr 0.85fr;flex:1;align-items:stretch;">
             <div style="display:grid;gap:9px;align-content:start;">
@@ -639,49 +716,48 @@ const VIDEO_CATALOG = [
                   <span class="v-label">Cumplimiento Metas</span>
                   <svg viewBox="0 0 160 82" width="136" height="70" aria-hidden="true">
                     <path d="M 18 72 A 62 62 0 0 1 142 72" fill="none" stroke="#e2ecf6" stroke-width="14" stroke-linecap="round"/>
-                    <path d="M 18 72 A 62 62 0 0 1 134 52" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
-                    <text x="80" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#061830" font-family="JetBrains Mono, monospace">93.5%</text>
+                    <path d="M 18 72 A 62 62 0 0 1 138 56" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+                    <text x="80" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#061830" font-family="JetBrains Mono, monospace">96.3%</text>
                   </svg>
                 </div>
                 <div class="fv-glass-card" style="padding:8px;">
-                  <span class="v-label">Tendencia Semanal</span>
-                  <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#0056b3;">$48,620</div>
+                  <span class="v-label">Operación del Mes</span>
+                  <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#0056b3;">$50,070</div>
                   <svg viewBox="0 0 150 48" width="100%" height="46" aria-hidden="true">
-                    <polygon points="4,44 30,34 62,38 92,20 122,24 146,8 146,44" fill="rgba(0,180,216,0.18)"/>
-                    <polyline points="4,44 30,34 62,38 92,20 122,24 146,8" fill="none" stroke="#0056b3" stroke-width="2.6"/>
+                    <polygon points="4,44 30,34 62,38 92,20 122,22 146,6 146,44" fill="rgba(0,180,216,0.18)"/>
+                    <polyline points="4,44 30,34 62,38 92,20 122,22 146,6" fill="none" stroke="#0056b3" stroke-width="2.6"/>
                   </svg>
                 </div>
               </div>
 
               <div class="fv-glass-card" style="padding:9px 11px;">
-                <span class="v-label">Ventas vs. Cobranza por Semana</span>
-                <div class="fv-vbars" style="height:76px;">
+                <span class="v-label">Ventas vs. Cobranza Diaria Consolidada</span>
+                <div class="fv-vbars" style="height:74px;">
                   <div class="fv-vbar" style="height:48%;"></div>
                   <div class="fv-vbar" style="height:72%;"></div>
                   <div class="fv-vbar" style="height:60%;"></div>
                   <div class="fv-vbar" style="height:86%;"></div>
                   <div class="fv-vbar" style="height:70%;"></div>
-                  <div class="fv-vbar is-amber" style="height:78%;"></div>
+                  <div class="fv-vbar is-amber" style="height:82%;"></div>
                   <div class="fv-vbar" style="height:98%;"></div>
                 </div>
               </div>
             </div>
 
-            <!-- Tarjeta flotante de Reporte Exportable -->
             <div class="fv-report-float ${s.highlight === "fv-export-card" ? "v-focus" : ""}" data-v-target="fv-export-card">
               <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ecf6;padding-bottom:6px;">
                 <strong style="font-size:12.5px;color:#061830;">📄 Reporte Gerencial</strong>
-                <span class="v-pill v-pill-green">Auditado ✓</span>
+                <span class="v-pill v-pill-green">Al día ✓</span>
               </div>
               <div style="font-size:11px;display:grid;gap:5px;color:#334155;">
-                <div style="display:flex;justify-content:space-between;"><span>Ventas netas mes</span><strong>$48,620</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Ventas netas</span><strong>$50,070</strong></div>
                 <div style="display:flex;justify-content:space-between;"><span>Inventario actual</span><strong>1,600 u.</strong></div>
-                <div style="display:flex;justify-content:space-between;"><span>Cobranza cobrada</span><strong style="color:#059669;">$31,400</strong></div>
-                <div style="display:flex;justify-content:space-between;"><span>CxC vencida</span><strong style="color:#dc2626;">$3,820</strong></div>
-                <div style="display:flex;justify-content:space-between;"><span>Cumplimiento meta</span><strong style="color:#0056b3;">93.5%</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Cobranza cobrada</span><strong style="color:#059669;">$32,250</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Vendedor líder</span><strong style="color:#0056b3;">M. Silva (106%)</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Cumplimiento meta</span><strong style="color:#059669;">96.3%</strong></div>
               </div>
               <button type="button" class="v-fake-btn is-amber" style="margin-top:auto;">
-                ${s.showExport ? "✓ Reporte PDF / Excel Exportado" : "📤 Exportar Reporte Ejecutivo"}
+                ✓ Reporte PDF / Excel Exportado
               </button>
             </div>
           </div>
@@ -707,24 +783,33 @@ const VIDEO_CATALOG = [
           <div class="fv-main">
             <div class="fv-topbar">
               <div class="fv-filter-row ${s.highlight === "fv-filters" ? "v-focus" : ""}" data-v-target="fv-filters" style="position:relative;">
-                <span class="fv-filter-pill">🏥 ${s.branch || "Todas"} ▾</span>
-                <span class="fv-filter-pill">📅 ${s.period || "Mes actual"} ▾</span>
-                <span class="fv-search-glow">🔍 Filtrar indicadores…</span>
+                <span class="fv-filter-pill">🏢 ${s.client || "Clientes"} ▾</span>
+                <span class="fv-filter-pill">🏥 ${s.branch || "Sucursales"} ▾</span>
+                <span class="fv-filter-pill">👤 ${s.seller || "Vendedores"} ▾</span>
+                <span class="fv-filter-pill">📅 ${s.period || "Período"} ▾</span>
                 ${
                   s.dropdownOpen
-                    ? `<div style="position:absolute;top:30px;left:0;z-index:20;background:#0a2244;border:1.5px solid #00b4d8;border-radius:10px;padding:5px;color:#fff;font-size:10.5px;min-width:150px;box-shadow:0 12px 28px rgba(0,0,0,0.4);">
-                         <div style="padding:3px 6px;border-radius:6px;background:rgba(0,180,216,0.25);font-weight:800;">✓ Todas las sucursales</div>
-                         <div style="padding:3px 6px;">Sucursal Este</div>
-                         <div style="padding:3px 6px;">Sucursal Centro</div>
-                         <div style="padding:3px 6px;">Sucursal Norte</div>
+                    ? `<div style="position:absolute;top:29px;left:0;z-index:20;background:#0a2244;border:1.5px solid #00b4d8;border-radius:10px;padding:6px;color:#fff;font-size:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:290px;box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+                         <div>
+                           <div style="color:#7dd3fc;font-weight:800;margin-bottom:2px;">CLIENTES</div>
+                           <div style="padding:2px 5px;border-radius:4px;background:rgba(0,180,216,0.25);">✓ Clínica El Este</div>
+                           <div style="padding:2px 5px;">Seguros Horizonte</div>
+                           <div style="padding:2px 5px;">Salud Integral C.A.</div>
+                         </div>
+                         <div>
+                           <div style="color:#fbbf24;font-weight:800;margin-bottom:2px;">VENDEDORES</div>
+                           <div style="padding:2px 5px;border-radius:4px;background:rgba(245,158,11,0.25);">✓ Marcos Silva</div>
+                           <div style="padding:2px 5px;">Carla Ruiz</div>
+                           <div style="padding:2px 5px;">Pedro León</div>
+                         </div>
                        </div>`
                     : ""
                 }
               </div>
 
-              <div style="display:flex;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:5px;">
                 <span style="font-size:10px;font-weight:800;opacity:0.8;">${isDark ? "Oscuro" : "Claro"}</span>
-                <div class="fv-theme-switch ${s.highlight === "fv-theme-toggle" ? "v-focus" : ""}" data-v-target="fv-theme-toggle">
+                <div class="fv-theme-switch" data-v-target="fv-theme-toggle">
                   <div class="fv-theme-knob"></div>
                 </div>
               </div>

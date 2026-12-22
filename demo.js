@@ -215,9 +215,16 @@ function createSeedState(branchId) {
       return {
         activePanel: "ventas", // 'ventas' | 'compras' | 'facturacion' | 'cobranza' | 'metas'
         branchFilter: "Todas",
+        clientFilter: "Todos",
+        sellerFilter: "Todos",
         periodFilter: "Mes actual",
         selectedFindingId: "AUD-1",
         inventorySummary: { totalUnits: 1420, lowStock: 18, expiringLots: 4 },
+        dailyMoves: [
+          { id: "V-904", type: "Venta", client: "Clínica El Este", branch: "Sucursal Este", seller: "Marcos Silva", amount: 1450, time: "09:40" },
+          { id: "CB-412", type: "Cobro CxC", client: "Seguros Horizonte", branch: "Sucursal Centro", seller: "Carla Ruiz", amount: 850, time: "10:15" },
+          { id: "V-908", type: "Venta", client: "Salud Integral C.A.", branch: "Sucursal Norte", seller: "Pedro León", amount: 690, time: "11:05" },
+        ],
         purchases: [
           { oc: "OC-891", supplier: "Droguería Nena", branch: "Sucursal Este", units: 420, total: 12450, status: "Recibida" },
           { oc: "OC-894", supplier: "FarmaDistribuciones", branch: "Sucursal Centro", units: 310, total: 8920, status: "Recibida" },
@@ -1521,6 +1528,54 @@ function renderAuditSystem(branch, root) {
     `;
   }
 
+  const filteredDailyMoves = state.dailyMoves.filter(
+    (m) =>
+      (state.branchFilter === "Todas" || m.branch === state.branchFilter) &&
+      (state.clientFilter === "Todos" || m.client === state.clientFilter) &&
+      (state.sellerFilter === "Todos" || m.seller === state.sellerFilter)
+  );
+
+  const dailyMovesCard = `
+    <div class="lab-card" style="display:grid;gap:0.8rem;">
+      <div class="lab-card-head" style="margin-bottom:0;">
+        <div>
+          <h3>📝 Operación Diaria Reflejada en el Sistema (${filteredDailyMoves.length} movimiento/s)</h3>
+          <p class="lab-card-sub">
+            Filtro activo: ${escapeHtml(state.clientFilter)} · ${escapeHtml(state.branchFilter)} · ${escapeHtml(state.sellerFilter)} · ${escapeHtml(state.periodFilter)}
+          </p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="demo-table">
+          <thead>
+            <tr><th>ID</th><th>Hora</th><th>Movimiento</th><th>Cliente</th><th>Sucursal</th><th>Vendedor</th><th>Monto</th></tr>
+          </thead>
+          <tbody>
+            ${
+              filteredDailyMoves.length
+                ? filteredDailyMoves
+                    .map(
+                      (m) => `
+                  <tr>
+                    <td class="mono-cell">${escapeHtml(m.id)}</td>
+                    <td class="mono-cell">${escapeHtml(m.time)}</td>
+                    <td><span class="status-pill ${m.type === "Cobro CxC" ? "status-optimo" : "sku-code"}">${escapeHtml(m.type)}</span></td>
+                    <td><strong>${escapeHtml(m.client)}</strong></td>
+                    <td>${escapeHtml(m.branch)}</td>
+                    <td>${escapeHtml(m.seller)}</td>
+                    <td class="mono-cell">${formatMoney(m.amount)}</td>
+                  </tr>
+                `
+                    )
+                    .join("")
+                : `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:1rem;">Sin movimientos diarios para esta combinación de filtros.</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
   root.innerHTML = `
     <!-- Navegación por paneles BI: Ventas, Compras, Facturación, Cobranza, Metas -->
     <div class="lab-card" style="padding:0.85rem 1rem;">
@@ -1543,8 +1598,21 @@ function renderAuditSystem(branch, root) {
       </div>
     </div>
 
-    <!-- Barra de filtros desplegables y simulador de movimientos tipo Profit Plus -->
+    <!-- Barra de filtros desplegables completos: Cliente, Sucursal, Vendedor y Período -->
     <div class="control-strip">
+      <div class="control-group">
+        <label for="aud-client-filter">Filtrar cliente</label>
+        <select id="aud-client-filter" class="control-select">
+          ${["Todos", "Clínica El Este", "Seguros Horizonte", "Salud Integral C.A."]
+            .map(
+              (c) =>
+                `<option value="${escapeHtml(c)}" ${
+                  state.clientFilter === c ? "selected" : ""
+                }>${escapeHtml(c === "Todos" ? "Todos los clientes" : c)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
       <div class="control-group">
         <label for="aud-branch-filter">Filtrar sucursal</label>
         <select id="aud-branch-filter" class="control-select">
@@ -1560,7 +1628,20 @@ function renderAuditSystem(branch, root) {
         </select>
       </div>
       <div class="control-group">
-        <label for="aud-period-filter">Período de análisis</label>
+        <label for="aud-seller-filter">Filtrar vendedor</label>
+        <select id="aud-seller-filter" class="control-select">
+          ${["Todos", "Marcos Silva", "Carla Ruiz", "Pedro León"]
+            .map(
+              (v) =>
+                `<option value="${escapeHtml(v)}" ${
+                  state.sellerFilter === v ? "selected" : ""
+                }>${escapeHtml(v === "Todos" ? "Todos los vendedores" : v)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="aud-period-filter">Período de tiempo</label>
         <select id="aud-period-filter" class="control-select">
           ${["Hoy (En vivo)", "Últimos 7 días", "Mes actual"]
             .map(
@@ -1573,17 +1654,17 @@ function renderAuditSystem(branch, root) {
         </select>
       </div>
       <div class="control-group">
-        <label for="aud-sim-event">Simular movimiento tipo Profit Plus</label>
+        <label for="aud-sim-event">Registrar operación diaria</label>
         <select id="aud-sim-event" class="control-select">
-          <option value="sale-peak">🧾 Facturación: Venta pico (+$640 Sucursal Este)</option>
-          <option value="inv-purchase">📦 Inventario actual: Recepción compra (+180 u.)</option>
-          <option value="cxc-payment">💳 Cobranza: Registrar abono CxC (+$520)</option>
-          <option value="price-diff">⚠ Auditoría: Diferencia de precio (-$120)</option>
-          <option value="reconcile-all">✓ Cierre: Conciliar hallazgos pendientes</option>
+          <option value="sale-peak">🧾 Venta diaria (+$640 · Marcos Silva)</option>
+          <option value="inv-purchase">📦 Recepción compra (+180 u. inventario)</option>
+          <option value="cxc-payment">💳 Cobro / Abono CxC (+$520 · Carla Ruiz)</option>
+          <option value="price-diff">⚠ Hallazgo auditoría factura (-$120)</option>
+          <option value="reconcile-all">✓ Conciliar hallazgos pendientes</option>
         </select>
       </div>
       <button type="button" class="btn btn-primary btn-md" id="audTriggerBtn">
-        ▶ Ejecutar movimiento
+        ▶ Registrar
       </button>
     </div>
 
@@ -1611,6 +1692,7 @@ function renderAuditSystem(branch, root) {
     </div>
 
     ${activePanelContent}
+    ${dailyMovesCard}
 
     <div class="command-split">
       <!-- Izquierda: Dashboard en Tiempo Real -->
@@ -1734,8 +1816,20 @@ function renderAuditSystem(branch, root) {
     });
   });
 
+  document.getElementById("aud-client-filter")?.addEventListener("change", (e) => {
+    state.clientFilter = e.target.value;
+    showToast(`Filtro aplicado: Cliente "${state.clientFilter}".`);
+    renderAuditSystem(branch, root);
+  });
+
   document.getElementById("aud-branch-filter")?.addEventListener("change", (e) => {
     state.branchFilter = e.target.value;
+    renderAuditSystem(branch, root);
+  });
+
+  document.getElementById("aud-seller-filter")?.addEventListener("change", (e) => {
+    state.sellerFilter = e.target.value;
+    showToast(`Filtro aplicado: Vendedor "${state.sellerFilter}".`);
     renderAuditSystem(branch, root);
   });
 
@@ -1750,16 +1844,43 @@ function renderAuditSystem(branch, root) {
       state.branchesData[0].sales += 640;
       state.hourlySales.push({ label: nowTime(), value: 2400 + Math.floor(Math.random() * 900) });
       if (state.hourlySales.length > 7) state.hourlySales.shift();
-      showToast("Venta pico registrada en Sucursal Este (+$640).");
+      state.dailyMoves.unshift({
+        id: `V-${Math.floor(910 + Math.random() * 89)}`,
+        type: "Venta",
+        client: state.clientFilter === "Todos" ? "Clínica El Este" : state.clientFilter,
+        branch: state.branchFilter === "Todas" ? "Sucursal Este" : state.branchFilter,
+        seller: state.sellerFilter === "Todos" ? "Marcos Silva" : state.sellerFilter,
+        amount: 640,
+        time: nowTime(),
+      });
+      showToast("Venta diaria registrada (+$640) y reflejada en el sistema.");
     } else if (ev === "inv-purchase") {
       state.inventorySummary.totalUnits += 180;
       state.inventorySummary.lowStock = Math.max(0, state.inventorySummary.lowStock - 3);
+      state.dailyMoves.unshift({
+        id: `OC-${Math.floor(900 + Math.random() * 90)}`,
+        type: "Compra (+180 u.)",
+        client: "Droguería Nena",
+        branch: state.branchFilter === "Todas" ? "Sucursal Este" : state.branchFilter,
+        seller: "Pedro León",
+        amount: 2450,
+        time: nowTime(),
+      });
       showToast("Recepción de compra sincronizada: +180 u. al inventario actual.");
     } else if (ev === "cxc-payment") {
       const pay = Math.min(520, state.collections.overdue);
       state.collections.overdue -= pay;
       state.collections.collected += pay;
-      showToast(`Abono de cobranza aplicado (+${formatMoney(pay)}). Estatus CxC actualizado.`);
+      state.dailyMoves.unshift({
+        id: `CB-${Math.floor(420 + Math.random() * 79)}`,
+        type: "Cobro CxC",
+        client: state.clientFilter === "Todos" ? "Seguros Horizonte" : state.clientFilter,
+        branch: state.branchFilter === "Todas" ? "Sucursal Centro" : state.branchFilter,
+        seller: state.sellerFilter === "Todos" ? "Carla Ruiz" : state.sellerFilter,
+        amount: pay || 520,
+        time: nowTime(),
+      });
+      showToast(`Cobro diario aplicado (+${formatMoney(pay || 520)}). Estatus CxC actualizado.`);
     } else if (ev === "price-diff" || ev === "shrink") {
       const id = `AUD-${Math.floor(10 + Math.random() * 90)}`;
       const isPrice = ev === "price-diff";
