@@ -407,214 +407,332 @@ const VIDEO_CATALOG = [
     id: "reportes-vs-dashboards",
     order: 3,
     company: "FarmaVital 360",
-    title: "Dashboard Ejecutivo Multipanel (Compras, Ventas, Cobranza y Metas)",
+    title: "Suite BI Ejecutiva: Acceso, Filtros, Paneles y Modo Claro/Oscuro",
     rubro: "Red de Farmacias · BI",
     phases: [
-      { label: "Fase 1 · Filtros y Ventas", startStep: 0, endStep: 1 },
-      { label: "Fase 2 · Compras y Facturación", startStep: 2, endStep: 4 },
-      { label: "Fase 3 · Cobranza y Metas", startStep: 5, endStep: 6 },
+      { label: "1. Acceso seguro", startStep: 0, endStep: 0 },
+      { label: "2. Panel centralizado", startStep: 1, endStep: 2 },
+      { label: "3. Vistas y control", startStep: 3, endStep: 5 },
+      { label: "4. Claro/Oscuro + Reporte", startStep: 6, endStep: 7 },
     ],
     summary:
-      "Dashboard ejecutivo completo con filtros por sucursal y período y navegación real entre paneles de Ventas, Compras e Inventarios, Facturación, Cobranza y Metas de cumplimiento.",
+      "Experiencia ejecutiva inspirada en suite BI moderna: acceso protegido por roles, panel centralizado con filtros desplegables, vistas de Compras/Ventas/Facturación/Cobranza/Metas, cambio a modo claro y reporte exportable.",
     steps: [
       {
-        caption: 'Paso 1/7 · Se abren las listas desplegables de filtro: "Todas las sucursales" y "Cierre del mes" en el panel Ventas.',
+        caption: "Fase 1 · Acceso seguro: autenticación protegida por usuario y rol gerencial para ingresar a FarmaVital 360.",
+        target: "fv-login-btn",
+        state: { scene: "login", user: "ana.castillo@farmavital.com", highlight: "fv-login-btn" },
+      },
+      {
+        caption: "Fase 2 · Panel centralizado (Modo Oscuro): filtros desplegables por Sucursal, Período y Módulo + búsqueda en vivo.",
         target: "fv-filters",
         state: {
-          panel: "ventas", branch: "Todas las sucursales", period: "Cierre del mes", dropdownOpen: true,
-          highlight: "fv-filters",
+          scene: "central", theme: "dark", rail: "home", branch: "Todas las sucursales", period: "Mes actual",
+          dropdownOpen: true, highlight: "fv-filters",
         },
       },
       {
-        caption: "Paso 2/7 · Panel Ventas: KPIs de ingresos ($48,620), ticket promedio ($34.20), margen (32.8%) y comparativa por sucursal.",
-        target: "fv-body",
+        caption: "Fase 2 · Vista Ventas + Inventarios actuales: tabla consolidada de movimientos Profit y gráfico de barras en vivo.",
+        target: "fv-bars",
         state: {
-          panel: "ventas", branch: "Sucursal Este", period: "Cierre del mes", dropdownOpen: false,
-          highlight: "fv-body",
+          scene: "central", theme: "dark", rail: "home", branch: "Sucursal Este", period: "Mes actual",
+          dropdownOpen: false, highlight: "fv-bars",
         },
       },
       {
-        caption: "Paso 3/7 · Navegación al panel Compras e Inventario: 1,600 u. en stock, 14 bajo mínimo y recepciones por proveedor.",
-        target: "tab-compras",
+        caption: "Fase 3 · Registro y control — Módulo Compras e Inventario: 1,600 u. en stock, 14 bajo mínimo y recepciones al día.",
+        target: "rail-compras",
         state: {
-          panel: "compras", branch: "Todas las sucursales", period: "Cierre del mes", dropdownOpen: false,
-          highlight: "tab-compras",
+          scene: "modules", theme: "dark", rail: "compras", moduleName: "Compras e Inventarios",
+          highlight: "rail-compras",
         },
       },
       {
-        caption: "Paso 4/7 · Navegación al panel Facturación: 1,422 facturas emitidas, notas de crédito y auditoría de #FAC-8842.",
-        target: "tab-facturacion",
+        caption: "Fase 3 · Módulo Facturación y Cobranza (CxC): cartera Cobrada (74%), Por vencer (17%), Vencida (9%) y auditoría #FAC-8842.",
+        target: "rail-cobranza",
         state: {
-          panel: "facturacion", branch: "Todas las sucursales", period: "Cierre del mes", dropdownOpen: false,
-          highlight: "tab-facturacion",
+          scene: "modules", theme: "dark", rail: "cobranza", moduleName: "Facturación y Cobranza",
+          highlight: "rail-cobranza",
         },
       },
       {
-        caption: "Paso 5/7 · En Facturación se concilia el hallazgo #FAC-8842 (+$120 recuperados) y se sella el cierre auditado.",
-        target: "fv-body",
+        caption: "Fase 3 · Módulo Metas Comerciales: cumplimiento global al 94% ($48,620 / $52,000) liderado por Sucursal Este (104%).",
+        target: "rail-metas",
         state: {
-          panel: "facturacion", branch: "Todas las sucursales", period: "Cierre del mes", dropdownOpen: false,
-          reconciled: true, highlight: "fv-body",
+          scene: "modules", theme: "dark", rail: "metas", moduleName: "Metas y Desempeño",
+          highlight: "rail-metas",
         },
       },
       {
-        caption: "Paso 6/7 · Navegación al panel Cobranza: estatus de cartera Cobrado ($31,400 · 74%), Por vencer (17%) y Vencido (9%).",
-        target: "tab-cobranza",
+        caption: "Fase 4 · Cambio a Modo Claro: pulsando el interruptor superior, toda la suite cambia al tablero ejecutivo claro.",
+        target: "fv-theme-toggle",
         state: {
-          panel: "cobranza", branch: "Todas las sucursales", period: "Cierre del mes", dropdownOpen: false,
-          highlight: "tab-cobranza",
+          scene: "light-report", theme: "light", rail: "reportes", showExport: false,
+          highlight: "fv-theme-toggle",
         },
       },
       {
-        caption: "Paso 7/7 · Navegación al panel Metas: cumplimiento global al 94% ($48,620 / $52,000) con Sucursal Este al 104%.",
-        target: "tab-metas",
+        caption: "Fase 4 · Dashboard y Reporte exportable: velocímetro de metas, curva de tendencia, barras y reporte listo para exportar.",
+        target: "fv-export-card",
         state: {
-          panel: "metas", branch: "Todas las sucursales", period: "Cierre del mes", dropdownOpen: false,
-          highlight: "tab-metas",
+          scene: "light-report", theme: "light", rail: "reportes", showExport: true,
+          highlight: "fv-export-card",
         },
       },
     ],
     render(s) {
-      const panels = [
-        { id: "ventas", label: "📈 Ventas" },
-        { id: "compras", label: "🛒 Compras" },
-        { id: "facturacion", label: "🧾 Facturación" },
-        { id: "cobranza", label: "💳 Cobranza" },
-        { id: "metas", label: "🎯 Metas" },
+      if (s.scene === "login") {
+        return `
+          <div class="fv-login-stage">
+            <div class="fv-login-card">
+              <div class="fv-shield-emblem">🛡</div>
+              <div>
+                <div style="font-size:11px;color:#7dd3fc;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">1. Acceso Seguro · EnlacApp BI</div>
+                <strong style="font-size:17px;display:block;margin-top:2px;">FarmaVital 360</strong>
+              </div>
+              <div class="v-fake-input" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);color:#fff;">
+                <span data-typewriter="${s.user}"></span>
+                <span>👤</span>
+              </div>
+              <div class="v-fake-input" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);color:#fff;">
+                <span>••••••••••••</span>
+                <span>🔒</span>
+              </div>
+              <button type="button" class="v-fake-btn ${s.highlight === "fv-login-btn" ? "v-focus" : ""}" data-v-target="fv-login-btn" style="padding:9px;">
+                Iniciar sesión segura →
+              </button>
+              <div style="font-size:10.5px;color:#93c5fd;">Conexión solo lectura con Profit Plus · Roles por gerencia</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const isDark = s.theme === "dark";
+      const railItems = [
+        { id: "home", icon: "⊞", title: "Dashboard" },
+        { id: "compras", icon: "🛒", title: "Compras" },
+        { id: "cobranza", icon: "💳", title: "Cobranza" },
+        { id: "metas", icon: "🎯", title: "Metas" },
+        { id: "reportes", icon: "📄", title: "Reportes" },
       ];
 
-      let bodyHtml = "";
-      if (s.panel === "ventas") {
-        bodyHtml = `
-          <div class="v-grid-4">
-            <div class="v-card" style="border-top:3px solid #0056b3;padding:8px;"><span class="v-label">Ventas netas</span><div class="v-big-num">${s.branch === "Sucursal Este" ? "$21,480" : "$48,620"}</div></div>
-            <div class="v-card" style="border-top:3px solid #00b4d8;padding:8px;"><span class="v-label">Ticket promedio</span><div class="v-big-num">$34.20</div></div>
-            <div class="v-card" style="border-top:3px solid #059669;padding:8px;"><span class="v-label">Margen vivo</span><div class="v-big-num">32.8%</div></div>
-            <div class="v-card" style="border-top:3px solid #f59e0b;padding:8px;"><span class="v-label">Crecimiento</span><div class="v-big-num">+16.4%</div></div>
-          </div>
-          <div class="v-card ${s.highlight === "fv-body" ? "v-focus" : ""}" data-v-target="fv-body" style="display:grid;gap:7px;">
-            <span class="v-label">📊 Rendimiento de Ventas por Sucursal (${s.period})</span>
-            <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><strong>Sucursal Este</strong><strong>$21,480 (44%)</strong></div><div class="v-bar-track"><div class="v-bar-fill" style="width:92%;background:#0056b3;"></div></div></div>
-            <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><strong>Sucursal Centro</strong><strong>$15,920 (33%)</strong></div><div class="v-bar-track"><div class="v-bar-fill" style="width:68%;background:#00b4d8;"></div></div></div>
-            <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><strong>Sucursal Norte</strong><strong>$11,220 (23%)</strong></div><div class="v-bar-track"><div class="v-bar-fill" style="width:48%;background:#00b4d8;"></div></div></div>
-          </div>
-        `;
-      } else if (s.panel === "compras") {
-        bodyHtml = `
-          <div class="v-grid-4">
-            <div class="v-card" style="border-top:3px solid #0056b3;padding:8px;"><span class="v-label">Compras mes</span><div class="v-big-num">$26,400</div></div>
-            <div class="v-card" style="border-top:3px solid #00b4d8;padding:8px;"><span class="v-label">Inventario actual</span><div class="v-big-num">1,600 u.</div></div>
-            <div class="v-card" style="border-top:3px solid #f59e0b;padding:8px;"><span class="v-label">Bajo mínimo</span><div class="v-big-num">14 SKUs</div></div>
-            <div class="v-card" style="border-top:3px solid #dc2626;padding:8px;"><span class="v-label">Por vencer</span><div class="v-big-num">4 lotes</div></div>
-          </div>
-          <div class="v-card" style="display:grid;gap:6px;font-size:11.5px;">
-            <span class="v-label">🛒 Recepciones de Compras Sincronizadas (Tipo Profit)</span>
-            <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:#f8fafc;"><span><strong>Droguería Nena</strong> · OC #891 · +420 u. recibidas</span><strong>$12,450</strong></div>
-            <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:#f8fafc;"><span><strong>FarmaDistribuciones</strong> · OC #894 · +310 u. recibidas</span><strong>$8,920</strong></div>
-            <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:#ecfdf5;"><span><strong>Insumos Médicos C.A.</strong> · OC #899 · +180 u. hoy</span><strong style="color:#059669;">$5,030 ✓</strong></div>
-          </div>
-        `;
-      } else if (s.panel === "facturacion") {
-        bodyHtml = `
-          <div class="v-grid-4">
-            <div class="v-card" style="border-top:3px solid #0056b3;padding:8px;"><span class="v-label">Facturas mes</span><div class="v-big-num">1,422</div></div>
-            <div class="v-card" style="border-top:3px solid #f59e0b;padding:8px;"><span class="v-label">Notas crédito</span><div class="v-big-num">18</div></div>
-            <div class="v-card" style="border-top:3px solid #dc2626;padding:8px;"><span class="v-label">Desviación</span><div class="v-big-num">${s.reconciled ? "$0" : "$120"}</div></div>
-            <div class="v-card" style="border-top:3px solid #059669;padding:8px;"><span class="v-label">Auditadas</span><div class="v-big-num">${s.reconciled ? "100%" : "98.5%"}</div></div>
-          </div>
-          <div class="v-card is-dark ${s.highlight === "fv-body" ? "v-focus" : ""}" data-v-target="fv-body" style="display:grid;gap:7px;">
-            <span class="v-label">🧾 Auditoría de Facturación · Cierre del Mes</span>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.08);font-size:11.5px;">
-              <span><strong>#FAC-8842 · SKU FAR-512</strong> · Diferencia de precio (-$120) · Nota de Débito #ND-304</span>
-              <span class="v-pill ${s.reconciled ? "v-pill-green" : "v-pill-red"}">${s.reconciled ? "✓ Conciliado" : "Pendiente"}</span>
+      let inner = "";
+      if (s.scene === "central") {
+        inner = `
+          <div class="v-grid-2" style="grid-template-columns:1.25fr 0.95fr;flex:1;">
+            <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="v-label" style="margin:0;color:#7dd3fc;">📋 Movimientos Centralizados (${s.branch})</span>
+                <span class="v-pill v-pill-green">En vivo</span>
+              </div>
+              <div style="display:grid;gap:5px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Ventas · Sucursal Este</strong></span><span style="color:#38bdf8;font-weight:800;">$21,480</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Inventario actual</strong> · 1,600 u.</span><span style="color:#fbbf24;font-weight:800;">14 bajo mín.</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Cobranza CxC</strong> · Cobrado 74%</span><span style="color:#6ee7b7;font-weight:800;">$31,400</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Compras recibidas</strong> · OC #899</span><span style="color:#cbd5e1;font-weight:800;">$26,400</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span>☑ <strong>Meta mensual</strong> · $48,620 / $52k</span><span style="color:#fbbf24;font-weight:800;">93.5%</span>
+                </div>
+              </div>
             </div>
-            ${s.reconciled ? `<div class="v-toast-banner">✓ Facturación 100% auditada y conciliada sin alterar Profit Plus</div>` : ""}
+
+            <div class="fv-glass-card ${s.highlight === "fv-bars" ? "v-focus" : ""}" data-v-target="fv-bars" style="display:grid;gap:8px;align-content:space-between;">
+              <div>
+                <span class="v-label" style="color:#7dd3fc;">📊 Volumen Intradía por Módulo</span>
+                <div style="font-family:var(--font-mono);font-size:20px;font-weight:800;color:#ffffff;">$48,620 <span style="font-size:11px;color:#6ee7b7;">+16.4%</span></div>
+              </div>
+              <div class="fv-vbars">
+                <div class="fv-vbar" style="height:44%;"></div>
+                <div class="fv-vbar" style="height:68%;"></div>
+                <div class="fv-vbar is-amber" style="height:56%;"></div>
+                <div class="fv-vbar" style="height:82%;"></div>
+                <div class="fv-vbar" style="height:62%;"></div>
+                <div class="fv-vbar is-amber" style="height:75%;"></div>
+                <div class="fv-vbar" style="height:96%;"></div>
+              </div>
+              <div style="display:grid;gap:5px;">
+                <div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:74%;background:#00b4d8;"></div></div>
+                <div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:93%;background:#f59e0b;"></div></div>
+              </div>
+            </div>
           </div>
         `;
-      } else if (s.panel === "cobranza") {
-        bodyHtml = `
+      } else if (s.scene === "modules") {
+        const isCompras = s.rail === "compras";
+        const isCobranza = s.rail === "cobranza";
+        inner = `
           <div class="v-grid-3">
-            <div class="v-card" style="border-top:3px solid #059669;padding:9px;"><span class="v-label">● Cobrado (74%)</span><div class="v-big-num">$31,400</div></div>
-            <div class="v-card" style="border-top:3px solid #f59e0b;padding:9px;"><span class="v-label">● Por vencer (17%)</span><div class="v-big-num">$7,210</div></div>
-            <div class="v-card" style="border-top:3px solid #dc2626;padding:9px;"><span class="v-label">● Vencido (9%)</span><div class="v-big-num">$3,820</div></div>
-          </div>
-          <div class="v-card" style="display:grid;gap:7px;">
-            <span class="v-label">💳 Cartera de Cuentas por Cobrar por Cliente / Aseguradora</span>
-            <div style="display:flex;height:13px;border-radius:999px;overflow:hidden;background:#e2ecf6;">
-              <div style="width:74%;background:#059669;"></div>
-              <div style="width:17%;background:#f59e0b;"></div>
-              <div style="width:9%;background:#dc2626;"></div>
+            <div class="fv-glass-card">
+              <span class="v-label" style="color:#fbbf24;">${isCompras ? "Compras mes" : isCobranza ? "Cobrado (74%)" : "Meta mensual"}</span>
+              <div class="v-big-num" style="color:#ffffff;">${isCompras ? "$26,400" : isCobranza ? "$31,400" : "$52,000"}</div>
             </div>
-            <div style="display:grid;gap:4px;font-size:11.2px;">
-              <div style="display:flex;justify-content:space-between;"><span><strong>Seguros Horizonte</strong> · Abono aplicado hoy (+$1,400)</span><span class="v-pill v-pill-green">Al día</span></div>
-              <div style="display:flex;justify-content:space-between;"><span><strong>Clínica El Este</strong> · 2 facturas por vencer (5 días)</span><span class="v-pill v-pill-amber">$2,410</span></div>
-              <div style="display:flex;justify-content:space-between;"><span><strong>Salud Integral C.A.</strong> · Factura vencida 14 días</span><span class="v-pill v-pill-red">$1,370</span></div>
+            <div class="fv-glass-card">
+              <span class="v-label" style="color:#7dd3fc;">${isCompras ? "Inventario actual" : isCobranza ? "Por vencer (17%)" : "Ejecutado"}</span>
+              <div class="v-big-num" style="color:#38bdf8;">${isCompras ? "1,600 u." : isCobranza ? "$7,210" : "$48,620"}</div>
+            </div>
+            <div class="fv-glass-card">
+              <span class="v-label" style="color:#fca5a5;">${isCompras ? "Bajo mínimo" : isCobranza ? "Vencido (9%)" : "Cumplimiento"}</span>
+              <div class="v-big-num" style="color:#fbbf24;">${isCompras ? "14 SKUs" : isCobranza ? "$3,820" : "93.5%"}</div>
+            </div>
+          </div>
+
+          <div class="v-grid-2" style="flex:1;">
+            <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
+              <span class="v-label" style="color:#7dd3fc;">✦ Panel Activo: ${s.moduleName}</span>
+              ${
+                isCompras
+                  ? `
+                <div style="font-size:11px;display:grid;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);"><span>Droguería Nena · OC #891</span><strong style="color:#6ee7b7;">+420 u. ✓</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);"><span>FarmaDistribuciones · OC #894</span><strong style="color:#6ee7b7;">+310 u. ✓</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.15);"><span>Insumos Médicos · OC #899</span><strong style="color:#fbbf24;">+180 u. hoy</strong></div>
+                </div>
+              `
+                  : isCobranza
+                  ? `
+                <div style="font-size:11px;display:grid;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(16,185,129,0.14);"><span>Seguros Horizonte · Abono</span><strong style="color:#6ee7b7;">Al día ✓</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.15);"><span>Clínica El Este · Por vencer</span><strong style="color:#fbbf24;">$2,410</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(239,68,68,0.18);"><span>#FAC-8842 · Auditoría precio</span><strong style="color:#fca5a5;">Conciliado ✓</strong></div>
+                </div>
+              `
+                  : `
+                <div style="font-size:11px;display:grid;gap:7px;">
+                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Sucursal Este 🏆</span><strong style="color:#6ee7b7;">104%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:100%;background:#10b981;"></div></div></div>
+                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Sucursal Centro</span><strong style="color:#38bdf8;">88%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:88%;background:#00b4d8;"></div></div></div>
+                  <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><span>Sucursal Norte</span><strong style="color:#fbbf24;">76%</strong></div><div class="v-bar-track" style="background:rgba(255,255,255,0.12);"><div class="v-bar-fill" style="width:76%;background:#f59e0b;"></div></div></div>
+                </div>
+              `
+              }
+            </div>
+
+            <div class="fv-glass-card" style="display:grid;gap:8px;align-content:center;text-align:center;">
+              <span class="v-label" style="color:#fbbf24;">Indicador en Vivo · ${s.moduleName}</span>
+              <svg viewBox="0 0 220 96" width="100%" height="94" aria-hidden="true">
+                <polyline points="12,78 48,60 88,65 130,38 170,44 208,18" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="208" cy="18" r="5" fill="#fbbf24"/>
+                <rect x="20" y="64" width="16" height="22" rx="3" fill="#0056b3" opacity="0.7"/>
+                <rect x="52" y="52" width="16" height="34" rx="3" fill="#0084c7" opacity="0.8"/>
+                <rect x="84" y="44" width="16" height="42" rx="3" fill="#00b4d8" opacity="0.85"/>
+                <rect x="116" y="34" width="16" height="52" rx="3" fill="#fbbf24" opacity="0.9"/>
+                <rect x="148" y="26" width="16" height="60" rx="3" fill="#38bdf8"/>
+              </svg>
+              <div style="font-size:10.5px;color:#cbd5e1;">Sincronización automática con Profit Plus · 0 trabajo manual</div>
             </div>
           </div>
         `;
       } else {
-        bodyHtml = `
-          <div class="v-grid-3">
-            <div class="v-card" style="border-top:3px solid #0056b3;padding:9px;"><span class="v-label">Meta mensual</span><div class="v-big-num">$52,000</div></div>
-            <div class="v-card" style="border-top:3px solid #059669;padding:9px;"><span class="v-label">Ejecutado hoy</span><div class="v-big-num">$48,620</div></div>
-            <div class="v-card" style="border-top:3px solid #f59e0b;padding:9px;"><span class="v-label">Cumplimiento</span><div class="v-big-num">93.5%</div></div>
-          </div>
-          <div class="v-card" style="display:grid;gap:7px;">
-            <span class="v-label">🎯 Cumplimiento de Metas por Sucursal y Equipo</span>
-            <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><strong>Sucursal Este · Meta superada 🏆</strong><strong style="color:#059669;">104%</strong></div><div class="v-bar-track"><div class="v-bar-fill" style="width:100%;background:#059669;"></div></div></div>
-            <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><strong>Sucursal Centro · En ritmo</strong><strong style="color:#0056b3;">88%</strong></div><div class="v-bar-track"><div class="v-bar-fill" style="width:88%;background:#0056b3;"></div></div></div>
-            <div class="v-bar-row"><div style="display:flex;justify-content:space-between;"><strong>Sucursal Norte · Foco comercial</strong><strong style="color:#d97706;">76%</strong></div><div class="v-bar-track"><div class="v-bar-fill" style="width:76%;background:#f59e0b;"></div></div></div>
+        // Phase 4: Crisp Light Executive Dashboard + Gauge + Vertical Bars + Floating Report Card (just like c.mp4!)
+        inner = `
+          <div class="v-grid-2" style="grid-template-columns:1.25fr 0.85fr;flex:1;align-items:stretch;">
+            <div style="display:grid;gap:9px;align-content:start;">
+              <div class="v-grid-2" style="gap:9px;">
+                <div class="fv-glass-card" style="text-align:center;padding:8px;">
+                  <span class="v-label">Cumplimiento Metas</span>
+                  <svg viewBox="0 0 160 82" width="136" height="70" aria-hidden="true">
+                    <path d="M 18 72 A 62 62 0 0 1 142 72" fill="none" stroke="#e2ecf6" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M 18 72 A 62 62 0 0 1 134 52" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+                    <text x="80" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#061830" font-family="JetBrains Mono, monospace">93.5%</text>
+                  </svg>
+                </div>
+                <div class="fv-glass-card" style="padding:8px;">
+                  <span class="v-label">Tendencia Semanal</span>
+                  <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#0056b3;">$48,620</div>
+                  <svg viewBox="0 0 150 48" width="100%" height="46" aria-hidden="true">
+                    <polygon points="4,44 30,34 62,38 92,20 122,24 146,8 146,44" fill="rgba(0,180,216,0.18)"/>
+                    <polyline points="4,44 30,34 62,38 92,20 122,24 146,8" fill="none" stroke="#0056b3" stroke-width="2.6"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="fv-glass-card" style="padding:9px 11px;">
+                <span class="v-label">Ventas vs. Cobranza por Semana</span>
+                <div class="fv-vbars" style="height:76px;">
+                  <div class="fv-vbar" style="height:48%;"></div>
+                  <div class="fv-vbar" style="height:72%;"></div>
+                  <div class="fv-vbar" style="height:60%;"></div>
+                  <div class="fv-vbar" style="height:86%;"></div>
+                  <div class="fv-vbar" style="height:70%;"></div>
+                  <div class="fv-vbar is-amber" style="height:78%;"></div>
+                  <div class="fv-vbar" style="height:98%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tarjeta flotante de Reporte Exportable -->
+            <div class="fv-report-float ${s.highlight === "fv-export-card" ? "v-focus" : ""}" data-v-target="fv-export-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ecf6;padding-bottom:6px;">
+                <strong style="font-size:12.5px;color:#061830;">📄 Reporte Gerencial</strong>
+                <span class="v-pill v-pill-green">Auditado ✓</span>
+              </div>
+              <div style="font-size:11px;display:grid;gap:5px;color:#334155;">
+                <div style="display:flex;justify-content:space-between;"><span>Ventas netas mes</span><strong>$48,620</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Inventario actual</span><strong>1,600 u.</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Cobranza cobrada</span><strong style="color:#059669;">$31,400</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>CxC vencida</span><strong style="color:#dc2626;">$3,820</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Cumplimiento meta</span><strong style="color:#0056b3;">93.5%</strong></div>
+              </div>
+              <button type="button" class="v-fake-btn is-amber" style="margin-top:auto;">
+                ${s.showExport ? "✓ Reporte PDF / Excel Exportado" : "📤 Exportar Reporte Ejecutivo"}
+              </button>
+            </div>
           </div>
         `;
       }
 
       return `
-        <div class="v-app-bar">
-          <span>💊 FarmaVital 360 · Suite BI Multipanel</span>
-          <span class="v-app-bar-user">Conectado a Profit · Tiempo Real</span>
-        </div>
-
-        <!-- Navegación multipanel + listas desplegables de filtro -->
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${panels
+        <div class="fv-shell ${isDark ? "is-dark" : "is-light"}">
+          <aside class="fv-sidebar">
+            ${railItems
               .map(
-                (p) => `
-              <span
-                data-v-target="tab-${p.id}"
-                class="v-pill ${s.panel === p.id ? "v-pill-blue" : ""} ${s.highlight === `tab-${p.id}` ? "v-focus" : ""}"
-                style="${
-                  s.panel === p.id
-                    ? "background:#0056b3;color:#fff;padding:5px 10px;"
-                    : "background:#ffffff;color:#475569;border:1px solid #cbd5e1;padding:5px 10px;"
-                }"
-              >${p.label}</span>
+                (r) => `
+              <div
+                class="fv-rail-icon ${s.rail === r.id ? "is-active" : ""} ${s.highlight === `rail-${r.id}` ? "v-focus" : ""}"
+                data-v-target="rail-${r.id}"
+                title="${r.title}"
+              >${r.icon}</div>
             `
               )
               .join("")}
-          </div>
+          </aside>
 
-          <div class="${s.highlight === "fv-filters" ? "v-focus" : ""}" data-v-target="fv-filters" style="display:flex;gap:5px;position:relative;">
-            <div class="v-fake-input" style="min-height:28px;font-size:11px;padding:3px 8px;">
-              <span>${s.branch}</span><span>▾</span>
+          <div class="fv-main">
+            <div class="fv-topbar">
+              <div class="fv-filter-row ${s.highlight === "fv-filters" ? "v-focus" : ""}" data-v-target="fv-filters" style="position:relative;">
+                <span class="fv-filter-pill">🏥 ${s.branch || "Todas"} ▾</span>
+                <span class="fv-filter-pill">📅 ${s.period || "Mes actual"} ▾</span>
+                <span class="fv-search-glow">🔍 Filtrar indicadores…</span>
+                ${
+                  s.dropdownOpen
+                    ? `<div style="position:absolute;top:30px;left:0;z-index:20;background:#0a2244;border:1.5px solid #00b4d8;border-radius:10px;padding:5px;color:#fff;font-size:10.5px;min-width:150px;box-shadow:0 12px 28px rgba(0,0,0,0.4);">
+                         <div style="padding:3px 6px;border-radius:6px;background:rgba(0,180,216,0.25);font-weight:800;">✓ Todas las sucursales</div>
+                         <div style="padding:3px 6px;">Sucursal Este</div>
+                         <div style="padding:3px 6px;">Sucursal Centro</div>
+                         <div style="padding:3px 6px;">Sucursal Norte</div>
+                       </div>`
+                    : ""
+                }
+              </div>
+
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:10px;font-weight:800;opacity:0.8;">${isDark ? "Oscuro" : "Claro"}</span>
+                <div class="fv-theme-switch ${s.highlight === "fv-theme-toggle" ? "v-focus" : ""}" data-v-target="fv-theme-toggle">
+                  <div class="fv-theme-knob"></div>
+                </div>
+              </div>
             </div>
-            <div class="v-fake-input" style="min-height:28px;font-size:11px;padding:3px 8px;">
-              <span>${s.period}</span><span>▾</span>
-            </div>
-            ${
-              s.dropdownOpen
-                ? `<div style="position:absolute;top:32px;left:0;z-index:20;background:#ffffff;border:1.5px solid #0056b3;border-radius:9px;padding:5px;box-shadow:0 10px 24px rgba(6,24,48,0.2);font-size:10.5px;min-width:140px;">
-                     <div style="padding:3px 6px;border-radius:5px;background:#eff6ff;font-weight:800;color:#0056b3;">✓ Todas las sucursales</div>
-                     <div style="padding:3px 6px;">Sucursal Este</div>
-                     <div style="padding:3px 6px;">Sucursal Centro</div>
-                     <div style="padding:3px 6px;">Sucursal Norte</div>
-                   </div>`
-                : ""
-            }
+
+            ${inner}
           </div>
         </div>
-
-        ${bodyHtml}
       `;
     },
   },
@@ -1070,6 +1188,7 @@ function renderStep() {
 
   const phasesBar = document.getElementById("cinemaPhasesBar");
   if (phasesBar && video.phases) {
+    phasesBar.classList.toggle("is-4-phases", video.phases.length === 4);
     phasesBar.innerHTML = video.phases
       .map((ph, idx) => {
         const isActive = currentStep >= ph.startStep && currentStep <= ph.endStep;

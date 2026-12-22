@@ -955,6 +955,239 @@ body.is-cinema-landscape .cinema-frame .cinema-viewport {
   line-height: 1.45;
 }
 
+/* ==================== Scene 3: FarmaVital 360 Executive BI Shell (Dark <-> Light) ==================== */
+.fv-shell {
+  width: 100%;
+  height: 432px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  border: 1.5px solid rgba(0, 180, 216, 0.35);
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+
+.fv-shell.is-dark {
+  background: radial-gradient(circle at 20% 10%, #0e2d56 0%, #071932 62%, #041022 100%);
+  color: #f1f5f9;
+}
+
+.fv-shell.is-light {
+  background: linear-gradient(180deg, #f7fbff 0%, #eef4fa 100%);
+  color: #061830;
+  border-color: rgba(0, 86, 179, 0.2);
+}
+
+.fv-sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 6px;
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(4, 15, 32, 0.55);
+}
+
+.fv-shell.is-light .fv-sidebar {
+  background: #ffffff;
+  border-right-color: rgba(6, 24, 48, 0.08);
+}
+
+.fv-rail-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: #94a3b8;
+  transition: all 0.25s ease;
+}
+
+.fv-rail-icon.is-active {
+  background: rgba(0, 180, 216, 0.22);
+  color: #38bdf8;
+  box-shadow: 0 0 12px rgba(0, 180, 216, 0.35);
+}
+
+.fv-shell.is-light .fv-rail-icon.is-active {
+  background: rgba(0, 86, 179, 0.12);
+  color: #0056b3;
+  box-shadow: none;
+}
+
+.fv-main {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  position: relative;
+}
+
+.fv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fv-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fv-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #e2e8f0;
+}
+
+.fv-shell.is-light .fv-filter-pill {
+  background: #ffffff;
+  border-color: rgba(6, 24, 48, 0.12);
+  color: #061830;
+}
+
+.fv-search-glow {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(0, 180, 216, 0.14);
+  border: 1px solid rgba(0, 180, 216, 0.55);
+  color: #7dd3fc;
+  box-shadow: 0 0 14px rgba(0, 180, 216, 0.22);
+}
+
+.fv-shell.is-light .fv-search-glow {
+  background: #eff6ff;
+  border-color: rgba(0, 86, 179, 0.28);
+  color: #0056b3;
+  box-shadow: none;
+}
+
+/* Signature Amber Dark/Light Switch from reference video */
+.fv-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+  flex-shrink: 0;
+}
+
+.fv-theme-knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.35s ease;
+}
+
+.fv-shell.is-dark .fv-theme-knob {
+  transform: translateX(20px);
+}
+
+.fv-glass-card {
+  background: rgba(15, 38, 70, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.fv-shell.is-light .fv-glass-card {
+  background: #ffffff;
+  border-color: rgba(6, 24, 48, 0.09);
+  box-shadow: 0 4px 14px rgba(6, 24, 48, 0.05);
+}
+
+.fv-vbars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 6px;
+  height: 86px;
+  padding-top: 8px;
+}
+
+.fv-vbar {
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #38bdf8, #0056b3);
+  transition: height 0.45s ease;
+}
+
+.fv-vbar.is-amber {
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+}
+
+/* Step 1 Secure Shield Login Screen */
+.fv-login-stage {
+  width: 100%;
+  height: 432px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 42%, #0d3263 0%, #051327 72%);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 180, 216, 0.35);
+}
+
+.fv-login-card {
+  width: 340px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(125, 211, 252, 0.35);
+  color: #ffffff;
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+.fv-shield-emblem {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.55);
+}
+
+/* Floating Light-Mode Report Sheet (inspired by Step 4 of c.mp4) */
+.fv-report-float {
+  background: #ffffff;
+  border: 1.5px solid rgba(0, 86, 179, 0.22);
+  border-radius: 13px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 28px rgba(6, 24, 48, 0.14);
+  display: grid;
+  gap: 6px;
+  color: #061830;
+}
+
+.cinema-phases-bar.is-4-phases {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
