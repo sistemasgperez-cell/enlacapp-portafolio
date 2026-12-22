@@ -213,8 +213,27 @@ function createSeedState(branchId) {
 
     case "reportes-vs-dashboards":
       return {
+        activePanel: "ventas", // 'ventas' | 'compras' | 'facturacion' | 'cobranza' | 'metas'
         branchFilter: "Todas",
+        periodFilter: "Mes actual",
         selectedFindingId: "AUD-1",
+        inventorySummary: { totalUnits: 1420, lowStock: 18, expiringLots: 4 },
+        purchases: [
+          { oc: "OC-891", supplier: "Droguería Nena", branch: "Sucursal Este", units: 420, total: 12450, status: "Recibida" },
+          { oc: "OC-894", supplier: "FarmaDistribuciones", branch: "Sucursal Centro", units: 310, total: 8920, status: "Recibida" },
+          { oc: "OC-899", supplier: "Insumos Médicos C.A.", branch: "Sucursal Norte", units: 180, total: 5030, status: "En tránsito" },
+        ],
+        collections: { collected: 31400, dueSoon: 7210, overdue: 3820 },
+        receivables: [
+          { client: "Seguros Horizonte", branch: "Sucursal Este", total: 14800, status: "Al día" },
+          { client: "Clínica El Este", branch: "Sucursal Centro", total: 7210, status: "Por vencer" },
+          { client: "Salud Integral C.A.", branch: "Sucursal Norte", total: 3820, status: "Vencido" },
+        ],
+        goals: [
+          { branch: "Sucursal Este", target: 20500, achieved: 21480 },
+          { branch: "Sucursal Centro", target: 18000, achieved: 15920 },
+          { branch: "Sucursal Norte", target: 13500, achieved: 11220 },
+        ],
         hourlySales: [
           { label: "08h", value: 1120 },
           { label: "10h", value: 1680 },
@@ -1365,11 +1384,169 @@ function renderAuditSystem(branch, root) {
 
   const maxBranchSales = Math.max(...state.branchesData.map((b) => b.sales), 1);
 
+  const periodMult =
+    state.periodFilter === "Hoy (En vivo)"
+      ? 0.22
+      : state.periodFilter === "Últimos 7 días"
+      ? 0.65
+      : 1;
+
+  const panelTabs = [
+    { id: "ventas", label: "📈 Ventas" },
+    { id: "compras", label: "🛒 Compras e Inventario" },
+    { id: "facturacion", label: "🧾 Facturación y Auditoría" },
+    { id: "cobranza", label: "💳 Cobranza (CxC)" },
+    { id: "metas", label: "🎯 Metas" },
+  ];
+
+  const visiblePurchases = state.purchases.filter(
+    (p) => state.branchFilter === "Todas" || p.branch === state.branchFilter
+  );
+  const visibleReceivables = state.receivables.filter(
+    (r) => state.branchFilter === "Todas" || r.branch === state.branchFilter
+  );
+  const visibleGoals = state.goals.filter(
+    (g) => state.branchFilter === "Todas" || g.branch === state.branchFilter
+  );
+  const totalGoalTarget = visibleGoals.reduce((s, g) => s + g.target, 0);
+  const totalGoalAchieved = visibleGoals.reduce((s, g) => s + g.achieved, 0);
+  const goalPct = totalGoalTarget ? Math.round((totalGoalAchieved / totalGoalTarget) * 100) : 0;
+
+  let activePanelContent = "";
+  if (state.activePanel === "compras") {
+    activePanelContent = `
+      <div class="lab-card" style="display:grid;gap:1rem;">
+        <div class="lab-card-head" style="margin-bottom:0;">
+          <div>
+            <h2>🛒 Panel Compras e Inventarios Actuales (${escapeHtml(state.branchFilter)} · ${escapeHtml(state.periodFilter)})</h2>
+            <p class="lab-card-sub">Movimientos de entradas, recepciones de proveedores y stock en almacenes.</p>
+          </div>
+          <span class="live-chip">Stock actual: ${state.inventorySummary.totalUnits.toLocaleString("en-US")} u.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="demo-table">
+            <thead>
+              <tr><th>Orden</th><th>Proveedor</th><th>Sucursal</th><th>Unidades</th><th>Monto</th><th>Estatus</th></tr>
+            </thead>
+            <tbody>
+              ${visiblePurchases
+                .map(
+                  (p) => `
+                <tr>
+                  <td class="mono-cell">${escapeHtml(p.oc)}</td>
+                  <td><strong>${escapeHtml(p.supplier)}</strong></td>
+                  <td>${escapeHtml(p.branch)}</td>
+                  <td class="mono-cell">+${p.units} u.</td>
+                  <td class="mono-cell">${formatMoney(p.total * periodMult)}</td>
+                  <td><span class="status-pill ${p.status === "Recibida" ? "status-optimo" : "status-baja-rotacion"}">${escapeHtml(p.status)}</span></td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } else if (state.activePanel === "cobranza") {
+    const cTotal = state.collections.collected + state.collections.dueSoon + state.collections.overdue;
+    const pC = Math.round((state.collections.collected / Math.max(1, cTotal)) * 100);
+    const pD = Math.round((state.collections.dueSoon / Math.max(1, cTotal)) * 100);
+    const pO = Math.max(0, 100 - pC - pD);
+    activePanelContent = `
+      <div class="lab-card" style="display:grid;gap:1rem;">
+        <div class="lab-card-head" style="margin-bottom:0;">
+          <div>
+            <h2>💳 Panel de Cobranza y Cartera CxC (${escapeHtml(state.branchFilter)})</h2>
+            <p class="lab-card-sub">Distribución de cartera cobrada (${pC}%), por vencer (${pD}%) y vencida (${pO}%).</p>
+          </div>
+        </div>
+        <div class="pipeline-bar-track">
+          <div class="pipeline-seg" style="width:${pC}%;background:#059669;">Cobrado ${pC}%</div>
+          <div class="pipeline-seg" style="width:${pD}%;background:#d97706;">${pD}%</div>
+          <div class="pipeline-seg" style="width:${pO}%;background:#dc2626;">${pO}%</div>
+        </div>
+        <div class="table-scroll">
+          <table class="demo-table">
+            <thead>
+              <tr><th>Cliente / Aseguradora</th><th>Sucursal</th><th>Saldo</th><th>Estatus Cobranza</th></tr>
+            </thead>
+            <tbody>
+              ${visibleReceivables
+                .map(
+                  (r) => `
+                <tr>
+                  <td><strong>${escapeHtml(r.client)}</strong></td>
+                  <td>${escapeHtml(r.branch)}</td>
+                  <td class="mono-cell">${formatMoney(r.total * periodMult)}</td>
+                  <td><span class="status-pill ${r.status === "Al día" ? "status-optimo" : r.status === "Por vencer" ? "status-baja-rotacion" : "status-critico"}">${escapeHtml(r.status)}</span></td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } else if (state.activePanel === "metas") {
+    activePanelContent = `
+      <div class="lab-card" style="display:grid;gap:1rem;">
+        <div class="lab-card-head" style="margin-bottom:0;">
+          <div>
+            <h2>🎯 Panel de Metas y Cumplimiento Comercial (${goalPct}% global)</h2>
+            <p class="lab-card-sub">Ejecutado: ${formatMoney(totalGoalAchieved * periodMult)} de ${formatMoney(totalGoalTarget * periodMult)} (${escapeHtml(state.periodFilter)}).</p>
+          </div>
+        </div>
+        <div class="bar-chart-list">
+          ${visibleGoals
+            .map((g) => {
+              const pct = Math.round((g.achieved / Math.max(1, g.target)) * 100);
+              const color = pct >= 100 ? "#059669" : pct >= 85 ? "#0056b3" : "#d97706";
+              return `
+                <div>
+                  <div class="hbar-top">
+                    <span><strong>${escapeHtml(g.branch)}</strong> · ${formatMoney(g.achieved * periodMult)} / ${formatMoney(g.target * periodMult)}</span>
+                    <span class="mono-cell" style="color:${color};">${pct}%</span>
+                  </div>
+                  <div class="hbar-track">
+                    <div class="hbar-fill" style="width:${Math.min(100, pct)}%;background:${color};"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
   root.innerHTML = `
-    <!-- Barra de escenarios operativos por listas desplegables -->
+    <!-- Navegación por paneles BI: Ventas, Compras, Facturación, Cobranza, Metas -->
+    <div class="lab-card" style="padding:0.85rem 1rem;">
+      <div class="branch-pills" role="tablist" aria-label="Paneles del Dashboard FarmaVital 360">
+        ${panelTabs
+          .map(
+            (t) => `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${state.activePanel === t.id ? "true" : "false"}"
+            class="branch-pill ${state.activePanel === t.id ? "is-active" : ""}"
+            data-fv-panel="${t.id}"
+          >
+            ${t.label}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+    </div>
+
+    <!-- Barra de filtros desplegables y simulador de movimientos tipo Profit Plus -->
     <div class="control-strip">
       <div class="control-group">
-        <label for="aud-branch-filter">Filtrar por sucursal</label>
+        <label for="aud-branch-filter">Filtrar sucursal</label>
         <select id="aud-branch-filter" class="control-select">
           <option value="Todas" ${state.branchFilter === "Todas" ? "selected" : ""}>Todas las sucursales</option>
           ${state.branchesData
@@ -1383,41 +1560,57 @@ function renderAuditSystem(branch, root) {
         </select>
       </div>
       <div class="control-group">
-        <label for="aud-sim-event">Simular evento operativo en turno</label>
+        <label for="aud-period-filter">Período de análisis</label>
+        <select id="aud-period-filter" class="control-select">
+          ${["Hoy (En vivo)", "Últimos 7 días", "Mes actual"]
+            .map(
+              (p) =>
+                `<option value="${escapeHtml(p)}" ${
+                  state.periodFilter === p ? "selected" : ""
+                }>${escapeHtml(p)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="aud-sim-event">Simular movimiento tipo Profit Plus</label>
         <select id="aud-sim-event" class="control-select">
-          <option value="sale-peak">📈 Venta pico en caja (+$640 Sucursal Este)</option>
-          <option value="price-diff">⚠ Hallazgo: Diferencia de precio en factura (-$120)</option>
-          <option value="shrink">⚠ Hallazgo: Merma detectada en lote (-$95)</option>
-          <option value="reconcile-all">✓ Aprobar auditoría y conciliar pendientes</option>
+          <option value="sale-peak">🧾 Facturación: Venta pico (+$640 Sucursal Este)</option>
+          <option value="inv-purchase">📦 Inventario actual: Recepción compra (+180 u.)</option>
+          <option value="cxc-payment">💳 Cobranza: Registrar abono CxC (+$520)</option>
+          <option value="price-diff">⚠ Auditoría: Diferencia de precio (-$120)</option>
+          <option value="reconcile-all">✓ Cierre: Conciliar hallazgos pendientes</option>
         </select>
       </div>
       <button type="button" class="btn btn-primary btn-md" id="audTriggerBtn">
-        ▶ Ejecutar evento
+        ▶ Ejecutar movimiento
       </button>
     </div>
 
     <div class="kpi-row-4">
       <div class="stat-tile tile-blue">
-        <span class="stat-tile-label">Ventas en vivo</span>
-        <span class="stat-tile-val">${formatMoney(totalBranchSales)}</span>
-        <span class="stat-tile-sub">Capa Dashboard (¿Qué pasa ahora?)</span>
+        <span class="stat-tile-label">🧾 Ventas (${escapeHtml(state.periodFilter)})</span>
+        <span class="stat-tile-val">${formatMoney(totalBranchSales * (periodMult === 1 ? 4.8 : periodMult * 4.8))}</span>
+        <span class="stat-tile-sub">Meta global: ${goalPct}% cumplida</span>
       </div>
       <div class="stat-tile tile-cyan">
-        <span class="stat-tile-label">Hallazgos activos</span>
-        <span class="stat-tile-val">${filteredFindings.filter((f) => f.status !== "Conciliado").length}</span>
-        <span class="stat-tile-sub">Capa Reporte (¿Qué pasó?)</span>
-      </div>
-      <div class="stat-tile tile-red">
-        <span class="stat-tile-label">Desviación abierta</span>
-        <span class="stat-tile-val">${formatMoney(pendingImpact)}</span>
-        <span class="stat-tile-sub">Pendiente de corrección</span>
+        <span class="stat-tile-label">📦 Inventario actual</span>
+        <span class="stat-tile-val">${state.inventorySummary.totalUnits.toLocaleString("en-US")} u.</span>
+        <span class="stat-tile-sub">${state.inventorySummary.lowStock} bajo mínimo · ${state.inventorySummary.expiringLots} lotes por vencer</span>
       </div>
       <div class="stat-tile tile-green">
-        <span class="stat-tile-label">Monto conciliado</span>
-        <span class="stat-tile-val">${formatMoney(recoveredImpact)}</span>
-        <span class="stat-tile-sub">Auditado y respaldado</span>
+        <span class="stat-tile-label">💳 Cobranza cobrada</span>
+        <span class="stat-tile-val">${formatMoney(state.collections.collected * periodMult)}</span>
+        <span class="stat-tile-sub">Por vencer: ${formatMoney(state.collections.dueSoon * periodMult)}</span>
+      </div>
+      <div class="stat-tile tile-red">
+        <span class="stat-tile-label">⚠ CxC Vencida / Auditoría</span>
+        <span class="stat-tile-val">${formatMoney(state.collections.overdue * periodMult)}</span>
+        <span class="stat-tile-sub">Desviación abierta: ${formatMoney(pendingImpact)}</span>
       </div>
     </div>
+
+    ${activePanelContent}
 
     <div class="command-split">
       <!-- Izquierda: Dashboard en Tiempo Real -->
@@ -1534,8 +1727,20 @@ function renderAuditSystem(branch, root) {
     </div>
   `;
 
+  root.querySelectorAll("[data-fv-panel]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activePanel = btn.dataset.fvPanel;
+      renderAuditSystem(branch, root);
+    });
+  });
+
   document.getElementById("aud-branch-filter")?.addEventListener("change", (e) => {
     state.branchFilter = e.target.value;
+    renderAuditSystem(branch, root);
+  });
+
+  document.getElementById("aud-period-filter")?.addEventListener("change", (e) => {
+    state.periodFilter = e.target.value;
     renderAuditSystem(branch, root);
   });
 
@@ -1546,6 +1751,15 @@ function renderAuditSystem(branch, root) {
       state.hourlySales.push({ label: nowTime(), value: 2400 + Math.floor(Math.random() * 900) });
       if (state.hourlySales.length > 7) state.hourlySales.shift();
       showToast("Venta pico registrada en Sucursal Este (+$640).");
+    } else if (ev === "inv-purchase") {
+      state.inventorySummary.totalUnits += 180;
+      state.inventorySummary.lowStock = Math.max(0, state.inventorySummary.lowStock - 3);
+      showToast("Recepción de compra sincronizada: +180 u. al inventario actual.");
+    } else if (ev === "cxc-payment") {
+      const pay = Math.min(520, state.collections.overdue);
+      state.collections.overdue -= pay;
+      state.collections.collected += pay;
+      showToast(`Abono de cobranza aplicado (+${formatMoney(pay)}). Estatus CxC actualizado.`);
     } else if (ev === "price-diff" || ev === "shrink") {
       const id = `AUD-${Math.floor(10 + Math.random() * 90)}`;
       const isPrice = ev === "price-diff";
