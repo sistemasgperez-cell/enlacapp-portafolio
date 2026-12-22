@@ -13,77 +13,77 @@ const VIDEO_CATALOG = [
     id: "catalogo-web",
     order: 1,
     company: "JD Parfum",
-    title: "Catálogo con Fotos, Carrito y Pedido a WhatsApp",
+    title: "Catálogo con Fotos y Bandeja de Pedidos Pendientes",
     rubro: "Perfumería Retail",
     phases: [
       { label: "Fase 1 · Catálogo con fotos", startStep: 0, endStep: 1 },
-      { label: "Fase 2 · Carrito y cliente", startStep: 2, endStep: 3 },
-      { label: "Fase 3 · WhatsApp y salida", startStep: 4, endStep: 6 },
+      { label: "Fase 2 · Carrito y datos", startStep: 2, endStep: 3 },
+      { label: "Fase 3 · Bandeja y envío", startStep: 4, endStep: 6 },
     ],
     summary:
-      "Proceso real paso a paso: el cliente navega fotos de perfumes, suma al carrito, escribe sus datos y el pedido llega estructurado directo al WhatsApp del vendedor con descuento automático de stock.",
+      "Proceso real paso a paso: el cliente navega fotos de perfumes, arma su carrito y confirma; el pedido entra a una bandeja de pendientes por enviar desde donde el vendedor contacta al cliente para coordinar los datos de envío.",
     steps: [
       {
-        caption: "Paso 1/7 · El cliente entra desde Instagram y ve el catálogo visual con fotos, precios y stock real.",
+        caption: "Paso 1/7 · El cliente entra desde Instagram y explora el catálogo visual con fotos, precios y stock real.",
         target: "perf-1",
         state: {
           q1: 0, q2: 0, s1: 14, s2: 9,
           typedName: "", typedAddr: "", typingField: null,
-          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "perf-1",
+          inInbox: false, contacted: false, dispatched: false, entries: 35, exits: 12, highlight: "perf-1",
         },
       },
       {
-        caption: 'Paso 2/7 · Pulsa "+ Agregar" en Aroma Nocturno (×2) y Brisa Floral (×1) — el carrito suma $122.50.',
+        caption: 'Paso 2/7 · Pulsa "+ Agregar" en Aroma Nocturno (×2) y Brisa Floral (×1) — el carrito calcula $122.50.',
         target: "perf-2",
         state: {
           q1: 2, q2: 1, s1: 14, s2: 9,
           typedName: "", typedAddr: "", typingField: null,
-          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "perf-2",
+          inInbox: false, contacted: false, dispatched: false, entries: 35, exits: 12, highlight: "perf-2",
         },
       },
       {
-        caption: 'Paso 3/7 · En el carrito, el cliente escribe su nombre letra por letra: "Valentina Torres".',
+        caption: 'Paso 3/7 · En el carrito escribe su nombre letra por letra: "Valentina Torres".',
         target: "inp-name",
         state: {
           q1: 2, q2: 1, s1: 14, s2: 9,
           typedName: "Valentina Torres", typedAddr: "", typingField: "name",
-          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "inp-name",
+          inInbox: false, contacted: false, dispatched: false, entries: 35, exits: 12, highlight: "inp-name",
         },
       },
       {
-        caption: 'Paso 4/7 · Completa su dirección de entrega: "Av. Lara, Edif. Sol · Delivery".',
+        caption: 'Paso 4/7 · Ingresa su teléfono y zona: "0414-8203319 · Av. Lara" y pulsa "Confirmar pedido".',
         target: "inp-addr",
         state: {
           q1: 2, q2: 1, s1: 14, s2: 9,
-          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: "addr",
-          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "inp-addr",
+          typedName: "Valentina Torres", typedAddr: "0414-8203319 · Av. Lara", typingField: "addr",
+          inInbox: false, contacted: false, dispatched: false, entries: 35, exits: 12, highlight: "inp-addr",
         },
       },
       {
-        caption: 'Paso 5/7 · Pulsa "Enviar pedido a WhatsApp" — el mensaje llega listo al chat de JD Parfum.',
-        target: "wa-msg",
+        caption: "Paso 5/7 · El pedido llega a la Bandeja de Pedidos Pendientes por Enviar (#PED-4821) con toda la selección del cliente.",
+        target: "inbox-card",
         state: {
           q1: 2, q2: 1, s1: 14, s2: 9,
-          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: null,
-          waSent: true, dispatched: false, entries: 35, exits: 12, highlight: "wa-msg",
+          typedName: "Valentina Torres", typedAddr: "0414-8203319 · Av. Lara", typingField: null,
+          inInbox: true, contacted: false, dispatched: false, entries: 35, exits: 12, highlight: "inbox-card",
         },
       },
       {
-        caption: "Paso 6/7 · El vendedor confirma la salida SAL-4821 — el stock baja al instante (14→12 y 9→8).",
-        target: "wa-confirm",
+        caption: 'Paso 6/7 · Desde la bandeja, el vendedor pulsa "Contactar cliente" para enviarle los datos de envío y emite la salida.',
+        target: "inbox-contact",
         state: {
           q1: 2, q2: 1, s1: 12, s2: 8,
-          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: null,
-          waSent: true, dispatched: true, entries: 35, exits: 15, highlight: "wa-confirm",
+          typedName: "Valentina Torres", typedAddr: "0414-8203319 · Av. Lara", typingField: null,
+          inInbox: true, contacted: true, dispatched: true, entries: 35, exits: 15, highlight: "inbox-contact",
         },
       },
       {
-        caption: "Paso 7/7 · Resultado final: pedido despachado por WhatsApp y gráfico Entrada vs. Salida actualizado.",
+        caption: "Paso 7/7 · Resultado final: pedido gestionado desde la bandeja, stock descontado y gráfico Entrada vs. Salida al día.",
         target: "ret-chart",
         state: {
           q1: 2, q2: 1, s1: 12, s2: 8,
-          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: null,
-          waSent: true, dispatched: true, entries: 35, exits: 15, highlight: "ret-chart",
+          typedName: "Valentina Torres", typedAddr: "0414-8203319 · Av. Lara", typingField: null,
+          inInbox: true, contacted: true, dispatched: true, entries: 35, exits: 15, highlight: "ret-chart",
         },
       },
     ],
@@ -131,56 +131,64 @@ const VIDEO_CATALOG = [
                 </div>
               </div>
               <div class="v-field-row">
-                <label>Dirección / Entrega</label>
+                <label>Teléfono y zona de entrega</label>
                 <div class="v-fake-input ${s.highlight === "inp-addr" ? "v-focus" : ""}" data-v-target="inp-addr">
                   <span ${s.typingField === "addr" ? `data-typewriter="${s.typedAddr}"` : ""}>${
-                    s.typingField === "addr" ? "" : s.typedAddr || "Zona de entrega…"
+                    s.typingField === "addr" ? "" : s.typedAddr || "Teléfono y dirección…"
                   }</span>
                 </div>
               </div>
               <button type="button" class="v-fake-btn is-amber">
-                💬 Enviar pedido a WhatsApp ($${totalUsd.toFixed(2)})
+                ✓ Confirmar pedido ($${totalUsd.toFixed(2)})
               </button>
             </div>
           </div>
 
-          <!-- Derecha: Chat real de WhatsApp de JD Parfum + Gráfico Entrada/Salida -->
+          <!-- Derecha: Bandeja de Pedidos Pendientes por Enviar + Gráfico Entrada/Salida -->
           <div class="v-wa-panel">
-            <div class="v-wa-phone">
-              <div class="v-wa-head">
+            <div class="v-card" style="flex:1;display:flex;flex-direction:column;gap:8px;padding:11px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(6,24,48,0.08);">
                 <div>
-                  <strong>WhatsApp · JD Parfum Ventas</strong>
-                  <div style="font-size:10px;color:#bbf7d0;">en línea · pedidos automáticos</div>
+                  <span class="v-label" style="margin:0;">📥 Bandeja de Pedidos Pendientes por Enviar</span>
+                  <div style="font-size:10.5px;color:#64748b;">Panel interno de gestión · JD Parfum</div>
                 </div>
-                <span style="font-size:11px;">📲</span>
+                <span class="v-pill ${s.dispatched ? "v-pill-green" : s.inInbox ? "v-pill-amber" : "v-pill-blue"}">
+                  ${s.dispatched ? "✓ Enviado" : s.inInbox ? "1 pendiente" : "0 nuevos"}
+                </span>
               </div>
-              <div class="v-wa-body">
-                ${
-                  s.waSent
-                    ? `
-                  <div class="v-wa-bubble is-in ${s.highlight === "wa-msg" ? "v-focus" : ""}" data-v-target="wa-msg">
-                    <strong>🛍 Nuevo Pedido Web — JD Parfum</strong><br/>
-                    Cliente: <strong>Valentina Torres</strong><br/>
-                    Entrega: Av. Lara, Edif. Sol · Delivery<br/>
-                    • 2× Aroma Nocturno EDP — $84.00<br/>
-                    • 1× Brisa Floral Intense — $38.50<br/>
-                    <strong>Total estimado: $122.50</strong>
-                    <span class="v-wa-time">10:14 AM <span class="v-wa-ticks">✓✓</span></span>
+
+              ${
+                s.inInbox
+                  ? `
+                <div class="v-card ${s.highlight === "inbox-card" ? "v-focus" : ""}" data-v-target="inbox-card" style="background:#f8fbff;padding:9px;display:grid;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:12px;color:#061830;">#PED-4821 · Valentina Torres</strong>
+                    <span class="v-pill ${s.dispatched ? "v-pill-green" : "v-pill-amber"}">
+                      ${s.dispatched ? "Datos de envío enviados ✓" : "Pendiente por enviar"}
+                    </span>
                   </div>
-                `
-                    : `<div style="margin:auto;text-align:center;color:#64748b;font-size:12px;">Esperando pedido desde el catálogo móvil…</div>`
-                }
-                ${
-                  s.dispatched
-                    ? `
-                  <div class="v-wa-bubble is-out ${s.highlight === "wa-confirm" ? "v-focus" : ""}" data-v-target="wa-confirm">
-                    <strong>✓ ¡Recibido Valentina!</strong> Salida <strong>SAL-4821</strong> emitida y stock reservado. Tu delivery sale en 15 min.
-                    <span class="v-wa-time">10:15 AM <span class="v-wa-ticks">✓✓</span></span>
+                  <div style="font-size:11px;color:#334155;line-height:1.4;">
+                    📞 <strong>0414-8203319</strong> · Av. Lara<br/>
+                    • 2× Aroma Nocturno EDP ($84.00)<br/>
+                    • 1× Brisa Floral Intense ($38.50)<br/>
+                    <strong>Total pedido: $122.50</strong>
                   </div>
-                `
-                    : ""
-                }
-              </div>
+                  <button type="button" class="v-fake-btn ${s.highlight === "inbox-contact" ? "v-focus" : ""}" data-v-target="inbox-contact">
+                    ${
+                      s.contacted
+                        ? "✓ Cliente contactado · Datos de envío enviados"
+                        : "💬 Contactar cliente y enviar datos de envío"
+                    }
+                  </button>
+                  ${
+                    s.dispatched
+                      ? `<div class="v-toast-banner">✓ Salida SAL-4821 emitida · Stock actualizado</div>`
+                      : ""
+                  }
+                </div>
+              `
+                  : `<div style="margin:auto;text-align:center;color:#64748b;font-size:12px;padding:18px;">Esperando nuevo pedido desde el catálogo móvil…</div>`
+              }
             </div>
 
             <div class="v-card ${s.highlight === "ret-chart" ? "v-focus" : ""}" data-v-target="ret-chart" style="padding:9px 11px;">

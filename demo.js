@@ -103,7 +103,19 @@ function createSeedState(branchId) {
         categoryFilter: "Todos",
         cart: { "jd-01": 2, "jd-02": 1 },
         dispatchOpen: true,
-        lastReceipt: null,
+        pendingOrders: [
+          {
+            code: "PED-4819",
+            time: "10:12",
+            client: "Carlos Méndez",
+            phone: "0414-5521900",
+            outType: "Delivery Express",
+            items: [{ id: "jd-01", name: "Aroma Nocturno EDP 100ml", qty: 1, price: 42 }],
+            qty: 1,
+            total: 42,
+            status: "pendiente",
+          },
+        ],
         products,
         movements: [
           {
@@ -794,53 +806,84 @@ function renderRetailSystem(branch, root) {
           state.dispatchOpen && cartLines.length
             ? `
           <form class="emit-output-panel" id="retEmitOutputForm">
-            <strong style="font-size:0.86rem;color:#ffffff;">📤 Panel para Emitir Salida de Inventario</strong>
+            <strong style="font-size:0.86rem;color:#ffffff;">📥 Registrar en Bandeja de Pedidos Pendientes</strong>
             <div>
-              <label for="ret-client">Cliente / Destinatario</label>
+              <label for="ret-client">Nombre del cliente</label>
               <input id="ret-client" name="client" type="text" value="Mariana Rivas" required />
             </div>
             <div>
-              <label for="ret-out-type">Motivo / Canal de salida</label>
+              <label for="ret-phone">Teléfono de contacto</label>
+              <input id="ret-phone" name="phone" type="text" value="0414-8203319" required />
+            </div>
+            <div>
+              <label for="ret-out-type">Modalidad de entrega</label>
               <select id="ret-out-type" name="outType">
-                <option value="Venta Catálogo Web">Venta Catálogo Web (WhatsApp)</option>
-                <option value="Despacho Delivery">Despacho Delivery Express</option>
+                <option value="Delivery Express">Delivery Express</option>
+                <option value="Envío Nacional (MRW / Zoom)">Envío Nacional (MRW / Zoom)</option>
                 <option value="Retiro en Tienda">Retiro directo en tienda</option>
-                <option value="Pedido Mayorista">Pedido Mayorista</option>
               </select>
             </div>
             <button type="submit" class="btn btn-primary btn-md" style="width:100%;">
-              ✓ Confirmar y Emitir Salida (${cartTotalQty} u.)
+              ✓ Enviar pedido a Bandeja de Pendientes (${cartTotalQty} u.)
             </button>
           </form>
         `
             : ""
         }
-
-        ${
-          state.lastReceipt
-            ? `
-          <div style="background:rgba(5,150,105,0.18);border:1px solid rgba(52,211,153,0.4);border-radius:12px;padding:0.8rem;font-size:0.8rem;">
-            <strong style="color:#6ee7b7;display:block;margin-bottom:0.25rem;">
-              ✓ Salida ${escapeHtml(state.lastReceipt.code)} emitida (${escapeHtml(state.lastReceipt.client)})
-            </strong>
-            <div style="color:#d1fae5;margin-bottom:0.5rem;">
-              ${state.lastReceipt.qty} u. descontadas · Total ${formatMoney(state.lastReceipt.total)} · ${escapeHtml(
-                state.lastReceipt.outType
-              )}
-            </div>
-            <a
-              href="${buildWhatsAppUrl(state.lastReceipt.waText)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-outline-light btn-sm"
-            >
-              Ver ticket en WhatsApp ↗
-            </a>
-          </div>
-        `
-            : ""
-        }
       </aside>
+    </div>
+
+    <!-- Bandeja de Pedidos Pendientes por Enviar -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <div>
+          <h3>📥 Bandeja de Pedidos Pendientes por Enviar (${state.pendingOrders.filter((o) => o.status === "pendiente").length} pendiente/s)</h3>
+          <p class="lab-card-sub">
+            Los pedidos del catálogo llegan aquí con toda la información seleccionada. Desde aquí contactas al cliente para enviarle los datos de envío y emites la salida.
+          </p>
+        </div>
+      </div>
+      <div class="movement-feed" style="max-height:none;">
+        ${state.pendingOrders
+          .map((ord) => {
+            const itemsSummary = ord.items.map((i) => `${i.qty}× ${i.name}`).join(" · ");
+            const contactMsg = `Hola ${ord.client}, te escribimos de JD Parfum sobre tu pedido ${ord.code} (${itemsSummary} — Total ${formatMoney(ord.total)}). Aquí te enviamos los datos de envío (${ord.outType}):`;
+            return `
+            <div class="movement-item" style="flex-wrap:wrap;align-items:flex-start;">
+              <div style="flex:1 1 240px;">
+                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                  <strong>${escapeHtml(ord.code)} · ${escapeHtml(ord.client)}</strong>
+                  <span class="${ord.status === "enviado" ? "mov-badge-in" : "mov-badge-out"}">
+                    ${ord.status === "enviado" ? "✓ Salida emitida / Enviado" : "Pendiente por enviar"}
+                  </span>
+                </div>
+                <div style="font-size:0.76rem;color:#475569;margin-top:0.2rem;">
+                  📞 ${escapeHtml(ord.phone)} · ${escapeHtml(ord.outType)} · <strong>${formatMoney(ord.total)}</strong><br/>
+                  ${escapeHtml(itemsSummary)}
+                </div>
+              </div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <a
+                  href="${buildWhatsAppUrl(contactMsg)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mini-action-btn is-restock"
+                >
+                  💬 Contactar cliente (Datos de envío) ↗
+                </a>
+                ${
+                  ord.status === "pendiente"
+                    ? `<button type="button" class="mini-action-btn" data-ret-dispatch="${escapeHtml(ord.code)}">
+                        ✓ Emitir salida (−${ord.qty} u.)
+                      </button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+          })
+          .join("")}
+      </div>
     </div>
 
     <!-- Zona inferior: Gráfico Entrada vs Salida + Bitácora de Movimientos -->
@@ -949,43 +992,53 @@ function renderRetailSystem(branch, root) {
     e.preventDefault();
     const form = e.target;
     const client = form.client.value.trim() || "Cliente Demo";
+    const phone = form.phone.value.trim() || "0414-0000000";
     const outType = form.outType.value;
-    const code = `SAL-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `PED-${Math.floor(4820 + Math.random() * 900)}`;
 
-    const summaryLines = [];
-    cartLines.forEach((line) => {
-      const prod = state.products.find((p) => p.id === line.id);
-      if (!prod) return;
-      const take = Math.min(prod.stock, line.qty);
-      if (take <= 0) return;
-      prod.stock -= take;
-      prod.exits += take;
-      state.movements.unshift({
-        id: code,
-        time: nowTime(),
-        type: "salida",
-        productId: prod.id,
-        productName: prod.name,
-        qty: take,
-        detail: `${outType} · ${client}`,
-      });
-      summaryLines.push(`• ${take}x ${prod.name} (${formatMoney(take * prod.price)})`);
-    });
-
-    state.lastReceipt = {
+    state.pendingOrders.unshift({
       code,
+      time: nowTime(),
       client,
+      phone,
       outType,
+      items: cartLines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
       qty: cartTotalQty,
       total: cartTotalUsd,
-      waText: `Nota de Salida ${code} — JD Parfum\nCliente: ${client}\nCanal: ${outType}\n${summaryLines.join(
-        "\n"
-      )}\nTotal: ${formatMoney(cartTotalUsd)}`,
-    };
+      status: "pendiente",
+    });
+
     state.cart = {};
     state.dispatchOpen = false;
-    showToast(`Salida ${code} emitida y graficada en tiempo real.`);
+    showToast(`Pedido ${code} recibido en la Bandeja de Pendientes por Enviar.`);
     renderRetailSystem(branch, root);
+  });
+
+  root.querySelectorAll("[data-ret-dispatch]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ord = state.pendingOrders.find((o) => o.code === btn.dataset.retDispatch);
+      if (!ord || ord.status === "enviado") return;
+      ord.items.forEach((line) => {
+        const prod = state.products.find((p) => p.id === line.id);
+        if (!prod) return;
+        const take = Math.min(prod.stock, line.qty);
+        if (take <= 0) return;
+        prod.stock -= take;
+        prod.exits += take;
+        state.movements.unshift({
+          id: ord.code,
+          time: nowTime(),
+          type: "salida",
+          productId: prod.id,
+          productName: prod.name,
+          qty: take,
+          detail: `${ord.outType} · ${ord.client}`,
+        });
+      });
+      ord.status = "enviado";
+      showToast(`Salida emitida para ${ord.code} y graficada en Entrada vs. Salida.`);
+      renderRetailSystem(branch, root);
+    });
   });
 }
 
