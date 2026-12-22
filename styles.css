@@ -104,13 +104,14 @@ select {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
   font-weight: 600;
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
 }
 
 .main-nav a {
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -135,6 +136,7 @@ select {
   color: var(--primary-blue);
   background: rgba(0, 86, 179, 0.08);
   border: 1px solid rgba(0, 86, 179, 0.14);
+  white-space: nowrap;
 }
 
 .pulse-dot {
