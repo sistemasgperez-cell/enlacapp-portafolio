@@ -2,116 +2,199 @@ import { SITE_CONFIG, AUTOMATION_BRANCHES } from "./data/branches.js";
 
 const sortedBranches = [...AUTOMATION_BRANCHES].sort((a, b) => a.order - b.order);
 
+/* Real studio-generated perfume photography for JD Parfum catalog video */
+const PERFUME_ART = {
+  nocturno: `<img src="./assets/perfume-nocturno.jpg" alt="Aroma Nocturno EDP 100ml" />`,
+  floral: `<img src="./assets/perfume-floral.jpg" alt="Brisa Floral Intense 100ml" />`,
+};
+
 const VIDEO_CATALOG = [
   {
     id: "catalogo-web",
     order: 1,
     company: "JD Parfum",
-    title: "Catálogo, Carrito y Emisión de Salidas",
+    title: "Catálogo con Fotos, Carrito y Pedido a WhatsApp",
     rubro: "Perfumería Retail",
-    durationLabel: "00:18",
+    phases: [
+      { label: "Fase 1 · Catálogo con fotos", startStep: 0, endStep: 1 },
+      { label: "Fase 2 · Carrito y cliente", startStep: 2, endStep: 3 },
+      { label: "Fase 3 · WhatsApp y salida", startStep: 4, endStep: 6 },
+    ],
     summary:
-      "Observa cómo un cliente arma un pedido, el operador emite la salida con datos ficticios y el gráfico Entrada vs. Salida se actualiza automáticamente.",
+      "Proceso real paso a paso: el cliente navega fotos de perfumes, suma al carrito, escribe sus datos y el pedido llega estructurado directo al WhatsApp del vendedor con descuento automático de stock.",
     steps: [
       {
-        caption: "Paso 1: El cliente suma 2 unidades de Aroma Nocturno EDP al carrito móvil.",
-        target: "prod-1",
+        caption: "Paso 1/7 · El cliente entra desde Instagram y ve el catálogo visual con fotos, precios y stock real.",
+        target: "perf-1",
         state: {
-          p1Stock: 14, p2Stock: 9, cartQty: 2, cartTotal: 84, client: "", channel: "Venta Catálogo Web",
-          entries: 35, exits: 12, receipt: false, highlight: "prod-1",
+          q1: 0, q2: 0, s1: 14, s2: 9,
+          typedName: "", typedAddr: "", typingField: null,
+          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "perf-1",
         },
       },
       {
-        caption: "Paso 2: Agrega 1 Brisa Floral Intense — el carrito suma $122.50 y abre el panel de salida.",
-        target: "prod-2",
+        caption: 'Paso 2/7 · Pulsa "+ Agregar" en Aroma Nocturno (×2) y Brisa Floral (×1) — el carrito suma $122.50.',
+        target: "perf-2",
         state: {
-          p1Stock: 14, p2Stock: 9, cartQty: 3, cartTotal: 122.5, client: "", channel: "Venta Catálogo Web",
-          entries: 35, exits: 12, receipt: false, highlight: "prod-2",
+          q1: 2, q2: 1, s1: 14, s2: 9,
+          typedName: "", typedAddr: "", typingField: null,
+          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "perf-2",
         },
       },
       {
-        caption: 'Paso 3: Se registran automáticamente los datos ficticios: cliente "Valentina Torres" vía WhatsApp.',
-        target: "client-box",
+        caption: 'Paso 3/7 · En el carrito, el cliente escribe su nombre letra por letra: "Valentina Torres".',
+        target: "inp-name",
         state: {
-          p1Stock: 14, p2Stock: 9, cartQty: 3, cartTotal: 122.5, client: "Valentina Torres", channel: "Venta Catálogo Web (WhatsApp)",
-          entries: 35, exits: 12, receipt: false, highlight: "client-box",
+          q1: 2, q2: 1, s1: 14, s2: 9,
+          typedName: "Valentina Torres", typedAddr: "", typingField: "name",
+          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "inp-name",
         },
       },
       {
-        caption: "Paso 4: Al confirmar, se emite la salida SAL-4821 y el inventario se descuenta al instante.",
-        target: "emit-btn",
+        caption: 'Paso 4/7 · Completa su dirección de entrega: "Av. Lara, Edif. Sol · Delivery".',
+        target: "inp-addr",
         state: {
-          p1Stock: 12, p2Stock: 8, cartQty: 3, cartTotal: 122.5, client: "Valentina Torres", channel: "Venta Catálogo Web (WhatsApp)",
-          entries: 35, exits: 15, receipt: true, highlight: "emit-btn",
+          q1: 2, q2: 1, s1: 14, s2: 9,
+          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: "addr",
+          waSent: false, dispatched: false, entries: 35, exits: 12, highlight: "inp-addr",
         },
       },
       {
-        caption: "Resultado final: El gráfico de Entradas (+35 u.) vs. Salidas (−15 u.) y el ticket WhatsApp quedan listos.",
-        target: "chart-box",
+        caption: 'Paso 5/7 · Pulsa "Enviar pedido a WhatsApp" — el mensaje llega listo al chat de JD Parfum.',
+        target: "wa-msg",
         state: {
-          p1Stock: 12, p2Stock: 8, cartQty: 3, cartTotal: 122.5, client: "Valentina Torres", channel: "Venta Catálogo Web (WhatsApp)",
-          entries: 35, exits: 15, receipt: true, highlight: "chart-box",
+          q1: 2, q2: 1, s1: 14, s2: 9,
+          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: null,
+          waSent: true, dispatched: false, entries: 35, exits: 12, highlight: "wa-msg",
+        },
+      },
+      {
+        caption: "Paso 6/7 · El vendedor confirma la salida SAL-4821 — el stock baja al instante (14→12 y 9→8).",
+        target: "wa-confirm",
+        state: {
+          q1: 2, q2: 1, s1: 12, s2: 8,
+          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: null,
+          waSent: true, dispatched: true, entries: 35, exits: 15, highlight: "wa-confirm",
+        },
+      },
+      {
+        caption: "Paso 7/7 · Resultado final: pedido despachado por WhatsApp y gráfico Entrada vs. Salida actualizado.",
+        target: "ret-chart",
+        state: {
+          q1: 2, q2: 1, s1: 12, s2: 8,
+          typedName: "Valentina Torres", typedAddr: "Av. Lara, Edif. Sol · Delivery", typingField: null,
+          waSent: true, dispatched: true, entries: 35, exits: 15, highlight: "ret-chart",
         },
       },
     ],
     render(s) {
-      const inPct = Math.round((s.entries / 40) * 100);
-      const outPct = Math.round((s.exits / 40) * 100);
+      const totalQty = s.q1 + s.q2;
+      const totalUsd = s.q1 * 42 + s.q2 * 38.5;
       return `
-        <div class="v-grid-2">
-          <div class="v-card">
-            <span class="v-label">🛍 Vitrina JD Parfum</span>
-            <div style="display:grid;gap:0.55rem;margin-top:0.35rem;">
-              <div class="v-card ${s.highlight === "prod-1" ? "v-focus" : ""}" data-v-target="prod-1" style="padding:0.6rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:0.8rem;">Aroma Nocturno EDP</strong>
-                  <span class="v-pill v-pill-blue">Stock: ${s.p1Stock} u.</span>
-                </div>
-                <div style="font-size:0.74rem;color:#64748b;margin-top:0.2rem;">$42.00 · En carrito: <strong>2×</strong></div>
-              </div>
-              <div class="v-card ${s.highlight === "prod-2" ? "v-focus" : ""}" data-v-target="prod-2" style="padding:0.6rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:0.8rem;">Brisa Floral Intense</strong>
-                  <span class="v-pill v-pill-blue">Stock: ${s.p2Stock} u.</span>
-                </div>
-                <div style="font-size:0.74rem;color:#64748b;margin-top:0.2rem;">$38.50 · En carrito: <strong>${s.cartQty >= 3 ? "1×" : "0×"}</strong></div>
-              </div>
+        <div class="v-retail-scene">
+          <!-- Teléfono del cliente: Catálogo visual con fotos + carrito -->
+          <div class="v-phone-mock">
+            <div class="v-phone-head">
+              <span>JD Parfum · Catálogo</span>
+              <span class="v-pill v-pill-amber">🛒 ${totalQty} · $${totalUsd.toFixed(2)}</span>
             </div>
-          </div>
 
-          <div class="v-card is-dark">
-            <span class="v-label">📤 Panel de Emisión de Salida</span>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.55rem;">
-              <span style="font-size:0.78rem;color:#cbd5e1;">Pedido (${s.cartQty} u.)</span>
-              <span class="v-big-num">$${s.cartTotal.toFixed(2)}</span>
+            <div class="v-phone-grid">
+              <div class="v-perfume-card ${s.highlight === "perf-1" ? "v-focus" : ""}" data-v-target="perf-1">
+                <div class="v-perfume-img">${PERFUME_ART.nocturno}</div>
+                <div class="v-perfume-name">Aroma Nocturno EDP</div>
+                <div style="font-size:10px;color:#64748b;">Stock: <strong>${s.s1} u.</strong></div>
+                <div class="v-perfume-foot">
+                  <span>$42.00</span>
+                  <span class="v-mini-add">${s.q1 ? `✓ ${s.q1} en carrito` : "+ Agregar"}</span>
+                </div>
+              </div>
+
+              <div class="v-perfume-card ${s.highlight === "perf-2" ? "v-focus" : ""}" data-v-target="perf-2">
+                <div class="v-perfume-img">${PERFUME_ART.floral}</div>
+                <div class="v-perfume-name">Brisa Floral Intense</div>
+                <div style="font-size:10px;color:#64748b;">Stock: <strong>${s.s2} u.</strong></div>
+                <div class="v-perfume-foot">
+                  <span>$38.50</span>
+                  <span class="v-mini-add">${s.q2 ? `✓ ${s.q2} en carrito` : "+ Agregar"}</span>
+                </div>
+              </div>
             </div>
-            <div style="display:grid;gap:0.45rem;">
-              <div class="v-fake-input ${s.highlight === "client-box" ? "v-focus" : ""}" data-v-target="client-box">
-                <span>${s.client || "Escribiendo cliente..."}</span>
-                <span style="font-size:0.68rem;color:#7dd3fc;">Cliente</span>
+
+            <div class="v-phone-checkout">
+              <div class="v-field-row">
+                <label>Nombre del cliente</label>
+                <div class="v-fake-input ${s.highlight === "inp-name" ? "v-focus" : ""}" data-v-target="inp-name">
+                  <span ${s.typingField === "name" ? `data-typewriter="${s.typedName}"` : ""}>${
+                    s.typingField === "name" ? "" : s.typedName || "Escribe tu nombre…"
+                  }</span>
+                </div>
               </div>
-              <div class="v-fake-input">
-                <span>${s.channel}</span>
-                <span>▾</span>
+              <div class="v-field-row">
+                <label>Dirección / Entrega</label>
+                <div class="v-fake-input ${s.highlight === "inp-addr" ? "v-focus" : ""}" data-v-target="inp-addr">
+                  <span ${s.typingField === "addr" ? `data-typewriter="${s.typedAddr}"` : ""}>${
+                    s.typingField === "addr" ? "" : s.typedAddr || "Zona de entrega…"
+                  }</span>
+                </div>
               </div>
-              <button type="button" class="v-fake-btn is-amber ${s.highlight === "emit-btn" ? "v-focus" : ""}" data-v-target="emit-btn">
-                ${s.receipt ? "✓ Salida SAL-4821 Emitida" : "Confirmar y Emitir Salida"}
+              <button type="button" class="v-fake-btn is-amber">
+                💬 Enviar pedido a WhatsApp ($${totalUsd.toFixed(2)})
               </button>
-              ${s.receipt ? `<div class="v-toast-banner">✓ Stock descontado y ticket WhatsApp generado</div>` : ""}
             </div>
           </div>
-        </div>
 
-        <div class="v-card ${s.highlight === "chart-box" ? "v-focus" : ""}" data-v-target="chart-box">
-          <span class="v-label">📊 Gráfico en vivo · Movimientos de Entrada vs. Salida</span>
-          <div style="display:grid;gap:0.5rem;margin-top:0.35rem;">
-            <div class="v-bar-row">
-              <div style="display:flex;justify-content:space-between;"><strong>Entradas acumuladas</strong><strong style="color:#059669;">+${s.entries} u.</strong></div>
-              <div class="v-bar-track"><div class="v-bar-fill" style="width:${inPct}%;background:#059669;"></div></div>
+          <!-- Derecha: Chat real de WhatsApp de JD Parfum + Gráfico Entrada/Salida -->
+          <div class="v-wa-panel">
+            <div class="v-wa-phone">
+              <div class="v-wa-head">
+                <div>
+                  <strong>WhatsApp · JD Parfum Ventas</strong>
+                  <div style="font-size:10px;color:#bbf7d0;">en línea · pedidos automáticos</div>
+                </div>
+                <span style="font-size:11px;">📲</span>
+              </div>
+              <div class="v-wa-body">
+                ${
+                  s.waSent
+                    ? `
+                  <div class="v-wa-bubble is-in ${s.highlight === "wa-msg" ? "v-focus" : ""}" data-v-target="wa-msg">
+                    <strong>🛍 Nuevo Pedido Web — JD Parfum</strong><br/>
+                    Cliente: <strong>Valentina Torres</strong><br/>
+                    Entrega: Av. Lara, Edif. Sol · Delivery<br/>
+                    • 2× Aroma Nocturno EDP — $84.00<br/>
+                    • 1× Brisa Floral Intense — $38.50<br/>
+                    <strong>Total estimado: $122.50</strong>
+                    <span class="v-wa-time">10:14 AM <span class="v-wa-ticks">✓✓</span></span>
+                  </div>
+                `
+                    : `<div style="margin:auto;text-align:center;color:#64748b;font-size:12px;">Esperando pedido desde el catálogo móvil…</div>`
+                }
+                ${
+                  s.dispatched
+                    ? `
+                  <div class="v-wa-bubble is-out ${s.highlight === "wa-confirm" ? "v-focus" : ""}" data-v-target="wa-confirm">
+                    <strong>✓ ¡Recibido Valentina!</strong> Salida <strong>SAL-4821</strong> emitida y stock reservado. Tu delivery sale en 15 min.
+                    <span class="v-wa-time">10:15 AM <span class="v-wa-ticks">✓✓</span></span>
+                  </div>
+                `
+                    : ""
+                }
+              </div>
             </div>
-            <div class="v-bar-row">
-              <div style="display:flex;justify-content:space-between;"><strong>Salidas emitidas</strong><strong style="color:#d97706;">−${s.exits} u.</strong></div>
-              <div class="v-bar-track"><div class="v-bar-fill" style="width:${outPct}%;background:#f59e0b;"></div></div>
+
+            <div class="v-card ${s.highlight === "ret-chart" ? "v-focus" : ""}" data-v-target="ret-chart" style="padding:9px 11px;">
+              <span class="v-label">📊 Movimientos de Inventario (Entrada vs. Salida)</span>
+              <div class="v-grid-2" style="margin-top:4px;">
+                <div class="v-bar-row">
+                  <div style="display:flex;justify-content:space-between;"><span>Entradas</span><strong style="color:#059669;">+${s.entries} u.</strong></div>
+                  <div class="v-bar-track"><div class="v-bar-fill" style="width:${Math.round((s.entries / 40) * 100)}%;background:#059669;"></div></div>
+                </div>
+                <div class="v-bar-row">
+                  <div style="display:flex;justify-content:space-between;"><span>Salidas</span><strong style="color:#d97706;">−${s.exits} u.</strong></div>
+                  <div class="v-bar-track"><div class="v-bar-fill" style="width:${Math.round((s.exits / 40) * 100)}%;background:#f59e0b;"></div></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -122,36 +205,71 @@ const VIDEO_CATALOG = [
     id: "excel-a-sistema",
     order: 2,
     company: "DistriPartes Express",
-    title: "Logística y Estatus de Despacho en Vivo",
+    title: "Consola Operativa de Despacho: Chofer, Destino y Estatus",
     rubro: "Repuestos Automotrices",
-    durationLabel: "00:18",
+    phases: [
+      { label: "Fase 1 · Chofer y destino", startStep: 0, endStep: 2 },
+      { label: "Fase 2 · Carga y precinto", startStep: 3, endStep: 4 },
+      { label: "Fase 3 · Despachado y KPIs", startStep: 5, endStep: 6 },
+    ],
     summary:
-      "Mira cómo se ingresa un lote ficticio con listas desplegables, se cambia de En proceso de despacho → En proceso de carga → Despachado y el dashboard calcula cantidades exactas.",
+      "Proceso logístico real: el operador asigna chofer, placa y destino a un lote, cambia su estatus por En proceso de despacho → En proceso de carga → Despachado y el dashboard actualiza cantidades exactas.",
     steps: [
       {
-        caption: 'Paso 1: Se elige "Batería 12V Reforzada" (30 u.) en las listas desplegables de logística.',
-        target: "log-form",
-        state: { desp: 42, carga: 55, done: 32, lotStage: "none", highlight: "log-form" },
+        caption: "Paso 1/7 · El operador Luis Ramírez abre la consola operativa y selecciona LOT-406 (Batería 12V · 30 u.).",
+        target: "op-lot",
+        state: {
+          driver: "", plate: "", dest: "", typingField: null,
+          status: "despacho", desp: 42, carga: 55, done: 32, sealed: false, highlight: "op-lot",
+        },
       },
       {
-        caption: 'Paso 2: El lote LOT-406 (30 u.) entra en "En proceso de despacho" — el contador sube a 72 u.',
-        target: "lane-desp",
-        state: { desp: 72, carga: 55, done: 32, lotStage: "despacho", highlight: "lane-desp" },
+        caption: 'Paso 2/7 · Escribe el nombre del chofer asignado: "Carlos Méndez" y vehículo "NPR · Placa A48-KL2".',
+        target: "op-driver",
+        state: {
+          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "", typingField: "driver",
+          status: "despacho", desp: 42, carga: 55, done: 32, sealed: false, highlight: "op-driver",
+        },
       },
       {
-        caption: 'Paso 3: En la lista desplegable del lote se cambia el estatus a "En proceso de carga" (85 u.).',
+        caption: 'Paso 3/7 · Ingresa el destino exacto: "Zona Industrial I · Galpón 4" y registra el lote en despacho (72 u.).',
+        target: "op-dest",
+        state: {
+          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: "dest",
+          status: "despacho", desp: 72, carga: 55, done: 32, sealed: false, highlight: "op-dest",
+        },
+      },
+      {
+        caption: 'Paso 4/7 · El camión llega al muelle: el operador cambia el estatus a "🚚 En proceso de carga" (Carga: 85 u.).',
+        target: "op-status",
+        state: {
+          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
+          status: "carga", desp: 42, carga: 85, done: 32, sealed: false, highlight: "op-status",
+        },
+      },
+      {
+        caption: "Paso 5/7 · Verifica las 30 unidades cargadas en el camión NPR y coloca el precinto #PR-902.",
         target: "lane-carga",
-        state: { desp: 42, carga: 85, done: 32, lotStage: "carga", highlight: "lane-carga" },
+        state: {
+          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
+          status: "carga", desp: 42, carga: 85, done: 32, sealed: true, highlight: "lane-carga",
+        },
       },
       {
-        caption: 'Paso 4: Se marca como "Despachado" — las unidades pasan automáticamente al bloque verde (62 u.).',
+        caption: 'Paso 6/7 · El operador cambia el estatus final a "✅ Despachado" — se emite la guía de salida a las 10:42 AM.',
         target: "lane-done",
-        state: { desp: 42, carga: 55, done: 62, lotStage: "despachado", highlight: "lane-done" },
+        state: {
+          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
+          status: "despachado", desp: 42, carga: 55, done: 62, sealed: true, highlight: "lane-done",
+        },
       },
       {
-        caption: "Resultado final: El dashboard muestra exactamente cuántas unidades están en cada punto operativo.",
+        caption: "Paso 7/7 · Resultado final: el Dashboard muestra exactamente cuántas unidades hay en cada etapa en vivo.",
         target: "log-kpi",
-        state: { desp: 42, carga: 55, done: 62, lotStage: "despachado", highlight: "log-kpi" },
+        state: {
+          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
+          status: "despachado", desp: 42, carga: 55, done: 62, sealed: true, highlight: "log-kpi",
+        },
       },
     ],
     render(s) {
@@ -159,60 +277,120 @@ const VIDEO_CATALOG = [
       const p1 = Math.round((s.desp / total) * 100);
       const p2 = Math.round((s.carga / total) * 100);
       const p3 = 100 - p1 - p2;
-      const lotHtml = (stage) =>
-        s.lotStage === stage
-          ? `<div style="margin-top:0.45rem;padding:0.45rem;border-radius:8px;background:#ffffff;border:1.5px solid #0056b3;font-size:0.74rem;">
-               <strong>LOT-406 · Batería 12V (30 u.)</strong>
-               <div style="color:#0056b3;font-weight:700;margin-top:0.15rem;">Estatus: ${
-                 stage === "despacho" ? "📦 En despacho ▾" : stage === "carga" ? "🚚 En carga ▾" : "✅ Despachado ▾"
-               }</div>
-             </div>`
-          : "";
+      const statusText =
+        s.status === "despacho"
+          ? "📦 En proceso de despacho"
+          : s.status === "carga"
+          ? "🚚 En proceso de carga"
+          : "✅ Despachado (Guía emitida)";
 
       return `
-        <div class="v-grid-3 ${s.highlight === "log-kpi" ? "v-focus" : ""}" data-v-target="log-kpi">
-          <div class="v-card" style="border-top:3px solid #d97706;">
-            <span class="v-label">📦 En despacho</span>
-            <div class="v-big-num">${s.desp} u.</div>
-          </div>
-          <div class="v-card" style="border-top:3px solid #0056b3;">
-            <span class="v-label">🚚 En carga</span>
-            <div class="v-big-num">${s.carga} u.</div>
-          </div>
-          <div class="v-card" style="border-top:3px solid #059669;">
-            <span class="v-label">✅ Despachado</span>
-            <div class="v-big-num">${s.done} u.</div>
-          </div>
+        <div class="v-app-bar">
+          <span>🚚 DistriPartes Express · Consola Operativa de Despacho</span>
+          <span class="v-app-bar-user">Operador: Luis Ramírez · Turno Mañana</span>
         </div>
 
-        <div class="v-card ${s.highlight === "log-form" ? "v-focus" : ""}" data-v-target="log-form" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:space-between;">
-          <div class="v-fake-input" style="flex:1 1 170px;"><span>Batería 12V Reforzada (30 u.)</span><span>▾</span></div>
-          <div class="v-fake-input" style="flex:1 1 130px;"><span>Zona Industrial I</span><span>▾</span></div>
-          <span class="v-pill v-pill-blue">Total monitoreado: ${total} u.</span>
-        </div>
+        <div class="v-grid-2" style="grid-template-columns: 330px minmax(0, 1fr);">
+          <!-- Ficha operativa que manipula el operador -->
+          <div class="v-card is-dark" style="display:grid;gap:7px;">
+            <span class="v-label">📋 Ficha Operativa de Lote</span>
+            <div class="v-fake-input ${s.highlight === "op-lot" ? "v-focus" : ""}" data-v-target="op-lot">
+              <span>LOT-406 · Batería 12V (30 u.)</span>
+              <span>▾</span>
+            </div>
+            <div class="v-grid-2" style="gap:6px;">
+              <div class="v-field-row">
+                <label>Chofer asignado</label>
+                <div class="v-fake-input ${s.highlight === "op-driver" ? "v-focus" : ""}" data-v-target="op-driver">
+                  <span ${s.typingField === "driver" ? `data-typewriter="${s.driver}"` : ""}>${
+                    s.typingField === "driver" ? "" : s.driver || "Asignar chofer…"
+                  }</span>
+                </div>
+              </div>
+              <div class="v-field-row">
+                <label>Vehículo / Placa</label>
+                <div class="v-fake-input"><span>${s.plate || "—"}</span></div>
+              </div>
+            </div>
+            <div class="v-field-row">
+              <label>Destino de entrega</label>
+              <div class="v-fake-input ${s.highlight === "op-dest" ? "v-focus" : ""}" data-v-target="op-dest">
+                <span ${s.typingField === "dest" ? `data-typewriter="${s.dest}"` : ""}>${
+                  s.typingField === "dest" ? "" : s.dest || "Escribir destino…"
+                }</span>
+              </div>
+            </div>
+            <div class="v-field-row">
+              <label>Estatus operativo (lista desplegable)</label>
+              <div class="v-fake-input ${s.highlight === "op-status" ? "v-focus" : ""}" data-v-target="op-status" style="border-color:#f59e0b;">
+                <span>${statusText}</span>
+                <span>▾</span>
+              </div>
+            </div>
+            ${s.sealed ? `<div class="v-toast-banner">✓ Precinto #PR-902 verificado · Chofer: ${s.driver}</div>` : ""}
+          </div>
 
-        <div class="v-grid-3">
-          <div class="v-card ${s.highlight === "lane-desp" ? "v-focus" : ""}" data-v-target="lane-desp" style="background:#fffbeb;">
-            <span class="v-label" style="color:#b45309;">En proceso de despacho</span>
-            <div style="font-size:0.74rem;color:#64748b;">LOT-401 (24 u.) · LOT-402 (18 u.)</div>
-            ${lotHtml("despacho")}
-          </div>
-          <div class="v-card ${s.highlight === "lane-carga" ? "v-focus" : ""}" data-v-target="lane-carga" style="background:#eff6ff;">
-            <span class="v-label" style="color:#0056b3;">En proceso de carga</span>
-            <div style="font-size:0.74rem;color:#64748b;">LOT-403 (15 u.) · LOT-404 (40 u.)</div>
-            ${lotHtml("carga")}
-          </div>
-          <div class="v-card ${s.highlight === "lane-done" ? "v-focus" : ""}" data-v-target="lane-done" style="background:#ecfdf5;">
-            <span class="v-label" style="color:#059669;">Despachado</span>
-            <div style="font-size:0.74rem;color:#64748b;">LOT-405 (32 u.)</div>
-            ${lotHtml("despachado")}
-          </div>
-        </div>
+          <!-- Derecha: Dashboard de cantidades exactas + 3 carriles -->
+          <div style="display:grid;gap:9px;align-content:start;">
+            <div class="v-grid-3 ${s.highlight === "log-kpi" ? "v-focus" : ""}" data-v-target="log-kpi">
+              <div class="v-card" style="border-top:3px solid #d97706;padding:9px;">
+                <span class="v-label">📦 Despacho</span>
+                <div class="v-big-num">${s.desp} u.</div>
+              </div>
+              <div class="v-card" style="border-top:3px solid #0056b3;padding:9px;">
+                <span class="v-label">🚚 En carga</span>
+                <div class="v-big-num">${s.carga} u.</div>
+              </div>
+              <div class="v-card" style="border-top:3px solid #059669;padding:9px;">
+                <span class="v-label">✅ Despachado</span>
+                <div class="v-big-num">${s.done} u.</div>
+              </div>
+            </div>
 
-        <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:#e2ecf6;">
-          <div style="width:${p1}%;background:#d97706;transition:width 0.45s ease;"></div>
-          <div style="width:${p2}%;background:#0056b3;transition:width 0.45s ease;"></div>
-          <div style="width:${p3}%;background:#059669;transition:width 0.45s ease;"></div>
+            <div class="v-grid-3">
+              <div class="v-card" style="background:#fffbeb;padding:9px;">
+                <span class="v-label" style="color:#b45309;">En despacho</span>
+                <div style="font-size:11px;color:#475569;">LOT-401 (24 u.)<br/>LOT-402 (18 u.)</div>
+                ${
+                  s.status === "despacho" && s.desp > 42
+                    ? `<div style="margin-top:5px;padding:5px;border-radius:7px;background:#fff;border:1.5px solid #d97706;font-size:10.5px;"><strong>LOT-406 (30 u.)</strong><br/>${s.driver}</div>`
+                    : ""
+                }
+              </div>
+
+              <div class="v-card ${s.highlight === "lane-carga" ? "v-focus" : ""}" data-v-target="lane-carga" style="background:#eff6ff;padding:9px;">
+                <span class="v-label" style="color:#0056b3;">En carga</span>
+                <div style="font-size:11px;color:#475569;">LOT-403 (15 u.)<br/>LOT-404 (40 u.)</div>
+                ${
+                  s.status === "carga"
+                    ? `<div style="margin-top:5px;padding:5px;border-radius:7px;background:#fff;border:1.5px solid #0056b3;font-size:10.5px;"><strong>LOT-406 (30 u.)</strong><br/>${s.driver} · ${s.plate}</div>`
+                    : ""
+                }
+              </div>
+
+              <div class="v-card ${s.highlight === "lane-done" ? "v-focus" : ""}" data-v-target="lane-done" style="background:#ecfdf5;padding:9px;">
+                <span class="v-label" style="color:#059669;">Despachado</span>
+                <div style="font-size:11px;color:#475569;">LOT-405 (32 u.)</div>
+                ${
+                  s.status === "despachado"
+                    ? `<div style="margin-top:5px;padding:5px;border-radius:7px;background:#fff;border:1.5px solid #059669;font-size:10.5px;"><strong>LOT-406 (30 u.) ✓</strong><br/>${s.driver} · 10:42 AM</div>`
+                    : ""
+                }
+              </div>
+            </div>
+
+            <div class="v-card" style="padding:9px 11px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px;">
+                <span>Distribución en tiempo real</span>
+                <span>Total monitoreado: ${total} unidades</span>
+              </div>
+              <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:#e2ecf6;">
+                <div style="width:${p1}%;background:#d97706;transition:width 0.45s ease;"></div>
+                <div style="width:${p2}%;background:#0056b3;transition:width 0.45s ease;"></div>
+                <div style="width:${p3}%;background:#059669;transition:width 0.45s ease;"></div>
+              </div>
+            </div>
+          </div>
         </div>
       `;
     },
@@ -221,87 +399,137 @@ const VIDEO_CATALOG = [
     id: "reportes-vs-dashboards",
     order: 3,
     company: "FarmaVital 360",
-    title: "Dashboard en Vivo + Inspector de Auditoría",
+    title: "Dashboard Gerencial + Mesa de Auditoría de Facturas",
     rubro: "Red de Farmacias",
-    durationLabel: "00:18",
+    phases: [
+      { label: "Fase 1 · Dashboard en vivo", startStep: 0, endStep: 1 },
+      { label: "Fase 2 · Auditoría factura", startStep: 2, endStep: 4 },
+      { label: "Fase 3 · Cierre conciliado", startStep: 5, endStep: 6 },
+    ],
     summary:
-      "Observa cómo una venta pico eleva el dashboard en tiempo real mientras un hallazgo de factura se audita y concilia en el reporte histórico.",
+      "Proceso real de control financiero: gerencia monitorea ventas en vivo mientras la auditora abre la factura con diferencia de precio, documenta la corrección y cierra el hallazgo.",
     steps: [
       {
-        caption: "Paso 1: El Centro Gerencial muestra ventas en vivo ($9,980) y desviaciones pendientes ($437).",
+        caption: "Paso 1/7 · Gerencia visualiza el Dashboard en Vivo: $9,980 en ventas intradía y 31.5% de margen.",
+        target: "aud-dash",
+        state: {
+          sales: 9980, margin: 31.5, open: 437, recovered: 65,
+          alertNew: false, note: "", typingNote: false, status: "Pendiente", highlight: "aud-dash",
+        },
+      },
+      {
+        caption: "Paso 2/7 · Entra un pico de facturación en Sucursal Este (+$640) — ventas suben a $10,620 al instante.",
         target: "aud-kpi",
-        state: { sales: 9980, margin: 31.5, open: 437, recovered: 65, findingStatus: "Pendiente", hasNew: false, highlight: "aud-kpi" },
+        state: {
+          sales: 10620, margin: 33.2, open: 437, recovered: 65,
+          alertNew: false, note: "", typingNote: false, status: "Pendiente", highlight: "aud-kpi",
+        },
       },
       {
-        caption: "Paso 2: Se registra automáticamente una venta pico en Sucursal Este (+$640) — ventas suben a $10,620.",
-        target: "aud-sales",
-        state: { sales: 10620, margin: 33.2, open: 437, recovered: 65, findingStatus: "Pendiente", hasNew: false, highlight: "aud-sales" },
+        caption: "Paso 3/7 · El Reporte Histórico detecta una diferencia en Factura #FAC-8842 (SKU FAR-512 · -$120).",
+        target: "aud-inv",
+        state: {
+          sales: 10620, margin: 33.2, open: 557, recovered: 65,
+          alertNew: true, note: "", typingNote: false, status: "Pendiente", highlight: "aud-inv",
+        },
       },
       {
-        caption: "Paso 3: El sistema detecta un hallazgo de auditoría FAR-512 (diferencia de precio de $120).",
-        target: "aud-row",
-        state: { sales: 10620, margin: 33.2, open: 557, recovered: 65, findingStatus: "Pendiente", hasNew: true, highlight: "aud-row" },
-      },
-      {
-        caption: 'Paso 4: El auditor cambia la resolución en el Inspector a "Conciliado y cerrado".',
+        caption: "Paso 4/7 · La auditora Ana Castillo abre el cruce de precios: facturado $40 vs. lista oficial $48 (15 u.).",
         target: "aud-inspector",
-        state: { sales: 10620, margin: 33.2, open: 437, recovered: 185, findingStatus: "Conciliado", hasNew: true, highlight: "aud-inspector" },
+        state: {
+          sales: 10620, margin: 33.2, open: 557, recovered: 65,
+          alertNew: true, note: "", typingNote: false, status: "En revisión", highlight: "aud-inspector",
+        },
       },
       {
-        caption: "Resultado final: Gerencia ve ventas al instante y administración respalda cada cierre auditado.",
+        caption: 'Paso 5/7 · Escribe la nota de respaldo en el reporte: "Ajustado con Nota de Débito #ND-304".',
+        target: "aud-note",
+        state: {
+          sales: 10620, margin: 33.2, open: 557, recovered: 65,
+          alertNew: true, note: "Ajustado con Nota de Débito #ND-304", typingNote: true, status: "En revisión", highlight: "aud-note",
+        },
+      },
+      {
+        caption: 'Paso 6/7 · Cambia el estatus de la auditoría a "🟢 Conciliado y cerrado" y firma el cierre.',
+        target: "aud-status",
+        state: {
+          sales: 10620, margin: 33.2, open: 437, recovered: 185,
+          alertNew: true, note: "Ajustado con Nota de Débito #ND-304", typingNote: false, status: "Conciliado", highlight: "aud-status",
+        },
+      },
+      {
+        caption: "Paso 7/7 · Resultado final: monto recuperado sube a $185 y ambas áreas operan con datos auditados.",
         target: "aud-kpi",
-        state: { sales: 10620, margin: 33.2, open: 437, recovered: 185, findingStatus: "Conciliado", hasNew: true, highlight: "aud-kpi" },
+        state: {
+          sales: 10620, margin: 33.2, open: 437, recovered: 185,
+          alertNew: true, note: "Ajustado con Nota de Débito #ND-304", typingNote: false, status: "Conciliado", highlight: "aud-kpi",
+        },
       },
     ],
     render(s) {
       return `
+        <div class="v-app-bar">
+          <span>💊 FarmaVital 360 · Gerencia en Vivo + Auditoría Histórica</span>
+          <span class="v-app-bar-user">Auditora: Ana Castillo · Cierre Vespertino</span>
+        </div>
+
         <div class="v-grid-3 ${s.highlight === "aud-kpi" ? "v-focus" : ""}" data-v-target="aud-kpi">
-          <div class="v-card" style="border-top:3px solid #0056b3;">
-            <span class="v-label">Ventas en vivo</span>
+          <div class="v-card" style="border-top:3px solid #0056b3;padding:9px;">
+            <span class="v-label">Ventas hoy (Dashboard)</span>
             <div class="v-big-num">$${s.sales.toLocaleString("en-US")}</div>
           </div>
-          <div class="v-card" style="border-top:3px solid #dc2626;">
+          <div class="v-card" style="border-top:3px solid #dc2626;padding:9px;">
             <span class="v-label">Desviación abierta</span>
             <div class="v-big-num">$${s.open}</div>
           </div>
-          <div class="v-card" style="border-top:3px solid #059669;">
-            <span class="v-label">Monto conciliado</span>
+          <div class="v-card" style="border-top:3px solid #059669;padding:9px;">
+            <span class="v-label">Recuperado / Conciliado</span>
             <div class="v-big-num">$${s.recovered}</div>
           </div>
         </div>
 
         <div class="v-grid-2">
-          <div class="v-card ${s.highlight === "aud-sales" ? "v-focus" : ""}" data-v-target="aud-sales">
-            <span class="v-label">📈 Dashboard Gerencial · Margen ${s.margin}%</span>
-            <div style="display:grid;gap:0.45rem;margin-top:0.35rem;">
+          <div class="v-card ${s.highlight === "aud-dash" ? "v-focus" : ""}" data-v-target="aud-dash">
+            <span class="v-label">📈 Dashboard en Tiempo Real · Margen ${s.margin}%</span>
+            <div style="display:grid;gap:7px;margin-top:6px;">
               <div class="v-bar-row">
-                <div style="display:flex;justify-content:space-between;"><span>Sucursal Este</span><strong>$${(s.sales - 5500).toLocaleString("en-US")}</strong></div>
-                <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.sales > 10000 ? 92 : 76}%;background:#0056b3;"></div></div>
+                <div style="display:flex;justify-content:space-between;"><strong>Sucursal Este</strong><strong>$${(s.sales - 5500).toLocaleString("en-US")}</strong></div>
+                <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.sales > 10000 ? 94 : 76}%;background:#0056b3;"></div></div>
               </div>
               <div class="v-bar-row">
-                <div style="display:flex;justify-content:space-between;"><span>Sucursal Centro</span><strong>$3,210</strong></div>
+                <div style="display:flex;justify-content:space-between;"><strong>Sucursal Centro</strong><strong>$3,210</strong></div>
                 <div class="v-bar-track"><div class="v-bar-fill" style="width:62%;background:#00b4d8;"></div></div>
               </div>
               <div class="v-bar-row">
-                <div style="display:flex;justify-content:space-between;"><span>Sucursal Norte</span><strong>$2,290</strong></div>
-                <div class="v-bar-track"><div class="v-bar-fill" style="width:45%;background:#00b4d8;"></div></div>
+                <div style="display:flex;justify-content:space-between;"><strong>Sucursal Norte</strong><strong>$2,290</strong></div>
+                <div class="v-bar-track"><div class="v-bar-fill" style="width:46%;background:#00b4d8;"></div></div>
               </div>
             </div>
           </div>
 
-          <div class="v-card is-dark ${s.highlight === "aud-inspector" ? "v-focus" : ""}" data-v-target="aud-inspector">
-            <span class="v-label">🔍 Reporte e Inspector de Auditoría</span>
-            <div class="v-card ${s.highlight === "aud-row" ? "v-focus" : ""}" data-v-target="aud-row" style="padding:0.55rem;margin-bottom:0.55rem;">
+          <div class="v-card is-dark ${s.highlight === "aud-inspector" ? "v-focus" : ""}" data-v-target="aud-inspector" style="display:grid;gap:7px;">
+            <span class="v-label">🔍 Mesa de Auditoría · Factura #FAC-8842</span>
+            <div class="v-card ${s.highlight === "aud-inv" ? "v-focus" : ""}" data-v-target="aud-inv" style="padding:7px 9px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:0.78rem;color:#061830;">${s.hasNew ? "FAR-512 · Diferencia precio ($120)" : "FAR-402 · Diferencia turno ($145)"}</strong>
-                <span class="v-pill ${s.findingStatus === "Conciliado" ? "v-pill-green" : "v-pill-red"}">${s.findingStatus}</span>
+                <strong style="font-size:11.5px;color:#061830;">${s.alertNew ? "FAR-512 · 15 u. ($40 vs $48)" : "FAR-402 · Cierre mañana"}</strong>
+                <span class="v-pill ${s.status === "Conciliado" ? "v-pill-green" : "v-pill-red"}">${s.status}</span>
+              </div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Diferencia detectada: <strong>-$120.00</strong> · Cajero: M. Díaz</div>
+            </div>
+
+            <div class="v-field-row">
+              <label>Nota de auditoría</label>
+              <div class="v-fake-input ${s.highlight === "aud-note" ? "v-focus" : ""}" data-v-target="aud-note">
+                <span ${s.typingNote ? `data-typewriter="${s.note}"` : ""}>${
+                  s.typingNote ? "" : s.note || "Documentar ajuste…"
+                }</span>
               </div>
             </div>
-            <div class="v-fake-input">
-              <span>Resolución: ${s.findingStatus === "Conciliado" ? "🟢 Conciliado y cerrado" : "🔴 Pendiente"}</span>
+
+            <div class="v-fake-input ${s.highlight === "aud-status" ? "v-focus" : ""}" data-v-target="aud-status">
+              <span>Estatus: ${s.status === "Conciliado" ? "🟢 Conciliado y cerrado" : s.status === "En revisión" ? "🟡 En revisión" : "🔴 Pendiente"}</span>
               <span>▾</span>
             </div>
-            ${s.findingStatus === "Conciliado" ? `<div class="v-toast-banner" style="margin-top:0.5rem;">✓ Hallazgo auditado y cerrado en reporte</div>` : ""}
           </div>
         </div>
       `;
@@ -311,36 +539,50 @@ const VIDEO_CATALOG = [
     id: "arquitectura-integral",
     order: 4,
     company: "Alimentos Andinos C.A.",
-    title: "Flujo Conectado Sin Reemplazar tu ERP",
-    rubro: "Mayorista + Profit Plus",
-    durationLabel: "00:18",
+    title: "Conexión en Modo Lectura a Profit Plus Sin Migración",
+    rubro: "Mayorista + ERP Intacto",
+    phases: [
+      { label: "Fase 1 · Pedido y ruta", startStep: 0, endStep: 2 },
+      { label: "Fase 2 · Lectura Profit Plus", startStep: 3, endStep: 4 },
+      { label: "Fase 3 · Dashboard seguro", startStep: 5, endStep: 6 },
+    ],
     summary:
-      "Mira cómo un lote de 40 ítems recorre Catálogo → Pre-facturación → Consulta solo lectura a Profit Plus (intacto) → Dashboard gerencial.",
+      "Proceso real de integración segura: un pedido mayorista pasa por pre-facturación, consulta existencias en Profit Plus solo en modo lectura (0 escrituras fiscales) y alimenta el dashboard gerencial.",
     steps: [
       {
-        caption: 'Paso 1: Se elige el sistema existente de la empresa: "Profit Plus" (sin migraciones).',
+        caption: 'Paso 1/7 · Se configura el sistema existente de la empresa ("Profit Plus") en modo SOLO LECTURA.',
         target: "arch-erp",
-        state: { erp: "Profit Plus", activeNode: 0, n1: 128, n2: 96, n3: 224, n4: 224, highlight: "arch-erp" },
+        state: { erp: "Profit Plus", route: "", typingRoute: false, sql: "", activeNode: 0, n1: 128, n2: 96, n3: 224, n4: 224, highlight: "arch-erp" },
       },
       {
-        caption: "Paso 2: Entra un pedido móvil de 40 ítems por el Nodo 01 (Catálogo Web EnlacApp).",
+        caption: "Paso 2/7 · Entra el pedido mayorista PED-904 (40 cajas · $1,280) desde el Catálogo Web (Nodo 01).",
         target: "node-1",
-        state: { erp: "Profit Plus", activeNode: 1, n1: 168, n2: 96, n3: 224, n4: 224, highlight: "node-1" },
+        state: { erp: "Profit Plus", route: "", typingRoute: false, sql: "", activeNode: 1, n1: 168, n2: 96, n3: 224, n4: 224, highlight: "node-1" },
       },
       {
-        caption: "Paso 3: El lote se ordena y valida en el Nodo 02 (Logística y Pre-facturación).",
-        target: "node-2",
-        state: { erp: "Profit Plus", activeNode: 2, n1: 168, n2: 136, n3: 224, n4: 224, highlight: "node-2" },
+        caption: 'Paso 3/7 · En Logística Pre-facturación (Nodo 02) se asigna la ruta: "Despacho Muelle B · Mayorista".',
+        target: "arch-route",
+        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: true, sql: "", activeNode: 2, n1: 168, n2: 136, n3: 224, n4: 224, highlight: "arch-route" },
       },
       {
-        caption: "Paso 4: Consulta segura de SOLO LECTURA al Nodo 03 (BD Profit Plus) — 0 alteraciones fiscales.",
+        caption: "Paso 4/7 · EnlacApp ejecuta una consulta segura SELECT (solo lectura) contra la BD de Profit Plus.",
+        target: "arch-sql",
+        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "SELECT sku, stock, precio FROM sa_articulos WHERE activo = 1;", activeNode: 3, n1: 168, n2: 136, n3: 264, n4: 224, highlight: "arch-sql" },
+      },
+      {
+        caption: "Paso 5/7 · Escudo fiscal verificado: 0 escrituras contables y facturación oficial 100% intacta.",
         target: "node-3",
-        state: { erp: "Profit Plus", activeNode: 3, n1: 168, n2: 136, n3: 264, n4: 224, highlight: "node-3" },
+        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "SELECT sku, stock, precio FROM sa_articulos WHERE activo = 1;", activeNode: 3, n1: 168, n2: 136, n3: 264, n4: 224, highlight: "node-3" },
       },
       {
-        caption: "Resultado final: Los indicadores llegan en vivo al Nodo 04 manteniendo tu sistema contable 100% intacto.",
+        caption: "Paso 6/7 · Profit Plus factura normalmente y el Nodo 04 actualiza los Dashboards Gerenciales en vivo.",
         target: "node-4",
-        state: { erp: "Profit Plus", activeNode: 4, n1: 168, n2: 136, n3: 264, n4: 264, highlight: "node-4" },
+        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "✓ 200 OK · 0 tablas fiscales alteradas · Dashboard sincronizado", activeNode: 4, n1: 168, n2: 136, n3: 264, n4: 264, highlight: "node-4" },
+      },
+      {
+        caption: "Paso 7/7 · Resultado final: automatizas pedidos, logística y gerencia sin cambiar tu sistema contable.",
+        target: "node-3",
+        state: { erp: "Profit Plus", route: "Despacho Muelle B · Mayorista", typingRoute: false, sql: "✓ 200 OK · 0 tablas fiscales alteradas · Dashboard sincronizado", activeNode: 4, n1: 168, n2: 136, n3: 264, n4: 264, highlight: "node-3" },
       },
     ],
     render(s) {
@@ -351,9 +593,21 @@ const VIDEO_CATALOG = [
         { id: "node-4", num: "04", title: "Dashboards", items: s.n4, intact: false },
       ];
       return `
-        <div class="v-card ${s.highlight === "arch-erp" ? "v-focus" : ""}" data-v-target="arch-erp" style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;justify-content:space-between;">
-          <div class="v-fake-input" style="flex:1 1 200px;"><span>ERP Actual: ${s.erp}</span><span>▾</span></div>
-          <span class="v-pill v-pill-green">🛡 Alteraciones fiscales: 0</span>
+        <div class="v-app-bar">
+          <span>🛡 Alimentos Andinos C.A. · Integración Sin Migración</span>
+          <span class="v-app-bar-user">Permiso BD: READ-ONLY · Alteraciones fiscales: 0</span>
+        </div>
+
+        <div class="v-grid-2">
+          <div class="v-fake-input ${s.highlight === "arch-erp" ? "v-focus" : ""}" data-v-target="arch-erp">
+            <span>Sistema Actual Protegido: <strong>${s.erp}</strong></span>
+            <span>▾</span>
+          </div>
+          <div class="v-fake-input ${s.highlight === "arch-route" ? "v-focus" : ""}" data-v-target="arch-route">
+            <span ${s.typingRoute ? `data-typewriter="${s.route}"` : ""}>${
+              s.typingRoute ? "" : s.route || "Ruta pre-facturación…"
+            }</span>
+          </div>
         </div>
 
         <div class="v-grid-4">
@@ -364,20 +618,20 @@ const VIDEO_CATALOG = [
                 n.intact ? "background:#fffbeb;border:2px dashed #f59e0b;" : ""
               }">
               <span class="v-pill ${n.intact ? "v-pill-amber" : "v-pill-blue"}">Nodo ${n.num}</span>
-              <strong style="display:block;font-size:0.8rem;margin:0.35rem 0 0.2rem;color:#061830;">${n.title}</strong>
+              <strong style="display:block;font-size:12px;margin:5px 0 3px;color:#061830;">${n.title}</strong>
               <div class="v-big-num">${n.items}</div>
-              <span style="font-size:0.7rem;color:#64748b;">${n.intact ? "Solo lectura · Intacto" : "ítems trazados"}</span>
+              <span style="font-size:10.5px;color:#64748b;">${n.intact ? "Intacto · Solo lectura" : "ítems sincronizados"}</span>
             </div>
           `
             )
             .join("")}
         </div>
 
-        <div class="v-card is-dark" style="font-family:var(--font-mono);font-size:0.74rem;">
-          <div>[SAFE-READ] Conexión protegida con ${s.erp} · Modo solo lectura</div>
-          <div style="color:#6ee7b7;margin-top:0.25rem;">
-            ${s.activeNode > 0 ? `✓ Paquete de 40 ítems procesado en Nodo 0${s.activeNode} — Integridad fiscal 100%` : "Esperando simulación de tráfico…"}
-          </div>
+        <div class="v-sql-box ${s.highlight === "arch-sql" ? "v-focus" : ""}" data-v-target="arch-sql">
+          <div style="color:#94a3b8;font-size:10px;">CONSOLA DE SEGURIDAD Y LECTURA SQL</div>
+          <div style="margin-top:3px;" ${s.sql.startsWith("SELECT") ? `data-typewriter="${s.sql}"` : ""}>${
+            s.sql.startsWith("SELECT") ? "" : s.sql || "[IDLE] Esperando pedido en Nodo 01…"
+          }</div>
         </div>
       `;
     },
@@ -386,78 +640,141 @@ const VIDEO_CATALOG = [
     id: "control-inventario",
     order: 5,
     company: "FerroTech Industrial",
-    title: "Semáforo de Compras y Proyección de Quiebres",
+    title: "Semáforo de Bodega y Emisión de Orden de Compra",
     rubro: "Ferretería e Insumos",
-    durationLabel: "00:18",
+    phases: [
+      { label: "Fase 1 · Simulación demanda", startStep: 0, endStep: 2 },
+      { label: "Fase 2 · Orden de compra", startStep: 3, endStep: 4 },
+      { label: "Fase 3 · Reposición óptima", startStep: 5, endStep: 6 },
+    ],
     summary:
-      "Observa cómo cambiar el escenario a Pico de Demanda (+50%) y proyectar a 22 días enciende alertas críticas y calcula la orden de compra óptima.",
+      "Proceso real de compras: el jefe de almacén simula un pico de demanda a 22 días, detecta los SKUs críticos, rellena proveedor y nota en la Orden de Compra #OC-2026-18 y repone el stock.",
     steps: [
       {
-        caption: "Paso 1: Inventario inicial con demanda normal (1.0x) y horizonte proyectado a 7 días.",
+        caption: "Paso 1/7 · El jefe de compras Roberto Silva revisa la bodega bajo demanda normal (1.0x · 7 días).",
         target: "wh-ctrl",
-        state: { scenario: "Demanda normal (1.0x)", days: 7, fer101: 12, status1: "critico", status2: "optimo", orderUsd: 551, highlight: "wh-ctrl" },
+        state: {
+          scenario: "Demanda normal (1.0x)", days: 7, fer101: 12, st1: "critico", st2: "optimo",
+          supplier: "", typingSup: false, orderUsd: 551, approved: false, highlight: "wh-ctrl",
+        },
       },
       {
-        caption: 'Paso 2: Se activa el escenario "Pico de demanda (+50%)" en la lista desplegable.',
+        caption: 'Paso 2/7 · Cambia el escenario a "Pico de demanda (+50%)" y proyecta consumo a 22 días.',
         target: "wh-ctrl",
-        state: { scenario: "Pico de demanda (+50%)", days: 7, fer101: 12, status1: "critico", status2: "critico", orderUsd: 885, highlight: "wh-ctrl" },
+        state: {
+          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
+          supplier: "", typingSup: false, orderUsd: 815, approved: false, highlight: "wh-ctrl",
+        },
       },
       {
-        caption: "Paso 3: Se desliza la proyección a 22 días — el semáforo alerta 2 SKUs críticos antes del quiebre.",
-        target: "wh-sku2",
-        state: { scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, status1: "critico", status2: "critico", orderUsd: 1120, highlight: "wh-sku2" },
+        caption: "Paso 3/7 · El semáforo alerta 2 quiebres inminentes (FER-101 y FER-204) y frena compra en FER-309.",
+        target: "wh-skus",
+        state: {
+          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
+          supplier: "", typingSup: false, orderUsd: 815, approved: false, highlight: "wh-skus",
+        },
       },
       {
-        caption: 'Paso 4: Se pulsa "+ Reponer" en FER-101 (+38 u.) — pasa de 🔴 Crítico a 🟢 Óptimo al instante.',
+        caption: 'Paso 4/7 · En la Orden de Compra #OC-2026-18 escribe el proveedor: "Insumos Industriales Lara C.A.".',
+        target: "wh-sup",
+        state: {
+          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
+          supplier: "Insumos Industriales Lara C.A.", typingSup: true, orderUsd: 815, approved: false, highlight: "wh-sup",
+        },
+      },
+      {
+        caption: "Paso 5/7 · Aprueba la orden sugerida (+38 u. FER-101 y +24 u. FER-204 por $815.00).",
+        target: "wh-approve",
+        state: {
+          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
+          supplier: "Insumos Industriales Lara C.A.", typingSup: false, orderUsd: 815, approved: true, highlight: "wh-approve",
+        },
+      },
+      {
+        caption: "Paso 6/7 · Al recibir la reposición (+38 u.), FER-101 cambia de 🔴 Crítico a 🟢 Óptimo (50 u.).",
         target: "wh-sku1",
-        state: { scenario: "Pico de demanda (+50%)", days: 22, fer101: 50, status1: "optimo", status2: "critico", orderUsd: 569, highlight: "wh-sku1" },
+        state: {
+          scenario: "Pico de demanda (+50%)", days: 22, fer101: 50, st1: "optimo", st2: "critico",
+          supplier: "Insumos Industriales Lara C.A.", typingSup: false, orderUsd: 264, approved: true, highlight: "wh-sku1",
+        },
       },
       {
-        caption: "Resultado final: La Orden de Compra Inteligente se recalcula automáticamente ($569.00) lista para comprar.",
-        target: "wh-order",
-        state: { scenario: "Pico de demanda (+50%)", days: 22, fer101: 50, status1: "optimo", status2: "critico", orderUsd: 569, highlight: "wh-order" },
+        caption: "Paso 7/7 · Resultado final: previenes quiebres antes de perder ventas y proteges el capital de almacén.",
+        target: "wh-skus",
+        state: {
+          scenario: "Pico de demanda (+50%)", days: 22, fer101: 50, st1: "optimo", st2: "critico",
+          supplier: "Insumos Industriales Lara C.A.", typingSup: false, orderUsd: 264, approved: true, highlight: "wh-skus",
+        },
       },
     ],
     render(s) {
       return `
-        <div class="v-card ${s.highlight === "wh-ctrl" ? "v-focus" : ""}" data-v-target="wh-ctrl" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;justify-content:space-between;">
-          <div class="v-fake-input" style="flex:1 1 180px;"><span>${s.scenario}</span><span>▾</span></div>
-          <span class="v-pill v-pill-blue">Proyección: ${s.days} días</span>
+        <div class="v-app-bar">
+          <span>🏭 FerroTech Industrial · Compras e Inventario Inteligente</span>
+          <span class="v-app-bar-user">Jefe de Compras: Roberto Silva · Bodega Central</span>
         </div>
 
-        <div class="v-grid-3">
-          <div class="v-card ${s.highlight === "wh-sku1" ? "v-focus" : ""}" data-v-target="wh-sku1">
-            <span class="v-pill ${s.status1 === "critico" ? "v-pill-red" : "v-pill-green"}">
-              ${s.status1 === "critico" ? "🔴 Crítico" : "🟢 Óptimo"}
-            </span>
-            <strong style="display:block;font-size:0.8rem;margin-top:0.35rem;">FER-101 · Empaque 500u</strong>
-            <div style="font-size:0.74rem;color:#64748b;margin:0.2rem 0 0.4rem;">Stock: <strong>${s.fer101} u.</strong> / Mín: 25</div>
-            <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.fer101 >= 45 ? 95 : 24}%;background:${s.status1 === "critico" ? "#dc2626" : "#059669"};"></div></div>
+        <div class="v-grid-2" style="grid-template-columns: minmax(0, 1.15fr) 310px;">
+          <!-- Estantería semáforo -->
+          <div style="display:grid;gap:8px;align-content:start;">
+            <div class="v-card ${s.highlight === "wh-ctrl" ? "v-focus" : ""}" data-v-target="wh-ctrl" style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;">
+              <div class="v-fake-input" style="flex:1;"><span>${s.scenario}</span><span>▾</span></div>
+              <span class="v-pill v-pill-blue">Horizonte: ${s.days} días</span>
+            </div>
+
+            <div class="v-grid-2 ${s.highlight === "wh-skus" ? "v-focus" : ""}" data-v-target="wh-skus" style="gap:8px;">
+              <div class="v-card ${s.highlight === "wh-sku1" ? "v-focus" : ""}" data-v-target="wh-sku1" style="padding:9px;">
+                <span class="v-pill ${s.st1 === "critico" ? "v-pill-red" : "v-pill-green"}">${
+                  s.st1 === "critico" ? "🔴 Crítico" : "🟢 Óptimo"
+                }</span>
+                <strong style="display:block;font-size:12px;margin-top:4px;">FER-101 · Empaque 500u</strong>
+                <div style="font-size:11px;color:#64748b;margin:2px 0 5px;">Stock: <strong>${s.fer101} u.</strong> / Mín: 25</div>
+                <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.fer101 >= 45 ? 95 : 24}%;background:${s.st1 === "critico" ? "#dc2626" : "#059669"};"></div></div>
+              </div>
+
+              <div class="v-card" style="padding:9px;">
+                <span class="v-pill ${s.st2 === "critico" ? "v-pill-red" : "v-pill-green"}">${
+                  s.st2 === "critico" ? "🔴 Crítico" : "🟢 Óptimo"
+                }</span>
+                <strong style="display:block;font-size:12px;margin-top:4px;">FER-204 · Válvula 1/2"</strong>
+                <div style="font-size:11px;color:#64748b;margin:2px 0 5px;">Stock: <strong>14 u.</strong> / Mín: 20</div>
+                <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.st2 === "critico" ? 30 : 68}%;background:${s.st2 === "critico" ? "#dc2626" : "#059669"};"></div></div>
+              </div>
+            </div>
+
+            <div class="v-card" style="padding:8px 10px;background:#fffbeb;border-color:rgba(245,158,11,0.45);display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong style="font-size:11.5px;color:#92400e;">🟡 FER-309 · Tornillo Ed. Anterior (72 u.)</strong>
+                <div style="font-size:10.5px;color:#b45309;">Baja rotación · Acción: Frenar compra / Liquidar</div>
+              </div>
+              <span class="v-pill v-pill-amber">$468 retenidos</span>
+            </div>
           </div>
 
-          <div class="v-card ${s.highlight === "wh-sku2" ? "v-focus" : ""}" data-v-target="wh-sku2">
-            <span class="v-pill ${s.status2 === "critico" ? "v-pill-red" : "v-pill-green"}">
-              ${s.status2 === "critico" ? "🔴 Crítico" : "🟢 Óptimo"}
-            </span>
-            <strong style="display:block;font-size:0.8rem;margin-top:0.35rem;">FER-204 · Válvula 1/2"</strong>
-            <div style="font-size:0.74rem;color:#64748b;margin:0.2rem 0 0.4rem;">Stock: <strong>14 u.</strong> / Mín: 20</div>
-            <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.status2 === "critico" ? 30 : 65}%;background:${s.status2 === "critico" ? "#dc2626" : "#059669"};"></div></div>
+          <!-- Derecha: Orden de Compra Inteligente -->
+          <div class="v-card is-dark" style="display:grid;gap:8px;align-content:start;">
+            <span class="v-label">🛒 Orden de Compra #OC-2026-18</span>
+            <div class="v-field-row">
+              <label>Proveedor seleccionado</label>
+              <div class="v-fake-input ${s.highlight === "wh-sup" ? "v-focus" : ""}" data-v-target="wh-sup">
+                <span ${s.typingSup ? `data-typewriter="${s.supplier}"` : ""}>${
+                  s.typingSup ? "" : s.supplier || "Asignar proveedor…"
+                }</span>
+              </div>
+            </div>
+            <div style="font-size:11px;color:#cbd5e1;background:rgba(255,255,255,0.06);padding:7px;border-radius:8px;">
+              • FER-101: ${s.fer101 >= 45 ? "✓ Repuesto (+38 u.)" : "Pedir +38 u. ($551)"}<br/>
+              • FER-204: Pedir +24 u. ($264)
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:11px;color:#93c5fd;">Inversión pendiente</span>
+              <span class="v-big-num">$${s.orderUsd}.00</span>
+            </div>
+            <button type="button" class="v-fake-btn is-amber ${s.highlight === "wh-approve" ? "v-focus" : ""}" data-v-target="wh-approve">
+              ${s.approved ? "✓ Orden #OC-2026-18 Enviada" : "Emitir Orden de Compra"}
+            </button>
+            ${s.approved ? `<div class="v-toast-banner">✓ Orden enviada al proveedor por WhatsApp</div>` : ""}
           </div>
-
-          <div class="v-card">
-            <span class="v-pill v-pill-amber">🟡 Baja rotación</span>
-            <strong style="display:block;font-size:0.8rem;margin-top:0.35rem;">FER-309 · Tornillo Ed. Ant.</strong>
-            <div style="font-size:0.74rem;color:#64748b;margin:0.2rem 0 0.4rem;">Stock: <strong>72 u.</strong> · Frenar compra</div>
-            <div class="v-bar-track"><div class="v-bar-fill" style="width:100%;background:#f59e0b;"></div></div>
-          </div>
-        </div>
-
-        <div class="v-card is-dark ${s.highlight === "wh-order" ? "v-focus" : ""}" data-v-target="wh-order" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
-          <div>
-            <span class="v-label">🛒 Orden de Compra Inteligente</span>
-            <div style="font-size:0.8rem;color:#e2e8f0;">Calculada automáticamente según escenario y proyección</div>
-          </div>
-          <div class="v-big-num">$${s.orderUsd.toLocaleString("en-US")}.00</div>
         </div>
       `;
     },
@@ -467,7 +784,7 @@ const VIDEO_CATALOG = [
 /* ==================== Single-Video YouTube-Style Player Engine ==================== */
 const VIRTUAL_W = 840;
 const VIRTUAL_H = 472;
-const STEP_DURATION_MS = 3400;
+const STEP_DURATION_MS = 3800;
 const SPEEDS = [1, 1.5, 2];
 
 const activeIndex = getInitialVideoIndex();
@@ -476,6 +793,7 @@ let isPlaying = true;
 let isEnded = false;
 let speedIdx = 0;
 let stepTimer = null;
+let typewriterTimers = [];
 
 function getInitialVideoIndex() {
   const params = new URLSearchParams(window.location.search);
@@ -493,7 +811,36 @@ function buildWhatsAppUrl(msg) {
   return `${SITE_CONFIG.contact.whatsappBaseUrl}?text=${encodeURIComponent(msg)}`;
 }
 
-/* Dynamically scales the virtual 840x472 16:9 stage so mobile never exceeds viewport height */
+function clearTypewriters() {
+  typewriterTimers.forEach((t) => clearInterval(t));
+  typewriterTimers = [];
+}
+
+/* Animates real character-by-character typing with blinking cursor caret */
+function runTypewriters() {
+  clearTypewriters();
+  const stage = document.getElementById("cinemaStage");
+  if (!stage) return;
+  const speed = SPEEDS[speedIdx];
+  const charMs = Math.max(24, Math.round(62 / speed));
+
+  stage.querySelectorAll("[data-typewriter]").forEach((el) => {
+    const fullText = el.getAttribute("data-typewriter") || "";
+    let i = 0;
+    el.innerHTML = `<span class="v-type-caret"></span>`;
+    const timer = setInterval(() => {
+      if (!isPlaying) return;
+      i += 1;
+      const slice = fullText.slice(0, i);
+      el.innerHTML = `${slice.replace(/</g, "&lt;")}${i < fullText.length ? '<span class="v-type-caret"></span>' : ""}`;
+      if (i >= fullText.length) {
+        clearInterval(timer);
+      }
+    }, charMs);
+    typewriterTimers.push(timer);
+  });
+}
+
 function fitCinemaCanvas() {
   const viewport = document.getElementById("cinemaViewport");
   const scaler = document.getElementById("cinemaCanvasScaler");
@@ -505,10 +852,9 @@ function fitCinemaCanvas() {
   scaler.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
 }
 
-/* Computes exact virtual coordinates inside 840x472 scaler (immune to scale & 90deg rotation) */
 function getVirtualCenter(el, root) {
-  let x = el.offsetWidth * 0.65;
-  let y = el.offsetHeight * 0.55;
+  let x = el.offsetWidth * 0.68;
+  let y = el.offsetHeight * 0.58;
   let cur = el;
   while (cur && cur !== root) {
     x += cur.offsetLeft;
@@ -564,8 +910,41 @@ function renderStep() {
   if (titleBar) {
     titleBar.textContent = `REC ● 0${video.order} · ${video.company} — ${video.title}`;
   }
+
+  const phasesBar = document.getElementById("cinemaPhasesBar");
+  if (phasesBar && video.phases) {
+    phasesBar.innerHTML = video.phases
+      .map((ph, idx) => {
+        const isActive = currentStep >= ph.startStep && currentStep <= ph.endStep;
+        const isDone = currentStep > ph.endStep;
+        return `
+          <button
+            type="button"
+            class="cinema-phase-pill ${isActive ? "is-active" : isDone ? "is-done" : ""}"
+            role="tab"
+            aria-selected="${isActive ? "true" : "false"}"
+            data-jump-phase="${ph.startStep}"
+            title="Ir a ${ph.label}"
+          >
+            ${isDone ? "✓ " : ""}${ph.label}
+          </button>
+        `;
+      })
+      .join("");
+
+    phasesBar.querySelectorAll("[data-jump-phase]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentStep = Number(btn.dataset.jumpPhase) || 0;
+        isEnded = false;
+        isPlaying = true;
+        renderStep();
+        scheduleNextStep();
+      });
+    });
+  }
   if (stage) {
     stage.innerHTML = video.render(stepObj.state);
+    runTypewriters();
   }
   if (stepPill) {
     stepPill.textContent = `Paso ${currentStep + 1} / ${totalSteps}`;
@@ -601,7 +980,7 @@ function renderStep() {
 
   if (endOverlay) endOverlay.hidden = !isEnded;
   if (endText) {
-    endText.textContent = `Has visto cómo funciona ${video.company}. Puedes repetir este video o probar el simulador interactivo.`;
+    endText.textContent = `Has visto el proceso completo de ${video.company}. Puedes repetir este video o probar el simulador interactivo.`;
   }
 
   const demoUrl = `./demo.html?branch=${encodeURIComponent(video.id)}`;
@@ -650,7 +1029,6 @@ function scheduleNextStep() {
       renderStep();
       scheduleNextStep();
     } else {
-      // Stop cleanly at end of single video — NEVER auto-advance consecutively
       isPlaying = false;
       isEnded = true;
       renderStep();
@@ -666,13 +1044,13 @@ function restartVideo() {
   scheduleNextStep();
 }
 
-/* Each other video opens in its own dedicated browser tab (one video per tab) */
 function renderPlaylist() {
   const list = document.getElementById("videoPlaylist");
   if (!list) return;
   list.innerHTML = VIDEO_CATALOG.map((v, idx) => {
     const isCurrent = idx === activeIndex;
     const href = `./videos.html?branch=${encodeURIComponent(v.id)}`;
+    const dur = formatSec((v.steps.length * STEP_DURATION_MS) / 1000);
     if (isCurrent) {
       return `
         <div class="playlist-card is-active" aria-current="true">
@@ -690,7 +1068,7 @@ function renderPlaylist() {
         <span class="playlist-thumb">0${v.order}</span>
         <span>
           <strong>${v.company} · ${v.title}</strong>
-          <small>${v.rubro} · ${v.durationLabel}</small>
+          <small>${v.rubro} · ${dur}</small>
         </span>
         <span class="playlist-ext" title="Abrir en pestaña individual">↗</span>
       </a>
@@ -698,7 +1076,6 @@ function renderPlaylist() {
   }).join("");
 }
 
-/* Fullscreen + Mobile Horizontal (YouTube-style) Controllers */
 function syncFullscreenUi() {
   const fsBtn = document.getElementById("btnFullscreen");
   const landBtn = document.getElementById("btnLandscape");
@@ -727,9 +1104,7 @@ async function toggleFullscreen() {
   const frame = document.getElementById("cinemaFrame");
   if (!frame) return;
 
-  // Exit landscape rotation first if active
   document.body.classList.remove("is-cinema-landscape");
-
   const isNativeFs = Boolean(document.fullscreenElement);
   const isCssFs = document.body.classList.contains("is-cinema-fullscreen");
 
@@ -749,7 +1124,6 @@ async function toggleFullscreen() {
     return;
   }
 
-  // Try native Fullscreen + landscape lock (Android Chrome / Desktop) with CSS fallback (iOS Safari)
   if (frame.requestFullscreen) {
     try {
       await frame.requestFullscreen();
