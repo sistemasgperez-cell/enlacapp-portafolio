@@ -423,8 +423,22 @@ function populateSystemDropdown() {
     renderActiveSystem();
   };
 
+  const dropdownHost = document.getElementById("customSystemDropdown");
+
+  const syncSheetPortal = () => {
+    if (!menu || !backdrop || !dropdownHost) return;
+    if (window.innerWidth <= 720) {
+      if (backdrop.parentElement !== document.body) document.body.appendChild(backdrop);
+      if (menu.parentElement !== document.body) document.body.appendChild(menu);
+    } else {
+      if (backdrop.parentElement !== dropdownHost) dropdownHost.appendChild(backdrop);
+      if (menu.parentElement !== dropdownHost) dropdownHost.appendChild(menu);
+    }
+  };
+
   const openSheet = () => {
     if (!menu || !trigger) return;
+    syncSheetPortal();
     menu.hidden = false;
     if (backdrop) backdrop.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
@@ -440,6 +454,8 @@ function populateSystemDropdown() {
     trigger.setAttribute("aria-expanded", "false");
     document.body.style.overflow = "";
   };
+
+  window.addEventListener("resize", syncSheetPortal);
 
   if (optionsList) {
     optionsList.innerHTML = sortedBranches
