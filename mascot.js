@@ -184,35 +184,42 @@ function initMascotGuide() {
     if (userDragged) return;
     const isMobile = window.innerWidth <= 720;
     const margin = isMobile ? 14 : 24;
-    const widgetW = toggle.offsetWidth || 74;
-    const widgetH = toggle.offsetHeight || 74;
+
+    widget.classList.remove("is-free-drag");
+    widget.style.top = "";
 
     if (isMobile || dock === "bottom-right") {
       widget.classList.remove("is-roaming");
       widget.style.left = "";
-      widget.style.top = "";
+      widget.style.bottom = "";
       widget.style.alignItems = "flex-end";
       return;
     }
 
+    // Measure actual current widget width & height (including open panel if visible)
+    const fullW = Math.max(widget.offsetWidth || 74, panel.classList.contains("open") ? 310 : 74);
+    const fullH = widget.offsetHeight || 74;
+    const maxSafeBottom = Math.max(20, window.innerHeight - fullH - 96);
+
     widget.classList.add("is-roaming");
-    let targetLeft = window.innerWidth - widgetW - margin;
-    let targetTop = window.innerHeight - widgetH - margin;
+    let targetLeft = window.innerWidth - fullW - margin;
+    let targetBottom = 20;
 
     if (dock === "bottom-left") {
       targetLeft = margin;
-      targetTop = window.innerHeight - widgetH - 86;
+      // Sit cleanly above the bottom-left WhatsApp button (~48px + 20px margin = 68px)
+      targetBottom = Math.min(88, maxSafeBottom);
       widget.style.alignItems = "flex-start";
     } else if (dock === "right-mid") {
-      targetLeft = window.innerWidth - widgetW - margin;
-      targetTop = Math.max(120, Math.round(window.innerHeight * 0.56));
+      targetLeft = window.innerWidth - fullW - margin;
+      targetBottom = Math.min(110, maxSafeBottom);
       widget.style.alignItems = "flex-end";
     } else {
       widget.style.alignItems = "flex-end";
     }
 
-    widget.style.left = `${Math.max(margin, Math.min(window.innerWidth - widgetW - margin, targetLeft))}px`;
-    widget.style.top = `${Math.max(90, Math.min(window.innerHeight - widgetH - margin, targetTop))}px`;
+    widget.style.left = `${Math.max(margin, Math.min(window.innerWidth - fullW - margin, targetLeft))}px`;
+    widget.style.bottom = `${Math.max(20, targetBottom)}px`;
   }
 
   function showBubble(message, durationMs = 5500) {
@@ -294,7 +301,9 @@ function initMascotGuide() {
     if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
       moved = true;
       userDragged = true;
-      widget.classList.add("is-roaming", "is-dragging");
+      widget.classList.add("is-free-drag", "is-dragging");
+      widget.classList.remove("is-roaming");
+      widget.style.bottom = "";
       const maxX = window.innerWidth - widget.offsetWidth - 10;
       const maxY = window.innerHeight - widget.offsetHeight - 10;
       const nextX = Math.max(10, Math.min(maxX, origLeft + dx));

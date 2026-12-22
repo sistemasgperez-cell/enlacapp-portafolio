@@ -17,6 +17,10 @@
 
 #enlaceapp-widget.is-roaming {
   right: auto;
+}
+
+#enlaceapp-widget.is-free-drag {
+  right: auto;
   bottom: auto;
 }
 
