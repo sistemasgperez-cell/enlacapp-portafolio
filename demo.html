@@ -40,7 +40,7 @@
 
         <div class="header-actions">
           <a href="./index.html" class="btn btn-soft btn-sm">
-            ← Volver al portafolio
+            ← Portafolio
           </a>
           <a
             id="demoWhatsappBtn"
@@ -49,10 +49,29 @@
             rel="noopener noreferrer"
             class="btn btn-primary btn-sm"
           >
-            Cotizar este sistema
+            Cotizar
           </a>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuToggle"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+          >
+            ☰
+          </button>
         </div>
       </div>
+
+      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Menú móvil" hidden>
+        <div class="container mobile-drawer-inner">
+          <a href="./index.html">← Volver al Portafolio</a>
+          <a href="./index.html#soluciones">Ver las 5 Soluciones</a>
+          <a href="./index.html#contacto">Contacto</a>
+          <a href="./terminos.html">Términos y Condiciones</a>
+        </div>
+      </nav>
     </header>
 
     <!-- Selector desplegable completo de sistemas + utilidades -->

@@ -38,12 +38,34 @@
         </nav>
 
         <div class="header-actions">
-          <a href="./index.html" class="btn btn-soft btn-sm">← Volver al portafolio</a>
-          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+          <a href="./index.html" class="btn btn-soft btn-sm">← Portafolio</a>
+          <button type="button" class="btn btn-primary btn-sm hide-xs" onclick="window.print()">
             Imprimir / PDF
+          </button>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuToggle"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+          >
+            ☰
           </button>
         </div>
       </div>
+
+      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Menú móvil" hidden>
+        <div class="container mobile-drawer-inner">
+          <a href="./index.html">← Volver al Portafolio</a>
+          <a href="./index.html#soluciones">Soluciones</a>
+          <a href="./demo.html">Laboratorio de Demos</a>
+          <a href="./index.html#contacto">Contacto</a>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top:0.35rem;" onclick="window.print()">
+            Imprimir / Guardar PDF
+          </button>
+        </div>
+      </nav>
     </header>
 
     <main class="legal-page">
@@ -330,5 +352,26 @@
         </div>
       </div>
     </footer>
+
+    <script>
+      (function () {
+        const btn = document.getElementById("mobileMenuToggle");
+        const drawer = document.getElementById("mobileDrawer");
+        if (!btn || !drawer) return;
+        btn.addEventListener("click", function () {
+          const isOpen = !drawer.hidden;
+          drawer.hidden = isOpen;
+          btn.setAttribute("aria-expanded", String(!isOpen));
+          btn.textContent = isOpen ? "☰" : "✕";
+        });
+        drawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            drawer.hidden = true;
+            btn.setAttribute("aria-expanded", "false");
+            btn.textContent = "☰";
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

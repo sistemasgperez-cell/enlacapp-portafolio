@@ -1393,9 +1393,34 @@ function initScrollSpy() {
   document.querySelectorAll(".branch-card").forEach((card) => observer.observe(card));
 }
 
+/* ==================== Mobile Drawer ==================== */
+function initMobileDrawer() {
+  const btn = document.getElementById("mobileMenuToggle");
+  const drawer = document.getElementById("mobileDrawer");
+  if (!btn || !drawer) return;
+
+  const closeDrawer = () => {
+    drawer.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = "☰";
+  };
+
+  btn.addEventListener("click", () => {
+    const willOpen = drawer.hidden;
+    drawer.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? "✕" : "☰";
+  });
+
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeDrawer);
+  });
+}
+
 /* ==================== Bootstrap ==================== */
 function init() {
   applySiteConfig();
+  initMobileDrawer();
   initSimulatorStates();
   renderHeroQuickNav();
   renderBranchPills();

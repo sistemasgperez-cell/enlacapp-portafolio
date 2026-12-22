@@ -1883,6 +1883,28 @@ document.getElementById("btnResetDemo")?.addEventListener("click", () => {
   renderActiveSystem();
 });
 
+function initMobileDrawer() {
+  const btn = document.getElementById("mobileMenuToggle");
+  const drawer = document.getElementById("mobileDrawer");
+  if (!btn || !drawer) return;
+
+  btn.addEventListener("click", () => {
+    const willOpen = drawer.hidden;
+    drawer.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? "✕" : "☰";
+  });
+
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      drawer.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "☰";
+    });
+  });
+}
+
 applySiteConfig();
+initMobileDrawer();
 populateSystemDropdown();
 renderActiveSystem();

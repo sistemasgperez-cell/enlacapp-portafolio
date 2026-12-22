@@ -764,10 +764,12 @@
 /* Table & Shared Helpers */
 .table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .demo-table {
   width: 100%;
+  min-width: 520px;
   border-collapse: collapse;
   font-size: 0.82rem;
 }
@@ -780,6 +782,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-soft);
+  white-space: nowrap;
 }
 
 .demo-table td {
@@ -791,11 +794,13 @@
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--deep-navy);
+  white-space: nowrap;
 }
 
+.grouped-bars-svg,
 .line-svg {
   width: 100%;
-  height: 185px;
+  height: auto;
   display: block;
 }
 
@@ -854,9 +859,12 @@
 @media (max-width: 1120px) {
   .retail-top-grid,
   .retail-bottom-grid,
-  .command-split,
-  .arch-canvas {
+  .command-split {
     grid-template-columns: 1fr;
+  }
+
+  .arch-canvas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .logistics-board,
@@ -869,16 +877,126 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 920px) {
   .demo-header-center {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .demo-switcher-bar {
+    top: 66px;
+    padding: 0.65rem 0;
+  }
+
+  .demo-switcher-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .system-selector-group {
+    flex: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .system-select {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    font-size: 0.84rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .demo-utility-actions {
+    width: 100%;
+  }
+
+  .demo-utility-actions .btn {
+    width: 100%;
+  }
+
+  .demo-main {
+    padding: 1.15rem 0 3rem;
+  }
+
+  .demo-hero-banner {
+    padding: 1.25rem;
+    border-radius: 18px;
+  }
+
+  .banner-rubro-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .control-strip {
+    padding: 0.9rem;
+  }
+
+  .control-group {
+    min-width: 0;
+    flex: 1 1 100%;
+    max-width: 100% !important;
+  }
+
+  .control-strip > .btn {
+    width: 100%;
   }
 
   .retail-products-grid,
   .logistics-board,
+  .arch-canvas,
   .warehouse-grid,
   .kpi-row-3,
   .kpi-row-4 {
     grid-template-columns: 1fr;
+  }
+
+  .lab-card,
+  .retail-cart-panel {
+    padding: 1rem;
+  }
+
+  .audit-row-btn {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .audit-row-btn .status-pill {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .demo-footer-banner {
+    padding: 1.25rem;
+  }
+
+  .demo-footer-banner .btn {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 460px) {
+  .stat-tile-val {
+    font-size: 1.3rem;
+  }
+
+  .qty-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mini-action-btn {
+    min-height: 34px;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .pipeline-bar-track {
+    height: 26px;
   }
 }
