@@ -202,7 +202,19 @@
 /* Shared Surface Primitives */
 .demo-stage-root {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.35rem;
+}
+
+.demo-stage-root > *,
+.retail-top-grid > *,
+.retail-bottom-grid > *,
+.command-split > *,
+.logistics-board > *,
+.arch-canvas > *,
+.warehouse-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .lab-card {
@@ -211,6 +223,9 @@
   border-radius: var(--radius-md);
   padding: 1.25rem;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .lab-card-head {
@@ -763,6 +778,8 @@
 
 /* Table & Shared Helpers */
 .table-scroll {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
