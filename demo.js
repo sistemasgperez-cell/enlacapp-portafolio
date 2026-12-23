@@ -160,53 +160,76 @@ function createSeedState(branchId) {
 
     case "excel-a-sistema":
       return {
+        statusFilter: "todos", // 'todos' | 'despacho' | 'carga' | 'despachado'
+        sortBy: "date-desc", // 'date-desc' | 'date-asc' | 'qty-desc' | 'qty-asc' | 'amount-desc' | 'amount-asc'
+        searchQuery: "",
         catalog: [
-          "Kit Frenos Cerámicos",
-          "Batería 12V Reforzada",
-          "Aceite Sintético 5W-30 (Caja)",
-          "Filtro de Aire Industrial",
-          "Amortiguador Delantero HD",
+          { name: "Kit Frenos Cerámicos", unitPrice: 55 },
+          { name: "Batería 12V Reforzada", unitPrice: 95 },
+          { name: "Aceite Sintético 5W-30 (Caja)", unitPrice: 68 },
+          { name: "Filtro de Aire Industrial", unitPrice: 28 },
+          { name: "Amortiguador Delantero HD", unitPrice: 74 },
         ],
         shipments: [
           {
-            id: "LOT-401",
-            product: "Kit Frenos Cerámicos",
-            qty: 24,
+            id: "REG-405",
+            date: "2026-12-22",
+            client: "AutoRepuestos Lara C.A.",
+            product: "Amortiguador Delantero HD",
+            qty: 32,
+            amount: 2368,
+            driver: "Carlos Méndez",
             route: "Zona Industrial I",
-            status: "despacho",
-            updatedAt: "09:30",
+            status: "despachado",
+            updatedAt: "12:10",
           },
           {
-            id: "LOT-402",
-            product: "Aceite Sintético 5W-30 (Caja)",
-            qty: 18,
-            route: "Ruta Cabudare",
-            status: "despacho",
-            updatedAt: "10:15",
-          },
-          {
-            id: "LOT-403",
-            product: "Batería 12V Reforzada",
-            qty: 15,
-            route: "Centro-Oeste",
-            status: "carga",
-            updatedAt: "11:00",
-          },
-          {
-            id: "LOT-404",
+            id: "REG-404",
+            date: "2026-12-21",
+            client: "Inversiones Motor Centro",
             product: "Filtro de Aire Industrial",
             qty: 40,
+            amount: 1120,
+            driver: "Luis Herrera",
             route: "Envío Nacional",
             status: "carga",
             updatedAt: "11:40",
           },
           {
-            id: "LOT-405",
-            product: "Amortiguador Delantero HD",
-            qty: 32,
+            id: "REG-403",
+            date: "2026-12-20",
+            client: "Frenos & Embragues Oeste",
+            product: "Batería 12V Reforzada",
+            qty: 15,
+            amount: 1425,
+            driver: "Pedro Salas",
+            route: "Centro-Oeste",
+            status: "carga",
+            updatedAt: "11:00",
+          },
+          {
+            id: "REG-402",
+            date: "2026-12-19",
+            client: "Lubricantes Cabudare S.R.L.",
+            product: "Aceite Sintético 5W-30 (Caja)",
+            qty: 18,
+            amount: 1224,
+            driver: "Carlos Méndez",
+            route: "Ruta Cabudare",
+            status: "despacho",
+            updatedAt: "10:15",
+          },
+          {
+            id: "REG-401",
+            date: "2026-12-18",
+            client: "Taller Diesel El Este",
+            product: "Kit Frenos Cerámicos",
+            qty: 24,
+            amount: 1320,
+            driver: "Luis Herrera",
             route: "Zona Industrial I",
-            status: "despachado",
-            updatedAt: "12:10",
+            status: "despacho",
+            updatedAt: "09:30",
           },
         ],
       };
@@ -1173,7 +1196,7 @@ function renderRetailSystem(branch, root) {
   });
 }
 
-/* ==================== SYSTEM 2: LOGISTICS DISPATCH STATUS & EXACT QUANTITIES ==================== */
+/* ==================== SYSTEM 2: EXCEL-STYLE INTERACTIVE FORM, STATUS & HISTORICAL TABLE ==================== */
 function renderLogisticsSystem(branch, root) {
   const state = getState(branch.id);
 
@@ -1186,53 +1209,282 @@ function renderLogisticsSystem(branch, root) {
   const stats = stages.map((st) => {
     const items = state.shipments.filter((s) => s.status === st.key);
     const totalQty = items.reduce((acc, s) => acc + s.qty, 0);
-    return { ...st, items, count: items.length, totalQty };
+    const totalAmount = items.reduce((acc, s) => acc + (s.amount || 0), 0);
+    return { ...st, items, count: items.length, totalQty, totalAmount };
   });
 
   const grandTotalQty = stats.reduce((s, st) => s + st.totalQty, 0);
+  const grandTotalAmount = stats.reduce((s, st) => s + st.totalAmount, 0);
+  const totalRecords = state.shipments.length;
+
+  // Filtrado y ordenamiento del Histórico de Registros
+  const q = (state.searchQuery || "").trim().toLowerCase();
+  const filteredHistory = state.shipments
+    .filter((s) => state.statusFilter === "todos" || s.status === state.statusFilter)
+    .filter((s) => {
+      if (!q) return true;
+      return (
+        s.id.toLowerCase().includes(q) ||
+        s.client.toLowerCase().includes(q) ||
+        s.product.toLowerCase().includes(q) ||
+        s.driver.toLowerCase().includes(q) ||
+        s.route.toLowerCase().includes(q)
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      switch (state.sortBy) {
+        case "date-asc":
+          return a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+        case "qty-desc":
+          return b.qty - a.qty;
+        case "qty-asc":
+          return a.qty - b.qty;
+        case "amount-desc":
+          return (b.amount || 0) - (a.amount || 0);
+        case "amount-asc":
+          return (a.amount || 0) - (b.amount || 0);
+        case "date-desc":
+        default:
+          return b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+      }
+    });
+
+  const filteredUnits = filteredHistory.reduce((acc, s) => acc + s.qty, 0);
+  const filteredAmount = filteredHistory.reduce((acc, s) => acc + (s.amount || 0), 0);
 
   // Breakdown by product across the 3 exact points
   const byProduct = {};
   state.shipments.forEach((s) => {
     if (!byProduct[s.product]) {
-      byProduct[s.product] = { despacho: 0, carga: 0, despachado: 0, total: 0 };
+      byProduct[s.product] = { despacho: 0, carga: 0, despachado: 0, total: 0, amount: 0 };
     }
     byProduct[s.product][s.status] += s.qty;
     byProduct[s.product].total += s.qty;
+    byProduct[s.product].amount += s.amount || 0;
   });
 
+  const formatDateEs = (iso) => {
+    if (!iso || !iso.includes("-")) return iso || "—";
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  };
+
   root.innerHTML = `
-    <!-- Dashboard exacto de cantidades en cada punto -->
-    <div class="kpi-row-3">
-      ${stats
-        .map(
-          (st) => `
-        <div class="stat-tile ${
-          st.key === "despacho" ? "tile-amber" : st.key === "carga" ? "tile-blue" : "tile-green"
-        }">
-          <span class="stat-tile-label">${st.icon} ${escapeHtml(st.label)}</span>
-          <span class="stat-tile-val">${st.totalQty} u.</span>
-          <span class="stat-tile-sub">
-            En <strong>${st.count}</strong> lote(s) · ${
-              grandTotalQty ? Math.round((st.totalQty / grandTotalQty) * 100) : 0
-            }% del volumen total
-          </span>
-        </div>
-      `
-        )
-        .join("")}
+    <!-- 1. Resumen Informativo de Todos los Registros Realizados -->
+    <div class="kpi-row-4">
+      <div class="stat-tile tile-blue">
+        <span class="stat-tile-label">📋 Total Registros</span>
+        <span class="stat-tile-val">${totalRecords}</span>
+        <span class="stat-tile-sub">${grandTotalQty} unidades acumuladas</span>
+      </div>
+      <div class="stat-tile tile-cyan">
+        <span class="stat-tile-label">💵 Monto Registrado</span>
+        <span class="stat-tile-val">${formatMoney(grandTotalAmount)}</span>
+        <span class="stat-tile-sub">Promedio: ${formatMoney(totalRecords ? grandTotalAmount / totalRecords : 0)}/reg.</span>
+      </div>
+      <div class="stat-tile tile-amber">
+        <span class="stat-tile-label">📦 Despacho / 🚚 Carga</span>
+        <span class="stat-tile-val">${stats[0].totalQty + stats[1].totalQty} u.</span>
+        <span class="stat-tile-sub">${stats[0].count} en despacho · ${stats[1].count} en carga</span>
+      </div>
+      <div class="stat-tile tile-green">
+        <span class="stat-tile-label">✅ Despachados</span>
+        <span class="stat-tile-val">${stats[2].totalQty} u.</span>
+        <span class="stat-tile-sub">${stats[2].count} lote(s) · ${formatMoney(stats[2].totalAmount)}</span>
+      </div>
     </div>
 
-    <!-- Barra visual proporcional de cantidades en los 3 puntos -->
-    <div class="lab-card">
-      <div class="lab-card-head">
+    <!-- 2. Formulario de Ingreso de Data -->
+    <div class="lab-card" style="display:grid;gap:0.9rem;">
+      <div class="lab-card-head" style="margin-bottom:0;">
         <div>
-          <h2>Dashboard Logístico · Distribución exacta de ${grandTotalQty} unidades</h2>
+          <h2>📝 1. Formulario de Ingreso de Data</h2>
           <p class="lab-card-sub">
-            Cambia cualquier lista desplegable en el tablero inferior y observa cómo se recalculan al instante las cantidades en cada punto.
+            Captura cada pedido o despacho con campos guiados y validación automática; al registrar se refleja de inmediato en la tabla histórica, el dashboard y los reportes.
           </p>
         </div>
+        <span class="live-chip">Ingreso guiado</span>
       </div>
+
+      <form class="control-strip" id="logAddShipmentForm" style="padding:0.9rem;background:#f8fbff;">
+        <div class="control-group">
+          <label for="log-date">Fecha</label>
+          <input id="log-date" name="date" type="date" value="2026-12-22" class="control-input" required />
+        </div>
+        <div class="control-group">
+          <label for="log-client">Cliente / Destino</label>
+          <input id="log-client" name="client" type="text" value="AutoRepuestos El Centro C.A." placeholder="Nombre del cliente…" class="control-input" required />
+        </div>
+        <div class="control-group">
+          <label for="log-prod">Producto / Repuesto</label>
+          <select id="log-prod" name="product" class="control-select">
+            ${state.catalog
+              .map(
+                (p) =>
+                  `<option value="${escapeHtml(p.name)}" data-price="${p.unitPrice}">${escapeHtml(p.name)} ($${p.unitPrice}/u)</option>`
+              )
+              .join("")}
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="log-qty">Cantidad (u.)</label>
+          <input id="log-qty" name="qty" type="number" min="1" max="500" value="20" class="control-input" required />
+        </div>
+        <div class="control-group">
+          <label for="log-driver">Chofer asignado</label>
+          <select id="log-driver" name="driver" class="control-select">
+            <option value="Carlos Méndez">Carlos Méndez</option>
+            <option value="Luis Herrera">Luis Herrera</option>
+            <option value="Pedro Salas">Pedro Salas</option>
+            <option value="José Navarro">José Navarro</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="log-route">Ruta / Destino</label>
+          <select id="log-route" name="route" class="control-select">
+            <option value="Zona Industrial I">Zona Industrial I</option>
+            <option value="Ruta Cabudare">Ruta Cabudare</option>
+            <option value="Centro-Oeste">Centro-Oeste</option>
+            <option value="Envío Nacional">Envío Nacional</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="log-stage">Estatus inicial</label>
+          <select id="log-stage" name="status" class="control-select">
+            <option value="despacho">📦 En proceso de despacho</option>
+            <option value="carga">🚚 En proceso de carga</option>
+            <option value="despachado">✅ Despachado</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-md">+ Registrar en Histórico</button>
+      </form>
+    </div>
+
+    <!-- 3. Tabla Histórica Completa con Filtros de Estatus, Ordenamiento y Cambio de Estatus Directo -->
+    <div class="lab-card" style="display:grid;gap:0.95rem;">
+      <div class="lab-card-head" style="margin-bottom:0;">
+        <div>
+          <h2>📊 2. Tabla Histórica de Registros · Filtros, Ordenamiento y Cambio de Estatus</h2>
+          <p class="lab-card-sub">
+            Mostrando <strong>${filteredHistory.length}</strong> de ${totalRecords} registros (${filteredUnits} u. · ${formatMoney(filteredAmount)}). Cambia cualquier estatus directamente en la fila.
+          </p>
+        </div>
+        <span class="live-chip">Cálculo automático</span>
+      </div>
+
+      <!-- Controles de Filtro por Estatus, Búsqueda y Ordenamiento -->
+      <div class="control-strip" style="padding:0.8rem;background:#f8fafc;">
+        <div class="control-group">
+          <label for="log-filter-status">Filtrar por estatus</label>
+          <select id="log-filter-status" class="control-select">
+            <option value="todos" ${state.statusFilter === "todos" ? "selected" : ""}>Todos los estatus (${totalRecords})</option>
+            <option value="despacho" ${state.statusFilter === "despacho" ? "selected" : ""}>📦 En proceso de despacho (${stats[0].count})</option>
+            <option value="carga" ${state.statusFilter === "carga" ? "selected" : ""}>🚚 En proceso de carga (${stats[1].count})</option>
+            <option value="despachado" ${state.statusFilter === "despachado" ? "selected" : ""}>✅ Despachado (${stats[2].count})</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="log-sort-by">Ordenar registros</label>
+          <select id="log-sort-by" class="control-select">
+            <option value="date-desc" ${state.sortBy === "date-desc" ? "selected" : ""}>📅 Fecha: última a primera (más reciente)</option>
+            <option value="date-asc" ${state.sortBy === "date-asc" ? "selected" : ""}>📅 Fecha: primera a última (más antigua)</option>
+            <option value="qty-desc" ${state.sortBy === "qty-desc" ? "selected" : ""}>⬇ Cantidad: mayor a menor</option>
+            <option value="qty-asc" ${state.sortBy === "qty-asc" ? "selected" : ""}>⬆ Cantidad: menor a mayor</option>
+            <option value="amount-desc" ${state.sortBy === "amount-desc" ? "selected" : ""}>💵 Monto USD: mayor a menor</option>
+            <option value="amount-asc" ${state.sortBy === "amount-asc" ? "selected" : ""}>💵 Monto USD: menor a mayor</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="log-search">Buscar cliente / lote / producto</label>
+          <input id="log-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="Ej. Lara, Batería, REG-405…" class="control-input" />
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="demo-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Producto</th>
+              <th>Cant.</th>
+              <th>Monto</th>
+              <th>Chofer / Ruta</th>
+              <th>Estatus (Editable)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              filteredHistory.length
+                ? filteredHistory
+                    .map(
+                      (s) => `
+                  <tr>
+                    <td class="mono-cell">${escapeHtml(s.id)}</td>
+                    <td class="mono-cell">${escapeHtml(formatDateEs(s.date))}</td>
+                    <td><strong>${escapeHtml(s.client)}</strong></td>
+                    <td>${escapeHtml(s.product)}</td>
+                    <td class="mono-cell">${s.qty} u.</td>
+                    <td class="mono-cell">${formatMoney(s.amount || 0)}</td>
+                    <td>${escapeHtml(s.driver)} · <span style="color:#64748b;">${escapeHtml(s.route)}</span></td>
+                    <td>
+                      <select
+                        class="shipment-status-select is-status-${escapeHtml(s.status)}"
+                        data-log-change-status="${escapeHtml(s.id)}"
+                        aria-label="Cambiar estatus de ${escapeHtml(s.id)}"
+                      >
+                        <option value="despacho" ${s.status === "despacho" ? "selected" : ""}>📦 En despacho</option>
+                        <option value="carga" ${s.status === "carga" ? "selected" : ""}>🚚 En carga</option>
+                        <option value="despachado" ${s.status === "despachado" ? "selected" : ""}>✅ Despachado</option>
+                      </select>
+                    </td>
+                  </tr>
+                `
+                    )
+                    .join("")
+                : `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:1rem;">No se encontraron registros para el filtro aplicado.</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Dashboard y Emisión de Reportes de Todos los Registros Realizados -->
+    <div class="lab-card" style="display:grid;gap:1rem;">
+      <div class="lab-card-head" style="margin-bottom:0;">
+        <div>
+          <h3>📈 3. Dashboard y Reporte Informativo de Todos los Registros</h3>
+          <p class="lab-card-sub">
+            Distribución en vivo de los ${totalRecords} registros (${grandTotalQty} unidades · ${formatMoney(grandTotalAmount)}) por estatus y por artículo, listo para emitir reporte.
+          </p>
+        </div>
+        <button type="button" class="btn btn-amber btn-sm" id="logEmitReportBtn">
+          📄 Emitir Reporte Resumen
+        </button>
+      </div>
+
+      <div class="kpi-row-3">
+        ${stats
+          .map(
+            (st) => `
+          <div class="stat-tile ${
+            st.key === "despacho" ? "tile-amber" : st.key === "carga" ? "tile-blue" : "tile-green"
+          }">
+            <span class="stat-tile-label">${st.icon} ${escapeHtml(st.label)}</span>
+            <span class="stat-tile-val">${st.totalQty} u.</span>
+            <span class="stat-tile-sub">
+              <strong>${st.count}</strong> registro(s) · ${formatMoney(st.totalAmount)} (${
+                grandTotalQty ? Math.round((st.totalQty / grandTotalQty) * 100) : 0
+              }%)
+            </span>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+
       <div class="pipeline-bar-track">
         ${stats
           .map((st) => {
@@ -1245,112 +1497,17 @@ function renderLogisticsSystem(branch, root) {
           })
           .join("")}
       </div>
-    </div>
 
-    <!-- Barra de simulación rápida con listas desplegables -->
-    <form class="control-strip" id="logAddShipmentForm">
-      <div class="control-group">
-        <label for="log-prod">Producto / Repuesto</label>
-        <select id="log-prod" name="product" class="control-select">
-          ${state.catalog
-            .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
-            .join("")}
-        </select>
-      </div>
-      <div class="control-group" style="max-width:130px;">
-        <label for="log-qty">Cantidad (u.)</label>
-        <input id="log-qty" name="qty" type="number" min="1" max="500" value="20" class="control-input" required />
-      </div>
-      <div class="control-group">
-        <label for="log-route">Ruta / Destino</label>
-        <select id="log-route" name="route" class="control-select">
-          <option value="Zona Industrial I">Zona Industrial I</option>
-          <option value="Ruta Cabudare">Ruta Cabudare</option>
-          <option value="Centro-Oeste">Centro-Oeste</option>
-          <option value="Envío Nacional">Envío Nacional</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="log-stage">Estatus inicial</label>
-        <select id="log-stage" name="status" class="control-select">
-          <option value="despacho">En proceso de despacho</option>
-          <option value="carga">En proceso de carga</option>
-          <option value="despachado">Despachado</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-primary btn-md">+ Simular lote</button>
-    </form>
-
-    <!-- Tablero de 3 columnas con lista desplegable de estatus en cada tarjeta -->
-    <div class="logistics-board">
-      ${stats
-        .map(
-          (st) => `
-        <div class="lane-col ${st.laneClass}">
-          <div class="lane-head">
-            <h3>${st.icon} ${escapeHtml(st.label)}</h3>
-            <span class="lane-qty-badge">${st.totalQty} u.</span>
-          </div>
-          ${
-            st.items.length
-              ? st.items
-                  .map(
-                    (s) => `
-                <div class="shipment-card">
-                  <div class="shipment-top">
-                    <span class="sku-code">${escapeHtml(s.id)}</span>
-                    <span class="shipment-units">${s.qty} unidades</span>
-                  </div>
-                  <div>
-                    <strong style="font-size:0.88rem;color:#061830;">${escapeHtml(s.product)}</strong>
-                    <div style="font-size:0.75rem;color:#64748b;">
-                      Destino: ${escapeHtml(s.route)} · Act: ${escapeHtml(s.updatedAt)}
-                    </div>
-                  </div>
-                  <select
-                    class="shipment-status-select is-status-${escapeHtml(s.status)}"
-                    data-log-change-status="${escapeHtml(s.id)}"
-                    aria-label="Cambiar estatus de ${escapeHtml(s.id)}"
-                  >
-                    <option value="despacho" ${s.status === "despacho" ? "selected" : ""}>
-                      📦 En proceso de despacho
-                    </option>
-                    <option value="carga" ${s.status === "carga" ? "selected" : ""}>
-                      🚚 En proceso de carga
-                    </option>
-                    <option value="despachado" ${s.status === "despachado" ? "selected" : ""}>
-                      ✅ Despachado
-                    </option>
-                  </select>
-                </div>
-              `
-                  )
-                  .join("")
-              : `<div style="font-size:0.8rem;color:#64748b;text-align:center;padding:1rem 0;">Sin lotes en este punto</div>`
-          }
-        </div>
-      `
-        )
-        .join("")}
-    </div>
-
-    <!-- Matriz exacta por producto en cada punto -->
-    <div class="lab-card">
-      <div class="lab-card-head">
-        <div>
-          <h3>Resumen exacto por producto en cada punto logístico</h3>
-          <p class="lab-card-sub">Evidencia clara de cuántas unidades de cada artículo están en despacho, carga o ya despachadas.</p>
-        </div>
-      </div>
       <div class="table-scroll">
         <table class="demo-table">
           <thead>
             <tr>
               <th>Producto</th>
-              <th>📦 En proceso de despacho</th>
-              <th>🚚 En proceso de carga</th>
+              <th>📦 En despacho</th>
+              <th>🚚 En carga</th>
               <th>✅ Despachado</th>
-              <th>Total producto</th>
+              <th>Total unidades</th>
+              <th>Total USD</th>
             </tr>
           </thead>
           <tbody>
@@ -1363,6 +1520,7 @@ function renderLogisticsSystem(branch, root) {
                 <td class="mono-cell" style="color:#0056b3;">${q.carga} u.</td>
                 <td class="mono-cell" style="color:#059669;">${q.despachado} u.</td>
                 <td class="mono-cell">${q.total} u.</td>
+                <td class="mono-cell">${formatMoney(q.amount)}</td>
               </tr>
             `
               )
@@ -1376,17 +1534,53 @@ function renderLogisticsSystem(branch, root) {
   document.getElementById("logAddShipmentForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;
-    const id = `LOT-${Math.floor(410 + Math.random() * 580)}`;
+    const id = `REG-${Math.floor(410 + Math.random() * 580)}`;
+    const qty = Math.max(1, Number(form.qty.value) || 1);
+    const prodName = form.product.value;
+    const catItem = state.catalog.find((c) => c.name === prodName);
+    const unitPrice = catItem ? catItem.unitPrice : 50;
     state.shipments.unshift({
       id,
-      product: form.product.value,
-      qty: Math.max(1, Number(form.qty.value) || 1),
+      date: form.date.value || "2026-12-22",
+      client: form.client.value.trim() || "Cliente General",
+      product: prodName,
+      qty,
+      amount: qty * unitPrice,
+      driver: form.driver.value,
       route: form.route.value,
       status: form.status.value,
       updatedAt: nowTime(),
     });
-    showToast(`Lote ${id} ingresado al tablero logístico.`);
+    showToast(`Registro ${id} guardado en el histórico (${qty} u. · ${formatMoney(qty * unitPrice)}).`);
     renderLogisticsSystem(branch, root);
+  });
+
+  document.getElementById("log-filter-status")?.addEventListener("change", (e) => {
+    state.statusFilter = e.target.value;
+    renderLogisticsSystem(branch, root);
+  });
+
+  document.getElementById("log-sort-by")?.addEventListener("change", (e) => {
+    state.sortBy = e.target.value;
+    renderLogisticsSystem(branch, root);
+  });
+
+  document.getElementById("log-search")?.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderLogisticsSystem(branch, root);
+    const input = document.getElementById("log-search");
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  });
+
+  document.getElementById("logEmitReportBtn")?.addEventListener("click", () => {
+    showToast(
+      `Reporte generado: ${totalRecords} registros · ${grandTotalQty} u. · ${formatMoney(
+        grandTotalAmount
+      )} (${stats[2].count} despachados, ${stats[1].count} en carga, ${stats[0].count} en despacho).`
+    );
   });
 
   root.querySelectorAll("[data-log-change-status]").forEach((sel) => {
@@ -1396,7 +1590,7 @@ function renderLogisticsSystem(branch, root) {
       item.status = e.target.value;
       item.updatedAt = nowTime();
       const label = stages.find((st) => st.key === item.status)?.label || item.status;
-      showToast(`${item.id} (${item.qty} u.) movido a "${label}".`);
+      showToast(`${item.id} (${item.qty} u.) actualizado a "${label}".`);
       renderLogisticsSystem(branch, root);
     });
   });

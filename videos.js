@@ -213,189 +213,293 @@ const VIDEO_CATALOG = [
     id: "excel-a-sistema",
     order: 2,
     company: "DistriPartes Express",
-    title: "Consola Operativa de Despacho: Chofer, Destino y Estatus",
+    title: "Formulario de Ingreso de Data, Histórico Filtrable, Dashboard y Reportes",
     rubro: "Repuestos Automotrices",
     phases: [
-      { label: "Fase 1 · Chofer y destino", startStep: 0, endStep: 2 },
-      { label: "Fase 2 · Carga y precinto", startStep: 3, endStep: 4 },
-      { label: "Fase 3 · Despachado y KPIs", startStep: 5, endStep: 6 },
+      { label: "1. Ingreso de data", startStep: 0, endStep: 1 },
+      { label: "2. Cambio estatus", startStep: 2, endStep: 3 },
+      { label: "3. Histórico y orden", startStep: 4, endStep: 5 },
+      { label: "4. Dashboard y reporte", startStep: 6, endStep: 7 },
     ],
     summary:
-      "Proceso logístico real: el operador asigna chofer, placa y destino a un lote, cambia su estatus por En proceso de despacho → En proceso de carga → Despachado y el dashboard actualiza cantidades exactas.",
+      "Formulario estructurado de ingreso de data que alimenta automáticamente una tabla histórica filtrable por estatus y ordenable (mayor a menor, menor a mayor, fecha última a primera), generando dashboard y reportes informativos al instante.",
     steps: [
       {
-        caption: "Paso 1/7 · El operador Luis Ramírez abre la consola operativa y selecciona LOT-406 (Batería 12V · 30 u.).",
-        target: "op-lot",
+        caption: "Paso 1/8 · Formulario de ingreso de data: el operador registra Fecha, Cliente, Producto, Cantidad y Chofer con validación automática.",
+        target: "dp-form",
         state: {
-          driver: "", plate: "", dest: "", typingField: null,
-          status: "despacho", desp: 42, carga: 55, done: 32, sealed: false, highlight: "op-lot",
+          scene: "form", client: "AutoRepuestos Lara C.A.", typingClient: true,
+          product: "Batería 12V Reforzada", qty: 30, amount: "$2,850", driver: "Carlos Méndez",
+          status: "despacho", saved: false, highlight: "dp-form",
         },
       },
       {
-        caption: 'Paso 2/7 · Escribe el nombre del chofer asignado: "Carlos Méndez" y vehículo "NPR · Placa A48-KL2".',
-        target: "op-driver",
+        caption: 'Paso 2/8 · Se guarda el registro #REG-406 ("AutoRepuestos Lara · 30 u. · $2,850") — pasa automáticamente a la tabla histórica.',
+        target: "dp-submit",
         state: {
-          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "", typingField: "driver",
-          status: "despacho", desp: 42, carga: 55, done: 32, sealed: false, highlight: "op-driver",
+          scene: "form", client: "AutoRepuestos Lara C.A.", typingClient: false,
+          product: "Batería 12V Reforzada", qty: 30, amount: "$2,850", driver: "Carlos Méndez",
+          status: "despacho", saved: true, highlight: "dp-submit",
         },
       },
       {
-        caption: 'Paso 3/7 · Ingresa el destino exacto: "Zona Industrial I · Galpón 4" y registra el lote en despacho (72 u.).',
-        target: "op-dest",
+        caption: 'Paso 3/8 · Cambio de estatus en vivo: el operador mueve #REG-406 de "📦 En despacho" a "🚚 En proceso de carga".',
+        target: "dp-status-row",
         state: {
-          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: "dest",
-          status: "despacho", desp: 72, carga: 55, done: 32, sealed: false, highlight: "op-dest",
+          scene: "history", reg406Status: "carga", statusFilter: "Todos los estatus",
+          sortLabel: "📅 Fecha: última a primera", sortMode: "date-desc", highlight: "dp-status-row",
         },
       },
       {
-        caption: 'Paso 4/7 · El camión llega al muelle: el operador cambia el estatus a "🚚 En proceso de carga" (Carga: 85 u.).',
-        target: "op-status",
+        caption: 'Paso 4/8 · Al salir el despacho con Carlos Méndez, el estatus pasa a "✅ Despachado" y actualiza el histórico al instante.',
+        target: "dp-status-row",
         state: {
-          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
-          status: "carga", desp: 42, carga: 85, done: 32, sealed: false, highlight: "op-status",
+          scene: "history", reg406Status: "despachado", statusFilter: "Todos los estatus",
+          sortLabel: "📅 Fecha: última a primera", sortMode: "date-desc", highlight: "dp-status-row",
         },
       },
       {
-        caption: "Paso 5/7 · Verifica las 30 unidades cargadas en el camión NPR y coloca el precinto #PR-902.",
-        target: "lane-carga",
+        caption: 'Paso 5/8 · Filtros de la tabla histórica: al filtrar por estatus "✅ Despachado" se muestran únicamente los registros despachados.',
+        target: "dp-filters",
         state: {
-          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
-          status: "carga", desp: 42, carga: 85, done: 32, sealed: true, highlight: "lane-carga",
+          scene: "history", reg406Status: "despachado", statusFilter: "✅ Despachado",
+          sortLabel: "📅 Fecha: última a primera", sortMode: "date-desc", highlight: "dp-filters",
         },
       },
       {
-        caption: 'Paso 6/7 · El operador cambia el estatus final a "✅ Despachado" — se emite la guía de salida a las 10:42 AM.',
-        target: "lane-done",
+        caption: "Paso 6/8 · Ordenamiento en vivo: ordena por Fecha (última a primera / primera a última) o de Mayor a Menor y Menor a Mayor.",
+        target: "dp-sort",
         state: {
-          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
-          status: "despachado", desp: 42, carga: 55, done: 62, sealed: true, highlight: "lane-done",
+          scene: "history", reg406Status: "despachado", statusFilter: "Todos los estatus",
+          sortLabel: "⬇ Mayor a menor (Cantidad)", sortMode: "qty-desc", sortOpen: true, highlight: "dp-sort",
         },
       },
       {
-        caption: "Paso 7/7 · Resultado final: el Dashboard muestra exactamente cuántas unidades hay en cada etapa en vivo.",
-        target: "log-kpi",
+        caption: "Paso 7/8 · Dashboard y Resumen Informativo: consolida los 6 registros realizados (159 u. · $10,307) por estatus y volumen.",
+        target: "dp-summary",
         state: {
-          driver: "Carlos Méndez", plate: "NPR · A48-KL2", dest: "Zona Industrial I · Galpón 4", typingField: null,
-          status: "despachado", desp: 42, carga: 55, done: 62, sealed: true, highlight: "log-kpi",
+          scene: "summary", reportExported: false, highlight: "dp-summary",
+        },
+      },
+      {
+        caption: "Paso 8/8 · Emisión de Reportes: genera el reporte informativo PDF/Excel directamente desde los registros cargados en el formulario.",
+        target: "dp-report-btn",
+        state: {
+          scene: "summary", reportExported: true, highlight: "dp-report-btn",
         },
       },
     ],
     render(s) {
-      const total = s.desp + s.carga + s.done;
-      const p1 = Math.round((s.desp / total) * 100);
-      const p2 = Math.round((s.carga / total) * 100);
-      const p3 = 100 - p1 - p2;
-      const statusText =
-        s.status === "despacho"
-          ? "📦 En proceso de despacho"
-          : s.status === "carga"
-          ? "🚚 En proceso de carga"
-          : "✅ Despachado (Guía emitida)";
+      if (s.scene === "form") {
+        return `
+          <div class="fv-shell is-dark">
+            <aside class="fv-sidebar">
+              <div class="fv-rail-icon is-active" title="Formulario Vaciado">📝</div>
+              <div class="fv-rail-icon" title="Histórico">📋</div>
+              <div class="fv-rail-icon" title="Resumen">📊</div>
+            </aside>
+            <div class="fv-main">
+              <div class="fv-topbar">
+                <span style="font-size:11.5px;font-weight:800;color:#7dd3fc;">📝 DistriPartes Express · Formulario de Ingreso de Data</span>
+                <span class="v-pill v-pill-green">Validación en vivo</span>
+              </div>
 
-      return `
-        <div class="v-app-bar">
-          <span>🚚 DistriPartes Express · Consola Operativa de Despacho</span>
-          <span class="v-app-bar-user">Operador: Luis Ramírez · Turno Mañana</span>
-        </div>
+              <div class="v-grid-2" style="grid-template-columns:1.2fr 0.8fr;flex:1;">
+                <div class="fv-glass-card ${s.highlight === "dp-form" ? "v-focus" : ""}" data-v-target="dp-form" style="display:grid;gap:7px;align-content:start;">
+                  <span class="v-label" style="color:#fbbf24;">Nuevo Registro de Pedido / Despacho</span>
+                  <div class="v-grid-2" style="gap:6px;">
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Fecha</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fff;"><span>22/12/2026</span></div>
+                    </div>
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Estatus inicial</label>
+                      <div class="v-fake-input" style="background:rgba(245,158,11,0.18);color:#fde68a;border-color:rgba(245,158,11,0.5);"><span>📦 En despacho</span><span>▾</span></div>
+                    </div>
+                  </div>
+                  <div class="v-field-row">
+                    <label style="color:#93c5fd;">Cliente / Destino</label>
+                    <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fff;">
+                      <span ${s.typingClient ? `data-typewriter="${s.client}"` : ""}>${s.typingClient ? "" : s.client}</span>
+                    </div>
+                  </div>
+                  <div class="v-grid-2" style="gap:6px;">
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Producto</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fff;"><span>${s.product}</span></div>
+                    </div>
+                    <div class="v-field-row">
+                      <label style="color:#93c5fd;">Cantidad · Monto</label>
+                      <div class="v-fake-input" style="background:rgba(255,255,255,0.1);color:#fcd34d;"><span>${s.qty} u. · ${s.amount}</span></div>
+                    </div>
+                  </div>
+                  <button type="button" class="v-fake-btn is-amber ${s.highlight === "dp-submit" ? "v-focus" : ""}" data-v-target="dp-submit">
+                    + Guardar en Tabla Histórica
+                  </button>
+                  ${s.saved ? `<div class="v-toast-banner">✓ #REG-406 guardado y sumado al histórico</div>` : ""}
+                </div>
 
-        <div class="v-grid-2" style="grid-template-columns: 330px minmax(0, 1fr);">
-          <!-- Ficha operativa que manipula el operador -->
-          <div class="v-card is-dark" style="display:grid;gap:7px;">
-            <span class="v-label">📋 Ficha Operativa de Lote</span>
-            <div class="v-fake-input ${s.highlight === "op-lot" ? "v-focus" : ""}" data-v-target="op-lot">
-              <span>LOT-406 · Batería 12V (30 u.)</span>
-              <span>▾</span>
-            </div>
-            <div class="v-grid-2" style="gap:6px;">
-              <div class="v-field-row">
-                <label>Chofer asignado</label>
-                <div class="v-fake-input ${s.highlight === "op-driver" ? "v-focus" : ""}" data-v-target="op-driver">
-                  <span ${s.typingField === "driver" ? `data-typewriter="${s.driver}"` : ""}>${
-                    s.typingField === "driver" ? "" : s.driver || "Asignar chofer…"
-                  }</span>
+                <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
+                  <span class="v-label" style="color:#7dd3fc;">Últimos registros cargados</span>
+                  <div style="display:grid;gap:5px;font-size:10.3px;">
+                    ${
+                      s.saved
+                        ? `<div style="padding:6px 8px;border-radius:8px;background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.45);">
+                             <div style="display:flex;justify-content:space-between;"><strong>#REG-406 · 22/12</strong><strong style="color:#fcd34d;">30 u.</strong></div>
+                             <div style="color:#d1fae5;font-size:9.6px;">AutoRepuestos Lara · $2,850</div>
+                           </div>`
+                        : ""
+                    }
+                    <div style="padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                      <div style="display:flex;justify-content:space-between;"><strong>#REG-405 · 22/12</strong><span>32 u.</span></div>
+                      <div style="color:#94a3b8;font-size:9.6px;">Amortiguador HD · $2,368</div>
+                    </div>
+                    <div style="padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                      <div style="display:flex;justify-content:space-between;"><strong>#REG-404 · 21/12</strong><span>40 u.</span></div>
+                      <div style="color:#94a3b8;font-size:9.6px;">Filtro de Aire · $1,120</div>
+                    </div>
+                    <div style="padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                      <div style="display:flex;justify-content:space-between;"><strong>#REG-403 · 20/12</strong><span>15 u.</span></div>
+                      <div style="color:#94a3b8;font-size:9.6px;">Batería 12V · $1,425</div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="v-field-row">
-                <label>Vehículo / Placa</label>
-                <div class="v-fake-input"><span>${s.plate || "—"}</span></div>
-              </div>
             </div>
-            <div class="v-field-row">
-              <label>Destino de entrega</label>
-              <div class="v-fake-input ${s.highlight === "op-dest" ? "v-focus" : ""}" data-v-target="op-dest">
-                <span ${s.typingField === "dest" ? `data-typewriter="${s.dest}"` : ""}>${
-                  s.typingField === "dest" ? "" : s.dest || "Escribir destino…"
-                }</span>
-              </div>
-            </div>
-            <div class="v-field-row">
-              <label>Estatus operativo (lista desplegable)</label>
-              <div class="v-fake-input ${s.highlight === "op-status" ? "v-focus" : ""}" data-v-target="op-status" style="border-color:#f59e0b;">
-                <span>${statusText}</span>
-                <span>▾</span>
-              </div>
-            </div>
-            ${s.sealed ? `<div class="v-toast-banner">✓ Precinto #PR-902 verificado · Chofer: ${s.driver}</div>` : ""}
           </div>
+        `;
+      }
 
-          <!-- Derecha: Dashboard de cantidades exactas + 3 carriles -->
-          <div style="display:grid;gap:9px;align-content:start;">
-            <div class="v-grid-3 ${s.highlight === "log-kpi" ? "v-focus" : ""}" data-v-target="log-kpi">
-              <div class="v-card" style="border-top:3px solid #d97706;padding:9px;">
-                <span class="v-label">📦 Despacho</span>
-                <div class="v-big-num">${s.desp} u.</div>
+      if (s.scene === "history") {
+        let rows = [
+          { id: "#REG-406", date: "22/12", client: "AutoRepuestos Lara", prod: "Batería 12V", qty: 30, usd: "$2,850", status: s.reg406Status },
+          { id: "#REG-405", date: "22/12", client: "AutoRepuestos Lara", prod: "Amortiguador HD", qty: 32, usd: "$2,368", status: "despachado" },
+          { id: "#REG-404", date: "21/12", client: "Motor Centro", prod: "Filtro de Aire", qty: 40, usd: "$1,120", status: "carga" },
+          { id: "#REG-403", date: "20/12", client: "Frenos Oeste", prod: "Batería 12V", qty: 15, usd: "$1,425", status: "carga" },
+          { id: "#REG-401", date: "18/12", client: "Taller El Este", prod: "Kit Frenos", qty: 24, usd: "$1,320", status: "despacho" },
+        ];
+        if (s.statusFilter === "✅ Despachado") {
+          rows = rows.filter((r) => r.status === "despachado");
+        }
+        if (s.sortMode === "qty-desc") {
+          rows = rows.slice().sort((a, b) => b.qty - a.qty);
+        }
+        const badgeFor = (st) =>
+          st === "despachado"
+            ? `<span class="v-pill v-pill-green">✅ Despachado ▾</span>`
+            : st === "carga"
+            ? `<span class="v-pill v-pill-blue">🚚 En carga ▾</span>`
+            : `<span class="v-pill v-pill-amber">📦 En despacho ▾</span>`;
+
+        return `
+          <div class="fv-shell is-dark">
+            <aside class="fv-sidebar">
+              <div class="fv-rail-icon" title="Formulario">📝</div>
+              <div class="fv-rail-icon is-active" title="Histórico">📋</div>
+              <div class="fv-rail-icon" title="Resumen">📊</div>
+            </aside>
+            <div class="fv-main">
+              <div class="fv-topbar">
+                <div class="fv-filter-row" style="position:relative;">
+                  <span class="fv-filter-pill ${s.highlight === "dp-filters" ? "v-focus" : ""}" data-v-target="dp-filters">🔎 Estatus: ${s.statusFilter} ▾</span>
+                  <span class="fv-filter-pill ${s.highlight === "dp-sort" ? "v-focus" : ""}" data-v-target="dp-sort">↕ ${s.sortLabel} ▾</span>
+                  ${
+                    s.sortOpen
+                      ? `<div style="position:absolute;top:29px;left:155px;z-index:20;background:#0a2244;border:1.5px solid #00b4d8;border-radius:10px;padding:6px;color:#fff;font-size:10px;min-width:210px;box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+                           <div style="color:#7dd3fc;font-weight:800;margin-bottom:3px;">ORDENAR HISTÓRICO</div>
+                           <div style="padding:2px 6px;">📅 Fecha: última a primera</div>
+                           <div style="padding:2px 6px;">📅 Fecha: primera a última</div>
+                           <div style="padding:2px 6px;border-radius:4px;background:rgba(245,158,11,0.28);color:#fde68a;font-weight:700;">✓ ⬇ Mayor a menor (Cant./USD)</div>
+                           <div style="padding:2px 6px;">⬆ Menor a mayor (Cant./USD)</div>
+                         </div>`
+                      : ""
+                  }
+                </div>
+                <span class="v-pill v-pill-blue">${rows.length} registros</span>
               </div>
-              <div class="v-card" style="border-top:3px solid #0056b3;padding:9px;">
-                <span class="v-label">🚚 En carga</span>
-                <div class="v-big-num">${s.carga} u.</div>
+
+              <div class="fv-glass-card" style="display:grid;gap:6px;flex:1;align-content:start;">
+                <span class="v-label" style="margin:0;color:#7dd3fc;">📋 Tabla Histórica Completa (con Estatus Editable en Fila)</span>
+                <div style="display:grid;grid-template-columns:72px 54px 1fr 110px 52px 66px 118px;gap:6px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,0.08);font-size:9px;font-weight:800;color:#93c5fd;text-transform:uppercase;">
+                  <span>ID</span><span>Fecha</span><span>Cliente</span><span>Producto</span><span>Cant.</span><span>Monto</span><span style="text-align:right;">Estatus</span>
+                </div>
+                <div style="display:grid;gap:5px;font-size:10.3px;">
+                  ${rows
+                    .map(
+                      (r) => `
+                    <div class="${r.id === "#REG-406" && s.highlight === "dp-status-row" ? "v-focus" : ""}" ${
+                        r.id === "#REG-406" ? 'data-v-target="dp-status-row"' : ""
+                      } style="display:grid;grid-template-columns:72px 54px 1fr 110px 52px 66px 118px;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:${
+                        r.id === "#REG-406" ? "rgba(0,180,216,0.16)" : "rgba(255,255,255,0.05)"
+                      };border:1px solid ${r.id === "#REG-406" ? "rgba(0,180,216,0.45)" : "rgba(255,255,255,0.08)"};">
+                      <strong style="font-family:var(--font-mono);color:#7dd3fc;">${r.id}</strong>
+                      <span style="font-family:var(--font-mono);color:#cbd5e1;">${r.date}</span>
+                      <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.client}</strong>
+                      <span style="color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.prod}</span>
+                      <strong style="font-family:var(--font-mono);">${r.qty} u.</strong>
+                      <strong style="font-family:var(--font-mono);color:#fcd34d;">${r.usd}</strong>
+                      <span style="text-align:right;">${badgeFor(r.status)}</span>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
               </div>
-              <div class="v-card" style="border-top:3px solid #059669;padding:9px;">
-                <span class="v-label">✅ Despachado</span>
-                <div class="v-big-num">${s.done} u.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fv-shell is-dark">
+          <aside class="fv-sidebar">
+            <div class="fv-rail-icon" title="Formulario">📝</div>
+            <div class="fv-rail-icon" title="Histórico">📋</div>
+            <div class="fv-rail-icon is-active" title="Resumen">📊</div>
+          </aside>
+          <div class="fv-main ${s.highlight === "dp-summary" ? "v-focus" : ""}" data-v-target="dp-summary">
+            <div class="fv-topbar">
+              <span style="font-size:11.5px;font-weight:800;color:#7dd3fc;">📊 Dashboard y Emisión de Reportes · DistriPartes Express</span>
+              <span class="v-pill v-pill-amber ${s.highlight === "dp-report-btn" ? "v-focus" : ""}" data-v-target="dp-report-btn">${
+                s.reportExported ? "✓ Reporte PDF / Excel Emitido" : "📄 Emitir Reporte"
+              }</span>
+            </div>
+            <div class="v-grid-4">
+              <div class="fv-glass-card">
+                <span class="v-label" style="color:#7dd3fc;">Registros</span>
+                <div class="v-big-num" style="color:#fff;">6</div>
+              </div>
+              <div class="fv-glass-card">
+                <span class="v-label" style="color:#7dd3fc;">Total Unidades</span>
+                <div class="v-big-num" style="color:#38bdf8;">159 u.</div>
+              </div>
+              <div class="fv-glass-card">
+                <span class="v-label" style="color:#fbbf24;">Monto Total</span>
+                <div class="v-big-num" style="color:#fcd34d;">$10,307</div>
+              </div>
+              <div class="fv-glass-card">
+                <span class="v-label" style="color:#6ee7b7;">Despachado</span>
+                <div class="v-big-num" style="color:#6ee7b7;">62 u.</div>
               </div>
             </div>
 
-            <div class="v-grid-3">
-              <div class="v-card" style="background:#fffbeb;padding:9px;">
-                <span class="v-label" style="color:#b45309;">En despacho</span>
-                <div style="font-size:11px;color:#475569;">LOT-401 (24 u.)<br/>LOT-402 (18 u.)</div>
-                ${
-                  s.status === "despacho" && s.desp > 42
-                    ? `<div style="margin-top:5px;padding:5px;border-radius:7px;background:#fff;border:1.5px solid #d97706;font-size:10.5px;"><strong>LOT-406 (30 u.)</strong><br/>${s.driver}</div>`
-                    : ""
-                }
+            <div class="fv-glass-card" style="display:grid;gap:8px;flex:1;align-content:start;">
+              <span class="v-label" style="margin:0;color:#fbbf24;">Distribución Acumulada por Estatus (6 registros)</span>
+              <div style="display:flex;height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.1);">
+                <div style="width:26%;background:#d97706;"></div>
+                <div style="width:35%;background:#0056b3;"></div>
+                <div style="width:39%;background:#059669;"></div>
               </div>
-
-              <div class="v-card ${s.highlight === "lane-carga" ? "v-focus" : ""}" data-v-target="lane-carga" style="background:#eff6ff;padding:9px;">
-                <span class="v-label" style="color:#0056b3;">En carga</span>
-                <div style="font-size:11px;color:#475569;">LOT-403 (15 u.)<br/>LOT-404 (40 u.)</div>
-                ${
-                  s.status === "carga"
-                    ? `<div style="margin-top:5px;padding:5px;border-radius:7px;background:#fff;border:1.5px solid #0056b3;font-size:10.5px;"><strong>LOT-406 (30 u.)</strong><br/>${s.driver} · ${s.plate}</div>`
-                    : ""
-                }
-              </div>
-
-              <div class="v-card ${s.highlight === "lane-done" ? "v-focus" : ""}" data-v-target="lane-done" style="background:#ecfdf5;padding:9px;">
-                <span class="v-label" style="color:#059669;">Despachado</span>
-                <div style="font-size:11px;color:#475569;">LOT-405 (32 u.)</div>
-                ${
-                  s.status === "despachado"
-                    ? `<div style="margin-top:5px;padding:5px;border-radius:7px;background:#fff;border:1.5px solid #059669;font-size:10.5px;"><strong>LOT-406 (30 u.) ✓</strong><br/>${s.driver} · 10:42 AM</div>`
-                    : ""
-                }
-              </div>
-            </div>
-
-            <div class="v-card" style="padding:9px 11px;">
-              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px;">
-                <span>Distribución en tiempo real</span>
-                <span>Total monitoreado: ${total} unidades</span>
-              </div>
-              <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:#e2ecf6;">
-                <div style="width:${p1}%;background:#d97706;transition:width 0.45s ease;"></div>
-                <div style="width:${p2}%;background:#0056b3;transition:width 0.45s ease;"></div>
-                <div style="width:${p3}%;background:#059669;transition:width 0.45s ease;"></div>
+              <div class="v-grid-3" style="font-size:10.8px;">
+                <div style="padding:7px 9px;border-radius:9px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);">
+                  <strong style="color:#fcd34d;">📦 En despacho</strong><br/>42 u. · 2 reg. · $2,544
+                </div>
+                <div style="padding:7px 9px;border-radius:9px;background:rgba(0,180,216,0.16);border:1px solid rgba(0,180,216,0.4);">
+                  <strong style="color:#7dd3fc;">🚚 En carga</strong><br/>55 u. · 2 reg. · $2,545
+                </div>
+                <div style="padding:7px 9px;border-radius:9px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);">
+                  <strong style="color:#6ee7b7;">✅ Despachado</strong><br/>62 u. · 2 reg. · $5,218
+                </div>
               </div>
             </div>
           </div>
