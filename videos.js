@@ -1141,140 +1141,302 @@ const VIDEO_CATALOG = [
     id: "control-inventario",
     order: 5,
     company: "FerroTech Industrial",
-    title: "Semáforo de Bodega y Emisión de Orden de Compra",
+    title: "Bajo Stock por Proveedor, Niveles de Reposición y Predicción de Consumo",
     rubro: "Ferretería e Insumos",
     phases: [
-      { label: "Fase 1 · Simulación demanda", startStep: 0, endStep: 2 },
-      { label: "Fase 2 · Orden de compra", startStep: 3, endStep: 4 },
-      { label: "Fase 3 · Reposición óptima", startStep: 5, endStep: 6 },
+      { label: "1. Filtros bajo stock", startStep: 0, endStep: 1 },
+      { label: "2. Predicción consumo", startStep: 2, endStep: 3 },
+      { label: "3. Pedido por proveedor", startStep: 4, endStep: 5 },
+      { label: "4. Niveles óptimos", startStep: 6, endStep: 6 },
     ],
     summary:
-      "Proceso real de compras: el jefe de almacén simula un pico de demanda a 22 días, detecta los SKUs críticos, rellena proveedor y nota en la Orden de Compra #OC-2026-18 y repone el stock.",
+      "Filtra productos bajo stock por proveedor, analiza los niveles de reposición (Mínimo, Punto de Reorden y Máximo), calcula la predicción de días de consumo restantes y genera la sugerencia de pedido por proveedor.",
     steps: [
       {
-        caption: "Paso 1/7 · El jefe de compras Roberto Silva revisa la bodega bajo demanda normal (1.0x · 7 días).",
-        target: "wh-ctrl",
+        caption: "Paso 1/7 · Panel de inventario FerroTech: muestra todos los SKUs con sus niveles de reposición, proveedor y días de consumo proyectados.",
+        target: "ft-filters",
         state: {
-          scenario: "Demanda normal (1.0x)", days: 7, fer101: 12, st1: "critico", st2: "optimo",
-          supplier: "", typingSup: false, orderUsd: 551, approved: false, highlight: "wh-ctrl",
+          scene: "inventory", stockFilter: "Todos los productos", supplierFilter: "Todos los proveedores",
+          scenario: "Demanda normal (1.0x)", mult: 1.0, filterOpen: false, highlight: "ft-filters",
         },
       },
       {
-        caption: 'Paso 2/7 · Cambia el escenario a "Pico de demanda (+50%)" y proyecta consumo a 22 días.',
-        target: "wh-ctrl",
+        caption: 'Paso 2/7 · Se aplica el filtro "🔴 Solo bajo stock" para aislar únicamente los artículos que requieren sugerencia de pedido.',
+        target: "ft-filters",
         state: {
-          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
-          supplier: "", typingSup: false, orderUsd: 815, approved: false, highlight: "wh-ctrl",
+          scene: "inventory", stockFilter: "🔴 Solo bajo stock", supplierFilter: "Todos los proveedores",
+          scenario: "Pico de demanda (+50%)", mult: 1.5, filterOpen: true, highlight: "ft-filters",
         },
       },
       {
-        caption: "Paso 3/7 · El semáforo alerta 2 quiebres inminentes (FER-101 y FER-204) y frena compra en FER-309.",
-        target: "wh-skus",
+        caption: "Paso 3/7 · Predicción de Días de Consumo (Stock ÷ Consumo diario): FER-101 queda con 2.0 días, FER-520 con 3.3 días y FER-204 con 4.2 días.",
+        target: "ft-prediction",
         state: {
-          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
-          supplier: "", typingSup: false, orderUsd: 815, approved: false, highlight: "wh-skus",
+          scene: "prediction", stockFilter: "🔴 Solo bajo stock", supplierFilter: "Todos los proveedores",
+          scenario: "Pico de demanda (+50%)", mult: 1.5, highlight: "ft-prediction",
         },
       },
       {
-        caption: 'Paso 4/7 · En la Orden de Compra #OC-2026-18 escribe el proveedor: "Insumos Industriales Lara C.A.".',
-        target: "wh-sup",
+        caption: "Paso 4/7 · Niveles de Reposición (Actual vs. Mínimo vs. Punto de Reorden vs. Máximo): calcula automáticamente cuánto pedir por cada SKU.",
+        target: "ft-levels",
         state: {
-          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
-          supplier: "Insumos Industriales Lara C.A.", typingSup: true, orderUsd: 815, approved: false, highlight: "wh-sup",
+          scene: "prediction", stockFilter: "🔴 Solo bajo stock", supplierFilter: "Todos los proveedores",
+          scenario: "Pico de demanda (+50%)", mult: 1.5, highlight: "ft-levels",
         },
       },
       {
-        caption: "Paso 5/7 · Aprueba la orden sugerida (+38 u. FER-101 y +24 u. FER-204 por $815.00).",
-        target: "wh-approve",
+        caption: "Paso 5/7 · Sugerencia de Pedido Agrupada por Proveedor: separa Válvulas & Fluidos S.A. ($1,080) y Empaques del Norte C.A. ($696).",
+        target: "ft-sup-a",
         state: {
-          scenario: "Pico de demanda (+50%)", days: 22, fer101: 12, st1: "critico", st2: "critico",
-          supplier: "Insumos Industriales Lara C.A.", typingSup: false, orderUsd: 815, approved: true, highlight: "wh-approve",
+          scene: "suppliers", stockFilter: "🔴 Solo bajo stock", supplierFilter: "Válvulas & Fluidos S.A.",
+          scenario: "Pico de demanda (+50%)", approvedSupplier: "", highlight: "ft-sup-a",
         },
       },
       {
-        caption: "Paso 6/7 · Al recibir la reposición (+38 u.), FER-101 cambia de 🔴 Crítico a 🟢 Óptimo (50 u.).",
-        target: "wh-sku1",
+        caption: 'Paso 6/7 · Se aprueba la sugerencia para "Válvulas & Fluidos S.A." (FER-204 +36 u. y FER-520 +36 u.) directo a compra.',
+        target: "ft-approve-btn",
         state: {
-          scenario: "Pico de demanda (+50%)", days: 22, fer101: 50, st1: "optimo", st2: "critico",
-          supplier: "Insumos Industriales Lara C.A.", typingSup: false, orderUsd: 264, approved: true, highlight: "wh-sku1",
+          scene: "suppliers", stockFilter: "🔴 Solo bajo stock", supplierFilter: "Válvulas & Fluidos S.A.",
+          scenario: "Pico de demanda (+50%)", approvedSupplier: "Válvulas & Fluidos S.A.", highlight: "ft-approve-btn",
         },
       },
       {
-        caption: "Paso 7/7 · Resultado final: previenes quiebres antes de perder ventas y proteges el capital de almacén.",
-        target: "wh-skus",
+        caption: "Paso 7/7 · Resultado final: niveles de reposición cubiertos (15–20 días de consumo) y baja rotación (FER-309) bloqueada para proteger caja.",
+        target: "ft-final",
         state: {
-          scenario: "Pico de demanda (+50%)", days: 22, fer101: 50, st1: "optimo", st2: "critico",
-          supplier: "Insumos Industriales Lara C.A.", typingSup: false, orderUsd: 264, approved: true, highlight: "wh-skus",
+          scene: "optimized", stockFilter: "Todos los productos", supplierFilter: "Todos los proveedores",
+          scenario: "Pico de demanda (+50%)", highlight: "ft-final",
         },
       },
     ],
     render(s) {
-      return `
-        <div class="v-app-bar">
-          <span>🏭 FerroTech Industrial · Compras e Inventario Inteligente</span>
-          <span class="v-app-bar-user">Jefe de Compras: Roberto Silva · Bodega Central</span>
-        </div>
+      const items = [
+        { sku: "FER-101", name: "Empaque Industrial 500u", supplier: "Empaques del Norte C.A.", stock: 12, min: 25, reorder: 35, max: 60, daily: 4.0, suggest: 48, cost: 14.5, low: true },
+        { sku: "FER-204", name: 'Válvula Bronce 1/2"', supplier: "Válvulas & Fluidos S.A.", stock: 14, min: 20, reorder: 28, max: 50, daily: 2.2, suggest: 36, cost: 11.0, low: true },
+        { sku: "FER-520", name: 'Brida Acero 2"', supplier: "Válvulas & Fluidos S.A.", stock: 9, min: 18, reorder: 25, max: 45, daily: 1.8, suggest: 36, cost: 19.0, low: true },
+        { sku: "FER-415", name: "Breaker Trifásico 40A", supplier: "ElectroIndustrial S.A.", stock: 46, min: 20, reorder: 28, max: 55, daily: 2.5, suggest: 0, cost: 22.0, low: false },
+        { sku: "FER-309", name: "Tornillo Especial Ed. Ant.", supplier: "Fijaciones Centro C.A.", stock: 72, min: 12, reorder: 18, max: 35, daily: 0.15, suggest: 0, cost: 6.5, low: false, slow: true },
+      ];
 
-        <div class="v-grid-2" style="grid-template-columns: minmax(0, 1.15fr) 310px;">
-          <!-- Estantería semáforo -->
-          <div style="display:grid;gap:8px;align-content:start;">
-            <div class="v-card ${s.highlight === "wh-ctrl" ? "v-focus" : ""}" data-v-target="wh-ctrl" style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;">
-              <div class="v-fake-input" style="flex:1;"><span>${s.scenario}</span><span>▾</span></div>
-              <span class="v-pill v-pill-blue">Horizonte: ${s.days} días</span>
+      const mult = s.mult || 1.5;
+      let inner = "";
+
+      if (s.scene === "inventory") {
+        const onlyLow = s.stockFilter.includes("bajo stock");
+        const visible = items.filter((i) => !onlyLow || i.low);
+        inner = `
+          <div class="fv-glass-card" style="display:grid;gap:6px;flex:1;align-content:start;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="v-label" style="margin:0;color:#7dd3fc;">📦 Inventario y Niveles de Reposición (${visible.length} SKUs)</span>
+              <span class="v-pill ${onlyLow ? "v-pill-red" : "v-pill-blue"}">${s.stockFilter}</span>
             </div>
 
-            <div class="v-grid-2 ${s.highlight === "wh-skus" ? "v-focus" : ""}" data-v-target="wh-skus" style="gap:8px;">
-              <div class="v-card ${s.highlight === "wh-sku1" ? "v-focus" : ""}" data-v-target="wh-sku1" style="padding:9px;">
-                <span class="v-pill ${s.st1 === "critico" ? "v-pill-red" : "v-pill-green"}">${
-                  s.st1 === "critico" ? "🔴 Crítico" : "🟢 Óptimo"
-                }</span>
-                <strong style="display:block;font-size:12px;margin-top:4px;">FER-101 · Empaque 500u</strong>
-                <div style="font-size:11px;color:#64748b;margin:2px 0 5px;">Stock: <strong>${s.fer101} u.</strong> / Mín: 25</div>
-                <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.fer101 >= 45 ? 95 : 24}%;background:${s.st1 === "critico" ? "#dc2626" : "#059669"};"></div></div>
-              </div>
-
-              <div class="v-card" style="padding:9px;">
-                <span class="v-pill ${s.st2 === "critico" ? "v-pill-red" : "v-pill-green"}">${
-                  s.st2 === "critico" ? "🔴 Crítico" : "🟢 Óptimo"
-                }</span>
-                <strong style="display:block;font-size:12px;margin-top:4px;">FER-204 · Válvula 1/2"</strong>
-                <div style="font-size:11px;color:#64748b;margin:2px 0 5px;">Stock: <strong>14 u.</strong> / Mín: 20</div>
-                <div class="v-bar-track"><div class="v-bar-fill" style="width:${s.st2 === "critico" ? 30 : 68}%;background:${s.st2 === "critico" ? "#dc2626" : "#059669"};"></div></div>
-              </div>
+            <div style="display:grid;grid-template-columns:68px 1.25fr 1fr 110px 84px 72px;gap:6px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,0.08);font-size:9.2px;font-weight:800;color:#93c5fd;text-transform:uppercase;">
+              <span>SKU</span><span>Producto</span><span>Proveedor</span><span>Act / Mín / Máx</span><span>Días Cons.</span><span style="text-align:right;">Sugerido</span>
             </div>
 
-            <div class="v-card" style="padding:8px 10px;background:#fffbeb;border-color:rgba(245,158,11,0.45);display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <strong style="font-size:11.5px;color:#92400e;">🟡 FER-309 · Tornillo Ed. Anterior (72 u.)</strong>
-                <div style="font-size:10.5px;color:#b45309;">Baja rotación · Acción: Frenar compra / Liquidar</div>
-              </div>
-              <span class="v-pill v-pill-amber">$468 retenidos</span>
+            <div style="display:grid;gap:5px;font-size:10.3px;">
+              ${visible
+                .map((it) => {
+                  const days = it.daily * mult > 0 ? it.stock / (it.daily * mult) : 99;
+                  return `
+                  <div style="display:grid;grid-template-columns:68px 1.25fr 1fr 110px 84px 72px;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:${
+                    it.low ? "rgba(239,68,68,0.16)" : "rgba(255,255,255,0.05)"
+                  };border:1px solid ${it.low ? "rgba(239,68,68,0.4)" : "rgba(255,255,255,0.08)"};">
+                    <strong style="font-family:var(--font-mono);color:#7dd3fc;">${it.sku}</strong>
+                    <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</strong>
+                    <span style="color:#cbd5e1;font-size:9.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.supplier}</span>
+                    <span style="font-family:var(--font-mono);font-size:9.8px;"><strong>${it.stock}</strong> / ${it.min} / ${it.max}</span>
+                    <strong style="font-family:var(--font-mono);color:${days <= 5 ? "#fca5a5" : "#6ee7b7"};">${days > 99 ? "+99 d" : `${days.toFixed(1)} d`}</strong>
+                    <strong style="text-align:right;font-family:var(--font-mono);color:${it.suggest ? "#fcd34d" : "#94a3b8"};">${it.suggest ? `+${it.suggest} u.` : "0"}</strong>
+                  </div>
+                `;
+                })
+                .join("")}
             </div>
           </div>
-
-          <!-- Derecha: Orden de Compra Inteligente -->
-          <div class="v-card is-dark" style="display:grid;gap:8px;align-content:start;">
-            <span class="v-label">🛒 Orden de Compra #OC-2026-18</span>
-            <div class="v-field-row">
-              <label>Proveedor seleccionado</label>
-              <div class="v-fake-input ${s.highlight === "wh-sup" ? "v-focus" : ""}" data-v-target="wh-sup">
-                <span ${s.typingSup ? `data-typewriter="${s.supplier}"` : ""}>${
-                  s.typingSup ? "" : s.supplier || "Asignar proveedor…"
-                }</span>
+        `;
+      } else if (s.scene === "prediction") {
+        const lowItems = items.filter((i) => i.low);
+        inner = `
+          <div class="v-grid-2" style="grid-template-columns:1.05fr 0.95fr;flex:1;">
+            <!-- Predicción de Días de Consumo -->
+            <div class="fv-glass-card ${s.highlight === "ft-prediction" ? "v-focus" : ""}" data-v-target="ft-prediction" style="display:grid;gap:7px;align-content:start;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="v-label" style="margin:0;color:#fbbf24;">⏱ Predicción de Días de Consumo</span>
+                <span class="v-pill v-pill-amber">Pico +50%</span>
+              </div>
+              <div style="font-size:9.8px;color:#cbd5e1;background:rgba(255,255,255,0.06);padding:5px 8px;border-radius:7px;">
+                Fórmula: <strong>Stock actual ÷ (Consumo diario × 1.5) = Días hasta quiebre</strong>
+              </div>
+              <div style="display:grid;gap:6px;font-size:10.5px;">
+                ${lowItems
+                  .map((it) => {
+                    const eff = it.daily * 1.5;
+                    const days = it.stock / eff;
+                    return `
+                    <div style="padding:7px 9px;border-radius:9px;background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);display:grid;gap:3px;">
+                      <div style="display:flex;justify-content:space-between;">
+                        <strong>${it.sku} · ${it.name}</strong>
+                        <strong style="font-family:var(--font-mono);color:#fca5a5;">${days.toFixed(1)} días</strong>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#fecaca;">
+                        <span>${it.stock} u. ÷ ${eff.toFixed(1)} u/día</span>
+                        <span>⚠ Quiebre estimado en ${Math.ceil(days)}d</span>
+                      </div>
+                    </div>
+                  `;
+                  })
+                  .join("")}
               </div>
             </div>
-            <div style="font-size:11px;color:#cbd5e1;background:rgba(255,255,255,0.06);padding:7px;border-radius:8px;">
-              • FER-101: ${s.fer101 >= 45 ? "✓ Repuesto (+38 u.)" : "Pedir +38 u. ($551)"}<br/>
-              • FER-204: Pedir +24 u. ($264)
+
+            <!-- Niveles de Reposición -->
+            <div class="fv-glass-card ${s.highlight === "ft-levels" ? "v-focus" : ""}" data-v-target="ft-levels" style="display:grid;gap:7px;align-content:start;">
+              <span class="v-label" style="margin:0;color:#7dd3fc;">📏 Niveles de Reposición por SKU</span>
+              <div style="display:grid;gap:8px;font-size:10.3px;">
+                ${lowItems
+                  .map((it) => {
+                    const pct = Math.round((it.stock / it.max) * 100);
+                    return `
+                    <div style="display:grid;gap:4px;">
+                      <div style="display:flex;justify-content:space-between;">
+                        <strong>${it.sku}</strong>
+                        <span style="color:#fcd34d;font-family:var(--font-mono);">Pedir +${it.suggest} u.</span>
+                      </div>
+                      <div class="v-bar-track" style="height:10px;background:rgba(255,255,255,0.12);position:relative;">
+                        <div class="v-bar-fill" style="width:${pct}%;background:#ef4444;"></div>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;font-size:9.2px;color:#93c5fd;">
+                        <span>Actual: <strong style="color:#fff;">${it.stock}</strong></span>
+                        <span>Mín: ${it.min}</span>
+                        <span>Reorden: ${it.reorder}</span>
+                        <span>Máx: <strong style="color:#6ee7b7;">${it.max}</strong></span>
+                      </div>
+                    </div>
+                  `;
+                  })
+                  .join("")}
+              </div>
+              <div style="margin-top:auto;font-size:9.8px;color:#cbd5e1;border-top:1px solid rgba(255,255,255,0.1);padding-top:6px;">
+                Cantidad sugerida = Nivel Máximo − Stock actual para recuperar 15+ días de cobertura.
+              </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;">
-              <span style="font-size:11px;color:#93c5fd;">Inversión pendiente</span>
-              <span class="v-big-num">$${s.orderUsd}.00</span>
+          </div>
+        `;
+      } else if (s.scene === "suppliers") {
+        const isApproved = s.approvedSupplier === "Válvulas & Fluidos S.A.";
+        inner = `
+          <div class="v-grid-2" style="grid-template-columns:1.05fr 0.95fr;flex:1;">
+            <!-- Proveedor 1 -->
+            <div class="fv-glass-card ${s.highlight === "ft-sup-a" ? "v-focus" : ""}" data-v-target="ft-sup-a" style="display:grid;gap:7px;align-content:start;border-color:rgba(0,180,216,0.5);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="v-label" style="margin:0;color:#7dd3fc;">🏭 Proveedor · Válvulas & Fluidos S.A.</span>
+                <span class="v-pill v-pill-red">2 SKUs críticos</span>
+              </div>
+              <div style="display:grid;gap:5px;font-size:10.5px;">
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span><strong>FER-204</strong> · Válvula 1/2" (4.2d)</span>
+                  <strong style="color:#fcd34d;">+36 u. · $396</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);">
+                  <span><strong>FER-520</strong> · Brida 2" (3.3d)</span>
+                  <strong style="color:#fcd34d;">+36 u. · $684</strong>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:4px;">
+                <span style="font-size:10.5px;color:#93c5fd;">Total sugerido proveedor</span>
+                <span class="v-big-num" style="font-size:19px;">$1,080.00</span>
+              </div>
+              <button type="button" class="v-fake-btn is-amber ${s.highlight === "ft-approve-btn" ? "v-focus" : ""}" data-v-target="ft-approve-btn">
+                ${isApproved ? "✓ Sugerencia #PED-2026-18 Aprobada" : "Aprobar Sugerencia de Pedido"}
+              </button>
+              ${isApproved ? `<div class="v-toast-banner">✓ Pedido enviado a Válvulas & Fluidos S.A.</div>` : ""}
             </div>
-            <button type="button" class="v-fake-btn is-amber ${s.highlight === "wh-approve" ? "v-focus" : ""}" data-v-target="wh-approve">
-              ${s.approved ? "✓ Orden #OC-2026-18 Enviada" : "Emitir Orden de Compra"}
-            </button>
-            ${s.approved ? `<div class="v-toast-banner">✓ Orden enviada al proveedor por WhatsApp</div>` : ""}
+
+            <!-- Proveedor 2 -->
+            <div class="fv-glass-card" style="display:grid;gap:7px;align-content:start;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="v-label" style="margin:0;color:#fbbf24;">🏭 Proveedor · Empaques del Norte C.A.</span>
+                <span class="v-pill v-pill-amber">1 SKU crítico</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.06);font-size:10.5px;">
+                <span><strong>FER-101</strong> · Empaque 500u (2.0d)</span>
+                <strong style="color:#fcd34d;">+48 u. · $696</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:10.5px;color:#93c5fd;">Total sugerido proveedor</span>
+                <strong style="font-family:var(--font-mono);font-size:16px;color:#fff;">$696.00</strong>
+              </div>
+              <div style="margin-top:auto;padding:7px 9px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size:10px;color:#fde68a;">
+                <strong>🟡 Compra frenada automáticamente:</strong> FER-309 (Fijaciones Centro) tiene +99 días de inventario estancado ($468).
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        inner = `
+          <div class="fv-glass-card ${s.highlight === "ft-final" ? "v-focus" : ""}" data-v-target="ft-final" style="display:grid;gap:8px;flex:1;align-content:start;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="v-label" style="margin:0;color:#6ee7b7;">✓ Cobertura Predictiva Post-Reposición</span>
+              <span class="v-pill v-pill-green">0 quiebres proyectados</span>
+            </div>
+            <div class="v-grid-3">
+              <div class="fv-glass-card" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);">
+                <span class="v-label" style="color:#6ee7b7;">FER-101 · Empaque</span>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#fff;">60 u. · 10.0 d</div>
+                <span style="font-size:9.5px;color:#a7f3d0;">🟢 Nivel óptimo</span>
+              </div>
+              <div class="fv-glass-card" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);">
+                <span class="v-label" style="color:#6ee7b7;">FER-204 · Válvula</span>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#fff;">50 u. · 15.2 d</div>
+                <span style="font-size:9.5px;color:#a7f3d0;">🟢 Nivel óptimo</span>
+              </div>
+              <div class="fv-glass-card" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);">
+                <span class="v-label" style="color:#6ee7b7;">FER-520 · Brida</span>
+                <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#fff;">45 u. · 16.7 d</div>
+                <span style="font-size:9.5px;color:#a7f3d0;">🟢 Nivel óptimo</span>
+              </div>
+            </div>
+            <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:10.8px;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;">
+              <span>Sugerencias agrupadas por proveedor + niveles de reposición + predicción de días de consumo en un solo panel.</span>
+              <strong style="color:#fcd34d;white-space:nowrap;">$1,776 optimizados</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fv-shell is-dark">
+          <aside class="fv-sidebar">
+            <div class="fv-rail-icon ${s.scene === "inventory" ? "is-active" : ""}" title="Bajo Stock">📦</div>
+            <div class="fv-rail-icon ${s.scene === "prediction" ? "is-active" : ""}" title="Predicción Consumo">⏱</div>
+            <div class="fv-rail-icon ${s.scene === "suppliers" ? "is-active" : ""}" title="Pedido por Proveedor">🏭</div>
+            <div class="fv-rail-icon ${s.scene === "optimized" ? "is-active" : ""}" title="Óptimo">✓</div>
+          </aside>
+
+          <div class="fv-main">
+            <div class="fv-topbar">
+              <div class="fv-filter-row ${s.highlight === "ft-filters" ? "v-focus" : ""}" data-v-target="ft-filters" style="position:relative;">
+                <span class="fv-filter-pill">🔎 ${s.stockFilter} ▾</span>
+                <span class="fv-filter-pill">🏭 ${s.supplierFilter} ▾</span>
+                <span class="fv-filter-pill">⚡ ${s.scenario} ▾</span>
+                ${
+                  s.filterOpen
+                    ? `<div style="position:absolute;top:29px;left:0;z-index:20;background:#0a2244;border:1.5px solid #00b4d8;border-radius:10px;padding:6px;color:#fff;font-size:10px;min-width:205px;box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+                         <div style="color:#7dd3fc;font-weight:800;margin-bottom:3px;">FILTRO DE STOCK</div>
+                         <div style="padding:2px 6px;">Todos los productos</div>
+                         <div style="padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.28);color:#fecaca;font-weight:700;">✓ 🔴 Solo bajo stock (Sugerir pedido)</div>
+                         <div style="padding:2px 6px;">🟡 Baja rotación (+60 días)</div>
+                         <div style="padding:2px 6px;">🟢 Nivel óptimo</div>
+                       </div>`
+                    : ""
+                }
+              </div>
+              <span class="v-pill v-pill-blue">FerroTech Industrial</span>
+            </div>
+
+            ${inner}
           </div>
         </div>
       `;

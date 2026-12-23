@@ -421,6 +421,8 @@ function createSeedState(branchId) {
       return {
         scenarioMultiplier: 1.0,
         scenarioLabel: "Demanda normal (1.0x)",
+        stockFilter: "todos", // 'todos' | 'critico' | 'baja-rotacion' | 'optimo'
+        supplierFilter: "Todos",
         familyFilter: "Todas",
         projectionDays: 10,
         items: [
@@ -428,8 +430,11 @@ function createSeedState(branchId) {
             sku: "FER-101",
             name: "Empaque Industrial 500u",
             family: "Empaques",
+            supplier: "Empaques del Norte C.A.",
             stock: 12,
             minStock: 25,
+            reorderPoint: 35,
+            maxStock: 60,
             dailySales: 4.0,
             unitCost: 14.5,
             decision: "Reponer automático",
@@ -438,8 +443,11 @@ function createSeedState(branchId) {
             sku: "FER-204",
             name: "Válvula Bronce 1/2 Pulg",
             family: "Válvulas",
+            supplier: "Válvulas & Fluidos S.A.",
             stock: 14,
             minStock: 20,
+            reorderPoint: 28,
+            maxStock: 50,
             dailySales: 2.2,
             unitCost: 11.0,
             decision: "Reponer automático",
@@ -448,8 +456,11 @@ function createSeedState(branchId) {
             sku: "FER-309",
             name: "Tornillo Especial Ed. Ant.",
             family: "Fijaciones",
+            supplier: "Fijaciones Centro C.A.",
             stock: 72,
             minStock: 12,
+            reorderPoint: 18,
+            maxStock: 35,
             dailySales: 0.15,
             unitCost: 6.5,
             decision: "Promoción / Liquidar",
@@ -458,8 +469,11 @@ function createSeedState(branchId) {
             sku: "FER-415",
             name: "Breaker Trifásico 40A",
             family: "Eléctricos",
+            supplier: "ElectroIndustrial S.A.",
             stock: 46,
             minStock: 20,
+            reorderPoint: 28,
+            maxStock: 55,
             dailySales: 2.5,
             unitCost: 22.0,
             decision: "En observación",
@@ -468,8 +482,11 @@ function createSeedState(branchId) {
             sku: "FER-520",
             name: "Brida Acero 2 Pulgadas",
             family: "Válvulas",
+            supplier: "Válvulas & Fluidos S.A.",
             stock: 9,
             minStock: 18,
+            reorderPoint: 25,
+            maxStock: 45,
             dailySales: 1.8,
             unitCost: 19.0,
             decision: "Reponer automático",
@@ -478,8 +495,11 @@ function createSeedState(branchId) {
             sku: "FER-608",
             name: "Rollo Cinta Aislante Pro",
             family: "Eléctricos",
+            supplier: "ElectroIndustrial S.A.",
             stock: 85,
             minStock: 15,
+            reorderPoint: 22,
+            maxStock: 40,
             dailySales: 0.2,
             unitCost: 4.0,
             decision: "Promoción / Liquidar",
@@ -2465,110 +2485,239 @@ function evalWarehouseItem(item, multiplier, days) {
   const effectiveDaily = item.dailySales * multiplier;
   const projectedStock = Math.max(0, Math.round(item.stock - effectiveDaily * days));
   const daysLeft = effectiveDaily > 0 ? item.stock / effectiveDaily : 999;
+  const maxLevel = item.maxStock || item.minStock * 2;
+  const reorderPt = item.reorderPoint || Math.round(item.minStock * 1.35);
 
   let status = "optimo";
   let reorderQty = 0;
-  if (item.stock < item.minStock || projectedStock < item.minStock * 0.5) {
+  if (item.stock <= reorderPt || projectedStock < item.minStock * 0.5) {
     status = "critico";
-    reorderQty = Math.max(5, Math.ceil(item.minStock * 2 - projectedStock));
+    reorderQty = Math.max(5, Math.ceil(maxLevel - item.stock));
   } else if (effectiveDaily <= 0.35 && item.stock >= item.minStock * 2) {
     status = "baja-rotacion";
     reorderQty = 0;
   }
-  return { effectiveDaily, projectedStock, daysLeft, status, reorderQty };
+  const daysAfterRestock =
+    effectiveDaily > 0 ? (item.stock + reorderQty) / effectiveDaily : 999;
+  return {
+    effectiveDaily,
+    projectedStock,
+    daysLeft,
+    daysAfterRestock,
+    maxLevel,
+    reorderPt,
+    status,
+    reorderQty,
+  };
 }
 
 function renderWarehouseSystem(branch, root) {
   const state = getState(branch.id);
-  const families = ["Todas", "Empaques", "Válvulas", "Fijaciones", "Eléctricos"];
+  const suppliers = [
+    "Todos",
+    ...Array.from(new Set(state.items.map((i) => i.supplier))),
+  ];
 
-  const evaluated = state.items
-    .filter((i) => state.familyFilter === "Todas" || i.family === state.familyFilter)
-    .map((item) => ({
-      ...item,
-      calc: evalWarehouseItem(item, state.scenarioMultiplier, state.projectionDays),
-    }));
+  const allEvaluated = state.items.map((item) => ({
+    ...item,
+    calc: evalWarehouseItem(item, state.scenarioMultiplier, state.projectionDays),
+  }));
 
-  const critical = evaluated.filter((i) => i.calc.status === "critico");
+  const evaluated = allEvaluated.filter(
+    (item) =>
+      (state.supplierFilter === "Todos" || item.supplier === state.supplierFilter) &&
+      (state.stockFilter === "todos" || item.calc.status === state.stockFilter)
+  );
+
+  const criticalAll = allEvaluated.filter(
+    (i) =>
+      i.calc.status === "critico" &&
+      (state.supplierFilter === "Todos" || i.supplier === state.supplierFilter)
+  );
   const slow = evaluated.filter((i) => i.calc.status === "baja-rotacion");
   const optimal = evaluated.filter((i) => i.calc.status === "optimo");
 
-  const purchaseTotalUsd = critical.reduce(
+  const purchaseTotalUsd = criticalAll.reduce(
     (s, i) => s + i.calc.reorderQty * i.unitCost,
     0
   );
   const frozenCapitalUsd = slow.reduce((s, i) => s + i.stock * i.unitCost, 0);
 
+  // Agrupar sugerencias de pedido por proveedor
+  const supplierSuggestionsMap = new Map();
+  criticalAll.forEach((item) => {
+    if (!supplierSuggestionsMap.has(item.supplier)) {
+      supplierSuggestionsMap.set(item.supplier, {
+        supplier: item.supplier,
+        items: [],
+        totalUnits: 0,
+        totalUsd: 0,
+      });
+    }
+    const bucket = supplierSuggestionsMap.get(item.supplier);
+    bucket.items.push(item);
+    bucket.totalUnits += item.calc.reorderQty;
+    bucket.totalUsd += item.calc.reorderQty * item.unitCost;
+  });
+  const supplierSuggestions = Array.from(supplierSuggestionsMap.values());
+
   const statusLabels = {
-    critico: "🔴 Crítico",
+    critico: "🔴 Bajo stock",
     "baja-rotacion": "🟡 Baja rotación",
-    optimo: "🟢 Óptimo",
+    optimo: "🟢 Nivel óptimo",
   };
 
   root.innerHTML = `
-    <!-- Simulador de Escenarios y Horizonte de Proyección -->
+    <!-- Filtros de Productos Bajo Stock, Proveedor y Predicción de Consumo -->
     <div class="control-strip">
       <div class="control-group">
-        <label for="wh-scenario">Escenario de demanda</label>
+        <label for="wh-stock-filter">Filtro de stock (Sugerencia)</label>
+        <select id="wh-stock-filter" class="control-select">
+          <option value="todos" ${state.stockFilter === "todos" ? "selected" : ""}>Todos los productos (${allEvaluated.length})</option>
+          <option value="critico" ${state.stockFilter === "critico" ? "selected" : ""}>🔴 Solo bajo stock · Sugerir pedido (${allEvaluated.filter((i) => i.calc.status === "critico").length})</option>
+          <option value="optimo" ${state.stockFilter === "optimo" ? "selected" : ""}>🟢 Nivel óptimo</option>
+          <option value="baja-rotacion" ${state.stockFilter === "baja-rotacion" ? "selected" : ""}>🟡 Baja rotación (Frenar compra)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="wh-supplier">Filtrar por proveedor</label>
+        <select id="wh-supplier" class="control-select">
+          ${suppliers
+            .map(
+              (sup) =>
+                `<option value="${escapeHtml(sup)}" ${
+                  state.supplierFilter === sup ? "selected" : ""
+                }>${escapeHtml(sup === "Todos" ? "Todos los proveedores" : sup)}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="wh-scenario">Escenario predicción consumo</label>
         <select id="wh-scenario" class="control-select">
-          <option value="0.5" ${state.scenarioMultiplier === 0.5 ? "selected" : ""}>Semana lenta (0.5x ventas)</option>
+          <option value="0.5" ${state.scenarioMultiplier === 0.5 ? "selected" : ""}>Demanda baja (0.5x)</option>
           <option value="1" ${state.scenarioMultiplier === 1 ? "selected" : ""}>Demanda normal (1.0x)</option>
           <option value="1.5" ${state.scenarioMultiplier === 1.5 ? "selected" : ""}>Pico de demanda (+50%)</option>
           <option value="2" ${state.scenarioMultiplier === 2 ? "selected" : ""}>Alta temporada (+100%)</option>
         </select>
       </div>
-      <div class="control-group">
-        <label for="wh-family">Familia / Bodega</label>
-        <select id="wh-family" class="control-select">
-          ${families
-            .map(
-              (f) =>
-                `<option value="${escapeHtml(f)}" ${
-                  state.familyFilter === f ? "selected" : ""
-                }>${escapeHtml(f)}</option>`
-            )
-            .join("")}
-        </select>
-      </div>
-      <div class="control-group" style="min-width:220px;">
-        <label for="wh-days">Proyectar consumo a: <strong style="color:#0056b3;">${state.projectionDays} días</strong></label>
+      <div class="control-group" style="min-width:200px;">
+        <label for="wh-days">Horizonte predicción: <strong style="color:#0056b3;">${state.projectionDays} días</strong></label>
         <input id="wh-days" type="range" min="1" max="30" value="${state.projectionDays}" class="range-slider" />
       </div>
     </div>
 
     <div class="kpi-row-4">
       <div class="stat-tile tile-red">
-        <span class="stat-tile-label">Alertas de quiebre</span>
-        <span class="stat-tile-val">${critical.length} SKUs</span>
-        <span class="stat-tile-sub">Proyectado a ${state.projectionDays} días</span>
+        <span class="stat-tile-label">🔴 Productos bajo stock</span>
+        <span class="stat-tile-val">${criticalAll.length} SKUs</span>
+        <span class="stat-tile-sub">${supplierSuggestions.length} proveedor(es) sugerido(s)</span>
+      </div>
+      <div class="stat-tile tile-blue">
+        <span class="stat-tile-label">🛒 Sugerencia de pedido</span>
+        <span class="stat-tile-val">${formatMoney(purchaseTotalUsd)}</span>
+        <span class="stat-tile-sub">Para alcanzar nivel máximo</span>
       </div>
       <div class="stat-tile tile-amber">
         <span class="stat-tile-label">Capital estancado</span>
         <span class="stat-tile-val">${formatMoney(frozenCapitalUsd)}</span>
-        <span class="stat-tile-sub">${slow.length} SKU(s) sin rotación</span>
+        <span class="stat-tile-sub">${slow.length} SKU(s) baja rotación</span>
       </div>
       <div class="stat-tile tile-green">
-        <span class="stat-tile-label">SKUs saludables</span>
+        <span class="stat-tile-label">SKUs en nivel óptimo</span>
         <span class="stat-tile-val">${optimal.length}</span>
-        <span class="stat-tile-sub">Stock por encima del mínimo</span>
-      </div>
-      <div class="stat-tile tile-blue">
-        <span class="stat-tile-label">Orden sugerida</span>
-        <span class="stat-tile-val">${formatMoney(purchaseTotalUsd)}</span>
-        <span class="stat-tile-sub">Inversión óptima de reposición</span>
+        <span class="stat-tile-sub">Cobertura superior al punto reorden</span>
       </div>
     </div>
 
-    <!-- Matriz Visual de Estanterías por Semáforo -->
+    <!-- Sugerencia de Pedido Agrupada por Proveedor -->
+    <div class="lab-card" style="display:grid;gap:0.9rem;">
+      <div class="lab-card-head" style="margin-bottom:0;">
+        <div>
+          <h3>🏭 Sugerencia de Pedido por Proveedor (Productos Bajo Stock)</h3>
+          <p class="lab-card-sub">
+            Agrupación automática de los productos por debajo de su nivel de reposición con predicción de consumo.
+          </p>
+        </div>
+        <button type="button" class="mini-action-btn" id="whQuickLowBtn">
+          ${state.stockFilter === "critico" ? "Ver todos los SKUs" : "🔎 Filtrar solo bajo stock"}
+        </button>
+      </div>
+
+      ${
+        supplierSuggestions.length
+          ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0.85rem;">
+          ${supplierSuggestions
+            .map(
+              (group) => `
+            <div style="padding:0.9rem 1rem;border-radius:14px;border:1.5px solid rgba(0,86,179,0.2);background:#f8fbff;display:grid;gap:0.65rem;align-content:space-between;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+                <div>
+                  <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;color:#0056b3;">Proveedor sugerido</span>
+                  <strong style="display:block;font-size:0.96rem;color:#061830;">${escapeHtml(group.supplier)}</strong>
+                </div>
+                <span class="status-pill status-critico">${group.items.length} SKU(s)</span>
+              </div>
+
+              <div style="display:grid;gap:0.35rem;font-size:0.79rem;">
+                ${group.items
+                  .map(
+                    (it) => `
+                  <div style="display:flex;justify-content:space-between;gap:0.4rem;padding:0.4rem 0.55rem;border-radius:8px;background:#ffffff;border:1px solid rgba(6,24,48,0.08);">
+                    <span><strong>${escapeHtml(it.sku)}</strong> · ${escapeHtml(it.name)} <em style="color:#dc2626;">(${it.calc.daysLeft.toFixed(1)}d)</em></span>
+                    <strong class="mono-cell" style="color:#0056b3;white-space:nowrap;">+${it.calc.reorderQty} u.</strong>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:0.3rem;border-top:1px solid rgba(6,24,48,0.08);">
+                <span style="font-size:0.78rem;color:#475569;">Total (+${group.totalUnits} u.)</span>
+                <strong class="mono-cell" style="font-size:1rem;color:#061830;">${formatMoney(group.totalUsd)}</strong>
+              </div>
+
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button type="button" class="mini-action-btn is-restock" style="flex:1;" data-wh-restock-sup="${escapeHtml(group.supplier)}">
+                  ✓ Simular reposición (+${group.totalUnits} u.)
+                </button>
+                <a
+                  href="${buildWhatsAppUrl(
+                    `Sugerencia de Pedido FerroTech — Proveedor: ${group.supplier}\n${group.items
+                      .map((c) => `• ${c.sku} ${c.name}: pedir +${c.calc.reorderQty} u. (cobertura actual ${c.calc.daysLeft.toFixed(1)} días)`)
+                      .join("\n")}\nTotal estimado: ${formatMoney(group.totalUsd)}`
+                  )}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mini-action-btn"
+                >
+                  Enviar ↗
+                </a>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `
+          : `<div style="padding:1rem;border-radius:12px;background:#ecfdf5;color:#065f46;font-weight:700;font-size:0.86rem;">✓ No hay productos bajo stock para el proveedor seleccionado. Todos los niveles de reposición están cubiertos.</div>`
+      }
+    </div>
+
+    <!-- Matriz Visual de Niveles de Reposición y Predicción de Días de Consumo -->
     <div class="warehouse-grid">
-      ${evaluated
-        .map((item) => {
-          const barPct = Math.min(100, Math.round((item.stock / Math.max(item.minStock * 2, 1)) * 100));
-          return `
+      ${
+        evaluated.length
+          ? evaluated
+              .map((item) => {
+                const barPct = Math.min(100, Math.round((item.stock / Math.max(item.calc.maxLevel, 1)) * 100));
+                const daysText = item.calc.daysLeft > 99 ? "+99 días" : `${item.calc.daysLeft.toFixed(1)} días`;
+                return `
           <div class="sku-tile is-${escapeHtml(item.calc.status)}">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;">
               <div>
-                <span class="sku-code">${escapeHtml(item.sku)} · ${escapeHtml(item.family)}</span>
+                <span class="sku-code">${escapeHtml(item.sku)} · ${escapeHtml(item.supplier)}</span>
                 <div style="font-weight:800;font-size:0.9rem;color:#061830;margin-top:0.35rem;">
                   ${escapeHtml(item.name)}
                 </div>
@@ -2578,91 +2727,80 @@ function renderWarehouseSystem(branch, root) {
               </span>
             </div>
 
-            <div>
+            <!-- Niveles de Reposición -->
+            <div style="display:grid;gap:0.3rem;">
               <div class="hbar-top">
-                <span>Actual: <strong>${item.stock} u.</strong> (Mín: ${item.minStock})</span>
-                <span>En ${state.projectionDays}d: <strong>${item.calc.projectedStock} u.</strong></span>
+                <span>Actual: <strong>${item.stock} u.</strong></span>
+                <span style="font-size:0.74rem;color:#475569;">Mín: ${item.minStock} · Reorden: ${item.calc.reorderPt} · Máx: <strong>${item.calc.maxLevel}</strong></span>
               </div>
               <div class="hbar-track">
                 <div class="hbar-fill fill-${escapeHtml(item.calc.status)}" style="width:${barPct}%;"></div>
               </div>
             </div>
 
-            <div style="font-size:0.76rem;color:#475569;display:flex;justify-content:space-between;">
-              <span>Cobertura: <strong>${
-                item.calc.daysLeft > 99 ? "+99" : item.calc.daysLeft.toFixed(1)
-              } días</strong></span>
+            <!-- Predicción de Días de Consumo -->
+            <div style="padding:0.55rem 0.65rem;border-radius:10px;background:${
+              item.calc.daysLeft <= 5 ? "#fef2f2" : "#f8fafc"
+            };border:1px solid ${
+                  item.calc.daysLeft <= 5 ? "#fecaca" : "rgba(6,24,48,0.08)"
+                };display:grid;gap:0.2rem;font-size:0.76rem;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:#475569;">⏱ Predicción días de consumo:</span>
+                <strong class="mono-cell" style="color:${
+                  item.calc.daysLeft <= 5 ? "#dc2626" : "#059669"
+                };">${daysText}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;color:#64748b;font-size:0.72rem;">
+                <span>Consumo proyectado: ${item.calc.effectiveDaily.toFixed(1)} u./día</span>
+                <span>En ${state.projectionDays}d: <strong>${item.calc.projectedStock} u.</strong></span>
+              </div>
+            </div>
+
+            <div style="font-size:0.77rem;color:#475569;display:flex;justify-content:space-between;align-items:center;">
+              <span>Sugerencia pedido:</span>
               <span>${
                 item.calc.reorderQty > 0
                   ? `<strong style="color:#dc2626;">Pedir +${item.calc.reorderQty} u. (${formatMoney(
                       item.calc.reorderQty * item.unitCost
                     )})</strong>`
-                  : "Sin compra requerida"
+                  : "<strong style='color:#059669;'>Sin compra requerida</strong>"
               }</span>
             </div>
-
-            <select class="shipment-status-select" data-wh-decision="${escapeHtml(item.sku)}">
-              <option value="Reponer automático" ${
-                item.decision === "Reponer automático" ? "selected" : ""
-              }>🛒 Acción: Reponer automático</option>
-              <option value="Promoción / Liquidar" ${
-                item.decision === "Promoción / Liquidar" ? "selected" : ""
-              }>🏷 Acción: Promoción / Liquidar</option>
-              <option value="En observación" ${
-                item.decision === "En observación" ? "selected" : ""
-              }>👁 Acción: Mantener en observación</option>
-            </select>
 
             <div style="display:flex;gap:0.45rem;">
               <button type="button" class="mini-action-btn" style="flex:1;" data-wh-sell="${escapeHtml(
                 item.sku
-              )}">−5 salida</button>
+              )}">−5 consumo</button>
               <button type="button" class="mini-action-btn is-restock" style="flex:1;" data-wh-restock="${escapeHtml(
                 item.sku
-              )}">+ Reponer</button>
+              )}">+ Reponer a Máx</button>
             </div>
           </div>
         `;
-        })
-        .join("")}
-    </div>
-
-    <!-- Orden de Compra Automática -->
-    <div class="lab-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
-      <div>
-        <h3 style="margin:0;color:#061830;">Orden de Compra Inteligente (proyección a ${state.projectionDays} días)</h3>
-        <p class="lab-card-sub" style="margin-top:0.25rem;">
-          ${
-            critical.length
-              ? critical
-                  .map((c) => `${c.sku}: +${c.calc.reorderQty} u.`)
-                  .join(" · ")
-              : "Todos los SKUs filtrados cubren el horizonte seleccionado sin quiebres."
-          }
-        </p>
-      </div>
-      <a
-        href="${buildWhatsAppUrl(
-          `Orden de Reposición Sugerida (${state.projectionDays} días) — FerroTech:\n${critical
-            .map((c) => `• ${c.sku} ${c.name}: pedir +${c.calc.reorderQty} u.`)
-            .join("\n")}\nTotal estimado: ${formatMoney(purchaseTotalUsd)}`
-        )}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-amber btn-md"
-      >
-        Enviar orden sugerida (${formatMoney(purchaseTotalUsd)}) ↗
-      </a>
+              })
+              .join("")
+          : `<div class="lab-card" style="grid-column:1/-1;text-align:center;color:#64748b;">No hay productos que coincidan con el filtro de stock y proveedor actual.</div>`
+      }
     </div>
   `;
 
-  document.getElementById("wh-scenario")?.addEventListener("change", (e) => {
-    state.scenarioMultiplier = Number(e.target.value) || 1;
+  document.getElementById("wh-stock-filter")?.addEventListener("change", (e) => {
+    state.stockFilter = e.target.value;
     renderWarehouseSystem(branch, root);
   });
 
-  document.getElementById("wh-family")?.addEventListener("change", (e) => {
-    state.familyFilter = e.target.value;
+  document.getElementById("wh-supplier")?.addEventListener("change", (e) => {
+    state.supplierFilter = e.target.value;
+    renderWarehouseSystem(branch, root);
+  });
+
+  document.getElementById("whQuickLowBtn")?.addEventListener("click", () => {
+    state.stockFilter = state.stockFilter === "critico" ? "todos" : "critico";
+    renderWarehouseSystem(branch, root);
+  });
+
+  document.getElementById("wh-scenario")?.addEventListener("change", (e) => {
+    state.scenarioMultiplier = Number(e.target.value) || 1;
     renderWarehouseSystem(branch, root);
   });
 
@@ -2671,12 +2809,21 @@ function renderWarehouseSystem(branch, root) {
     renderWarehouseSystem(branch, root);
   });
 
-  root.querySelectorAll("[data-wh-decision]").forEach((sel) => {
-    sel.addEventListener("change", (e) => {
-      const item = state.items.find((i) => i.sku === sel.dataset.whDecision);
-      if (!item) return;
-      item.decision = e.target.value;
-      showToast(`Acción de ${item.sku} actualizada a "${item.decision}".`);
+  root.querySelectorAll("[data-wh-restock-sup]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sup = btn.dataset.whRestockSup;
+      let totalAdded = 0;
+      state.items
+        .filter((i) => i.supplier === sup)
+        .forEach((item) => {
+          const ev = evalWarehouseItem(item, state.scenarioMultiplier, state.projectionDays);
+          if (ev.reorderQty > 0) {
+            item.stock += ev.reorderQty;
+            totalAdded += ev.reorderQty;
+          }
+        });
+      showToast(`Reposición simulada para ${sup}: +${totalAdded} u. llevadas a nivel óptimo.`);
+      renderWarehouseSystem(branch, root);
     });
   });
 
@@ -2696,7 +2843,7 @@ function renderWarehouseSystem(branch, root) {
       const ev = evalWarehouseItem(item, state.scenarioMultiplier, state.projectionDays);
       const add = ev.reorderQty > 0 ? ev.reorderQty : 15;
       item.stock += add;
-      showToast(`Reposición simulada: +${add} u. en ${item.sku}.`);
+      showToast(`Reposición simulada: +${add} u. en ${item.sku} (${item.supplier}).`);
       renderWarehouseSystem(branch, root);
     });
   });
