@@ -981,7 +981,7 @@ function renderRetailSystem(branch, root) {
             const contactMsg = `Hola ${ord.client}, te escribimos de JD Parfum sobre tu pedido ${ord.code} (${itemsSummary} — Total ${formatMoney(ord.total)}). Aquí te enviamos los datos de envío (${ord.outType}):`;
             return `
             <div class="movement-item" style="flex-wrap:wrap;align-items:flex-start;">
-              <div style="flex:1 1 240px;">
+              <div class="movement-main">
                 <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
                   <strong>${escapeHtml(ord.code)} · ${escapeHtml(ord.client)}</strong>
                   <span class="${ord.status === "enviado" ? "mov-badge-in" : "mov-badge-out"}">
@@ -1656,7 +1656,7 @@ function renderAuditSystem(branch, root) {
             <div class="movement-item" style="flex-wrap:wrap;align-items:flex-start;border-left:4px solid ${
               a.reviewed ? "#059669" : a.severity === "critica" ? "#dc2626" : "#d97706"
             };">
-              <div style="flex:1 1 240px;">
+              <div class="movement-main">
                 <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
                   <span class="status-pill ${
                     a.reviewed ? "status-optimo" : a.severity === "critica" ? "status-critico" : "status-baja-rotacion"
@@ -1695,7 +1695,7 @@ function renderAuditSystem(branch, root) {
         </div>
         <button type="button" class="mini-action-btn" data-fv-panel="alertas">Ver panel de alertas →</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.65rem;">
+      <div class="alerts-strip-grid">
         ${visibleAlerts
           .map(
             (a) => `
@@ -1908,7 +1908,7 @@ function renderAuditSystem(branch, root) {
 
         ${renderSalesCurveSvg(state.hourlySales)}
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;align-items:center;">
+        <div class="gauge-bars-split">
           ${renderMarginGauge(avgMargin)}
           <div class="bar-chart-list">
             <strong style="font-size:0.82rem;color:#061830;">Comparativa por sucursal</strong>
@@ -2341,7 +2341,7 @@ function renderArchitectureSystem(branch, root) {
               .join("")}
           </div>
 
-          <div class="kpi-row-3" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi-row-3 mini-kpi-row">
             <div class="stat-tile tile-blue" style="padding:0.7rem;">
               <span class="stat-tile-label">Total mes</span>
               <span class="stat-tile-val" style="font-size:1.05rem;">${formatMoney(totalWeeklySales)}</span>
@@ -2382,6 +2382,7 @@ function renderArchitectureSystem(branch, root) {
                 <div style="border:1.5px solid rgba(6,24,48,0.12);border-left:5px solid ${borderColor};border-radius:14px;overflow:hidden;background:#ffffff;">
                   <button
                     type="button"
+                    class="debt-bucket-toggle"
                     data-arch-bucket="${escapeHtml(bucket.id)}"
                     aria-expanded="${isOpen ? "true" : "false"}"
                     style="width:100%;border:0;background:${isOpen ? "#f8fbff" : "#ffffff"};padding:0.8rem 0.95rem;display:flex;justify-content:space-between;align-items:center;gap:0.7rem;cursor:pointer;text-align:left;"
@@ -2601,7 +2602,7 @@ function renderWarehouseSystem(branch, root) {
           <option value="2" ${state.scenarioMultiplier === 2 ? "selected" : ""}>Alta temporada (+100%)</option>
         </select>
       </div>
-      <div class="control-group" style="min-width:200px;">
+      <div class="control-group control-group-range">
         <label for="wh-days">Horizonte predicción: <strong style="color:#0056b3;">${state.projectionDays} días</strong></label>
         <input id="wh-days" type="range" min="1" max="30" value="${state.projectionDays}" class="range-slider" />
       </div>
@@ -2647,7 +2648,7 @@ function renderWarehouseSystem(branch, root) {
       ${
         supplierSuggestions.length
           ? `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0.85rem;">
+        <div class="supplier-cards-grid">
           ${supplierSuggestions
             .map(
               (group) => `
@@ -2907,7 +2908,37 @@ function initMobileDrawer() {
   });
 }
 
+function hydrateMobileTableLabels(container) {
+  if (!container) return;
+  container.querySelectorAll("table.demo-table").forEach((table) => {
+    const headers = Array.from(table.querySelectorAll("thead th")).map((th) =>
+      th.textContent.trim()
+    );
+    if (!headers.length) return;
+    table.querySelectorAll("tbody tr").forEach((row) => {
+      Array.from(row.children).forEach((cell, idx) => {
+        if (cell.tagName !== "TD" || cell.hasAttribute("colspan")) return;
+        const label = headers[idx] || "";
+        if (label && cell.getAttribute("data-label") !== label) {
+          cell.setAttribute("data-label", label);
+        }
+      });
+    });
+  });
+}
+
+function initTableLabelObserver() {
+  const root = document.getElementById("demoStageRoot");
+  if (!root || typeof MutationObserver === "undefined") return;
+  const observer = new MutationObserver(() => {
+    hydrateMobileTableLabels(root);
+  });
+  observer.observe(root, { childList: true, subtree: true });
+}
+
 applySiteConfig();
 initMobileDrawer();
+initTableLabelObserver();
 populateSystemDropdown();
 renderActiveSystem();
+hydrateMobileTableLabels(document.getElementById("demoStageRoot"));

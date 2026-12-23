@@ -1,6 +1,43 @@
 /* ==================== EnlacApp Multi-System Interactive Lab ==================== */
 .demo-body {
   background: var(--light-bg);
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.demo-main,
+.demo-main > .container,
+.demo-switcher-bar,
+.demo-switcher-inner {
+  max-width: 100%;
+}
+
+.alerts-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.65rem;
+}
+
+.gauge-bars-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  align-items: center;
+}
+
+.supplier-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.movement-main {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.control-group-range {
+  min-width: 200px;
 }
 
 .demo-header-center {
@@ -579,7 +616,7 @@
 /* ==================== SYSTEM 1: RETAIL STORE + DISPATCH OUTPUT + IN/OUT CHART ==================== */
 .retail-top-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
   gap: 1.25rem;
   align-items: start;
 }
@@ -979,6 +1016,8 @@
   gap: 0.45rem;
   max-height: 220px;
   overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* ==================== SYSTEM 5: WAREHOUSE SHELF & DEMAND SIMULATOR ==================== */
@@ -1235,6 +1274,19 @@
     }
   }
 
+  .demo-body .container {
+    width: calc(100% - 1.25rem);
+    max-width: 100%;
+  }
+
+  .demo-body .header-inner {
+    gap: 0.45rem;
+  }
+
+  .demo-body .header-actions {
+    gap: 0.35rem;
+  }
+
   .demo-utility-actions {
     width: 100%;
   }
@@ -1244,12 +1296,25 @@
   }
 
   .demo-main {
-    padding: 1.15rem 0 3rem;
+    padding: 1rem 0 3rem;
+  }
+
+  .demo-stage-root {
+    gap: 1rem;
   }
 
   .demo-hero-banner {
-    padding: 1.25rem;
-    border-radius: 18px;
+    padding: 1.1rem;
+    border-radius: 16px;
+    margin-bottom: 1rem;
+  }
+
+  .demo-hero-banner h1,
+  .demo-hero-banner p,
+  .lab-card h2,
+  .lab-card h3,
+  .lab-card-sub {
+    overflow-wrap: break-word;
   }
 
   .banner-rubro-box {
@@ -1258,10 +1323,12 @@
   }
 
   .control-strip {
-    padding: 0.9rem;
+    padding: 0.85rem;
+    gap: 0.65rem;
   }
 
-  .control-group {
+  .control-group,
+  .control-group-range {
     min-width: 0;
     flex: 1 1 100%;
     max-width: 100% !important;
@@ -1271,32 +1338,215 @@
     width: 100%;
   }
 
+  /* Zero horizontal scroll on BI panel tabs: wrap into clean 2-col touch grid */
+  .demo-body .branch-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .demo-body .branch-pill {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    padding: 0.55rem 0.5rem;
+    font-size: 0.77rem;
+    line-height: 1.2;
+    min-height: 42px;
+  }
+
   .retail-products-grid,
   .logistics-board,
   .arch-canvas,
   .warehouse-grid,
   .kpi-row-3,
-  .kpi-row-4 {
-    grid-template-columns: 1fr;
+  .kpi-row-4,
+  .alerts-strip-grid,
+  .gauge-bars-split,
+  .supplier-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .kpi-row-4,
+  .kpi-row-3 {
+    gap: 0.65rem;
+  }
+
+  .stat-tile {
+    padding: 0.85rem 0.95rem;
+    min-width: 0;
+  }
+
+  .stat-tile-val {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
   }
 
   .lab-card,
   .retail-cart-panel {
-    padding: 1rem;
+    padding: 0.9rem;
+  }
+
+  .lab-card-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .lab-card-head > .live-chip,
+  .lab-card-head > .status-pill,
+  .lab-card-head > .mini-action-btn {
+    align-self: flex-start;
+  }
+
+  .retail-card,
+  .sku-tile,
+  .shipment-card,
+  .lane-col,
+  .arch-stage-card {
+    padding: 0.85rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .retail-card-top,
+  .retail-stock-line,
+  .cart-line,
+  .hbar-top,
+  .shipment-top {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .movement-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.75rem;
+  }
+
+  .movement-main {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .debt-bucket-toggle {
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+    padding: 0.75rem !important;
+  }
+
+  .gauge-svg {
+    width: 100%;
+    max-width: 210px;
+    height: auto;
+  }
+
+  .arch-log-stream {
+    padding: 0.8rem;
+    font-size: 0.72rem;
+  }
+
+  /* Transform ALL tables into stacked zero-horizontal-scroll mobile cards */
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  .demo-table {
+    min-width: 0;
+    width: 100%;
+    display: block;
+  }
+
+  .demo-table thead {
+    display: none;
+  }
+
+  .demo-table tbody {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .demo-table tr {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: #f8fbff;
+  }
+
+  .demo-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.28rem 0;
+    border-bottom: 1px dashed rgba(6, 24, 48, 0.08);
+    text-align: right;
+    font-size: 0.8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .demo-table td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .demo-table td::before {
+    content: attr(data-label);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .demo-table td[colspan] {
+    display: block;
+    text-align: center;
+    border-bottom: 0;
+  }
+
+  .demo-table td[colspan]::before {
+    display: none;
+  }
+
+  .demo-table td .mono-cell,
+  .demo-table td.mono-cell {
+    white-space: normal;
   }
 
   .audit-row-btn {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
+    gap: 0.4rem;
+    padding: 0.7rem;
   }
 
-  .audit-row-btn .status-pill {
-    grid-column: 2;
+  .audit-row-btn .sku-code {
     justify-self: start;
   }
 
+  .audit-row-btn .status-pill {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .audit-inspector {
+    padding: 0.9rem;
+  }
+
   .demo-footer-banner {
-    padding: 1.25rem;
+    padding: 1.1rem;
   }
 
   .demo-footer-banner .btn {
@@ -1307,7 +1557,7 @@
 
 @media (max-width: 460px) {
   .stat-tile-val {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
   }
 
   .qty-btn {
@@ -1316,11 +1566,18 @@
   }
 
   .mini-action-btn {
-    min-height: 34px;
-    padding: 0.35rem 0.65rem;
+    min-height: 36px;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.76rem;
+    white-space: normal;
+    text-align: center;
   }
 
   .pipeline-bar-track {
     height: 26px;
+  }
+
+  .pipeline-seg {
+    font-size: 0.64rem;
   }
 }

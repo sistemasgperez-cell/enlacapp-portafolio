@@ -1211,6 +1211,12 @@ body.is-cinema-landscape .cinema-frame .cinema-viewport {
 }
 
 @media (max-width: 720px) {
+  .cinema-phases-bar,
+  .cinema-phases-bar.is-4-phases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
   .videos-main {
     padding: 0.75rem 0 3.2rem;
   }
