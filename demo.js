@@ -213,17 +213,61 @@ function createSeedState(branchId) {
 
     case "reportes-vs-dashboards":
       return {
-        activePanel: "ventas", // 'ventas' | 'compras' | 'facturacion' | 'cobranza' | 'metas'
+        activePanel: "ventas", // 'ventas' | 'compras' | 'facturacion' | 'cobranza' | 'metas' | 'alertas'
         branchFilter: "Todas",
         clientFilter: "Todos",
         sellerFilter: "Todos",
         periodFilter: "Mes actual",
         selectedFindingId: "AUD-1",
         inventorySummary: { totalUnits: 1420, lowStock: 18, expiringLots: 4 },
+        alerts: [
+          {
+            id: "AL-1",
+            severity: "critica",
+            category: "Cobranza CxC",
+            title: "Mora > 45 días · Salud Integral C.A.",
+            detail: "2 facturas vencidas sin abono registrado en el sistema administrativo.",
+            branch: "Sucursal Norte",
+            impact: "$3,820",
+            reviewed: false,
+          },
+          {
+            id: "AL-2",
+            severity: "preventiva",
+            category: "Inventario",
+            title: "14 SKUs bajo mínimo y 4 lotes por vencer",
+            detail: "SKU FAR-890 acumula 42 días sin salida con vencimiento próximo.",
+            branch: "Sucursal Centro",
+            impact: "14 SKUs",
+            reviewed: false,
+          },
+          {
+            id: "AL-3",
+            severity: "critica",
+            category: "Facturación",
+            title: "Diferencia de precio en 3 facturas (#FAC-8842)",
+            detail: "Desviación detectada en turno mañana respecto a lista vigente.",
+            branch: "Sucursal Este",
+            impact: "-$145",
+            reviewed: false,
+          },
+          {
+            id: "AL-4",
+            severity: "preventiva",
+            category: "Metas",
+            title: "Sucursal Norte al 82% de la meta mensual",
+            detail: "Brecha de $2,280 faltando 4 días hábiles para el cierre.",
+            branch: "Sucursal Norte",
+            impact: "82%",
+            reviewed: false,
+          },
+        ],
         dailyMoves: [
-          { id: "V-904", type: "Venta", client: "Clínica El Este", branch: "Sucursal Este", seller: "Marcos Silva", amount: 1450, time: "09:40" },
-          { id: "CB-412", type: "Cobro CxC", client: "Seguros Horizonte", branch: "Sucursal Centro", seller: "Carla Ruiz", amount: 850, time: "10:15" },
-          { id: "V-908", type: "Venta", client: "Salud Integral C.A.", branch: "Sucursal Norte", seller: "Pedro León", amount: 690, time: "11:05" },
+          { id: "FAC-9401", type: "Venta", client: "Clínica El Este", branch: "Sucursal Este", seller: "Marcos Silva", amount: 1450, time: "08:42" },
+          { id: "COB-412", type: "Cobro CxC", client: "Seguros Horizonte", branch: "Sucursal Centro", seller: "Carla Ruiz", amount: 850, time: "09:15" },
+          { id: "OC-899", type: "Compra (+180 u.)", client: "Droguería Nena", branch: "Sucursal Norte", seller: "Pedro León", amount: 5030, time: "09:50" },
+          { id: "FAC-9408", type: "Venta", client: "Clínica El Este", branch: "Sucursal Este", seller: "Marcos Silva", amount: 920, time: "10:28" },
+          { id: "NC-104", type: "Nota Crédito", client: "Salud Integral C.A.", branch: "Sucursal Norte", seller: "Pedro León", amount: -145, time: "11:05" },
         ],
         purchases: [
           { oc: "OC-891", supplier: "Droguería Nena", branch: "Sucursal Este", units: 420, total: 12450, status: "Recibida" },
@@ -295,8 +339,49 @@ function createSeedState(branchId) {
 
     case "arquitectura-integral":
       return {
-        erpName: "Saint Enterprise",
-        activePulseStage: 3,
+        erpName: "Profit Plus",
+        activePulseStage: 4,
+        expandedDebtBuckets: { "0-15": false, "15-20": false, "20+": true },
+        weeklySales: [
+          { label: "Semana 1", amount: 11400, delta: "+6.2%" },
+          { label: "Semana 2", amount: 13250, delta: "+16.2%" },
+          { label: "Semana 3", amount: 12680, delta: "-4.3%" },
+          { label: "Semana 4", amount: 15920, delta: "+25.5%" },
+        ],
+        debtBuckets: [
+          {
+            id: "0-15",
+            label: "0 a 15 días de deuda",
+            tone: "optimo",
+            total: 8420,
+            items: [
+              { client: "Supermercado Andino C.A.", doc: "FAC-4452", date: "16/12", days: 6, billed: 4200, paid: 1080, balance: 3120 },
+              { client: "Bodegón La Colina", doc: "FAC-4458", date: "11/12", days: 11, billed: 3600, paid: 800, balance: 2800 },
+              { client: "Inversiones El Valle C.A.", doc: "FAC-4461", date: "08/12", days: 14, billed: 4050, paid: 1550, balance: 2500 },
+            ],
+          },
+          {
+            id: "15-20",
+            label: "15 a 20 días de deuda",
+            tone: "alerta",
+            total: 4190,
+            items: [
+              { client: "Distribuidora Los Andes", doc: "FAC-4398", date: "05/12", days: 17, billed: 3490, paid: 1000, balance: 2490 },
+              { client: "Inversiones El Valle C.A.", doc: "FAC-4410", date: "03/12", days: 19, billed: 2550, paid: 850, balance: 1700 },
+            ],
+          },
+          {
+            id: "20+",
+            label: "20 a más días de deuda",
+            tone: "critico",
+            total: 5640,
+            items: [
+              { client: "Comercializadora Lara C.A.", doc: "FAC-4312", date: "24/11", days: 28, billed: 3840, paid: 1200, balance: 2640 },
+              { client: "Abastos San José", doc: "FAC-4335", date: "28/11", days: 24, billed: 2450, paid: 600, balance: 1850 },
+              { client: "Mercado Central Mayorista", doc: "FAC-4349", date: "01/12", days: 21, billed: 1950, paid: 800, balance: 1150 },
+            ],
+          },
+        ],
         stageStats: {
           1: { packets: 14, items: 128 },
           2: { packets: 11, items: 96 },
@@ -311,15 +396,15 @@ function createSeedState(branchId) {
             event: "Pedido móvil desde Catálogo Web",
             items: 18,
             stage: 2,
-            erp: "Saint Enterprise",
+            erp: "Profit Plus",
           },
           {
             id: "TX-702",
             time: "11:05",
-            event: "Lectura segura para Dashboard Gerencial",
+            event: "Lectura segura para Dashboard de Ventas y Deudas",
             items: 45,
             stage: 4,
-            erp: "Saint Enterprise",
+            erp: "Profit Plus",
           },
           {
             id: "TX-703",
@@ -327,7 +412,7 @@ function createSeedState(branchId) {
             event: "Validación logística de Pre-facturación",
             items: 24,
             stage: 3,
-            erp: "Saint Enterprise",
+            erp: "Profit Plus",
           },
         ],
       };
@@ -1398,12 +1483,18 @@ function renderAuditSystem(branch, root) {
       ? 0.65
       : 1;
 
+  const visibleAlerts = state.alerts.filter(
+    (a) => state.branchFilter === "Todas" || a.branch === state.branchFilter
+  );
+  const openAlertsCount = visibleAlerts.filter((a) => !a.reviewed).length;
+
   const panelTabs = [
     { id: "ventas", label: "📈 Ventas" },
     { id: "compras", label: "🛒 Compras e Inventario" },
     { id: "facturacion", label: "🧾 Facturación y Auditoría" },
     { id: "cobranza", label: "💳 Cobranza (CxC)" },
     { id: "metas", label: "🎯 Metas" },
+    { id: "alertas", label: `🔔 Alertas (${openAlertsCount})` },
   ];
 
   const visiblePurchases = state.purchases.filter(
@@ -1526,7 +1617,89 @@ function renderAuditSystem(branch, root) {
         </div>
       </div>
     `;
+  } else if (state.activePanel === "alertas") {
+    activePanelContent = `
+      <div class="lab-card" style="display:grid;gap:0.9rem;">
+        <div class="lab-card-head" style="margin-bottom:0;">
+          <div>
+            <h2>🔔 Centro de Alertas Automáticas (${openAlertsCount} activa/s)</h2>
+            <p class="lab-card-sub">Detectadas automáticamente al leer los movimientos del sistema administrativo (${escapeHtml(state.branchFilter)}).</p>
+          </div>
+          <span class="status-pill ${openAlertsCount ? "status-critico" : "status-optimo"}">
+            ${openAlertsCount ? `${openAlertsCount} por atender` : "Todo atendido ✓"}
+          </span>
+        </div>
+        <div class="movement-feed" style="max-height:none;">
+          ${visibleAlerts
+            .map(
+              (a) => `
+            <div class="movement-item" style="flex-wrap:wrap;align-items:flex-start;border-left:4px solid ${
+              a.reviewed ? "#059669" : a.severity === "critica" ? "#dc2626" : "#d97706"
+            };">
+              <div style="flex:1 1 240px;">
+                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                  <span class="status-pill ${
+                    a.reviewed ? "status-optimo" : a.severity === "critica" ? "status-critico" : "status-baja-rotacion"
+                  }">
+                    ${a.reviewed ? "✓ Revisada" : a.severity === "critica" ? "🔴 Crítica" : "🟠 Preventiva"}
+                  </span>
+                  <strong>${escapeHtml(a.title)}</strong>
+                </div>
+                <div style="font-size:0.78rem;color:#475569;margin-top:0.2rem;">
+                  ${escapeHtml(a.category)} · ${escapeHtml(a.branch)} · ${escapeHtml(a.detail)}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <strong class="mono-cell" style="color:${a.severity === "critica" ? "#dc2626" : "#b45309"};">${escapeHtml(a.impact)}</strong>
+                <button type="button" class="mini-action-btn" data-fv-ack-alert="${escapeHtml(a.id)}">
+                  ${a.reviewed ? "Reabrir" : "✓ Marcar revisada"}
+                </button>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
   }
+
+  const alertsStripCard =
+    state.activePanel !== "alertas"
+      ? `
+    <div class="lab-card" style="display:grid;gap:0.75rem;">
+      <div class="lab-card-head" style="margin-bottom:0;">
+        <div>
+          <h3>🔔 Alertas Detectadas del Sistema Administrativo (${openAlertsCount} activa/s)</h3>
+          <p class="lab-card-sub">Monitoreo automático sobre cobranza vencida, inventario bajo mínimo, facturación y metas.</p>
+        </div>
+        <button type="button" class="mini-action-btn" data-fv-panel="alertas">Ver panel de alertas →</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.65rem;">
+        ${visibleAlerts
+          .map(
+            (a) => `
+          <div style="padding:0.7rem 0.85rem;border-radius:12px;background:${
+            a.reviewed ? "#f0fdf4" : a.severity === "critica" ? "#fef2f2" : "#fffbeb"
+          };border:1px solid ${
+              a.reviewed ? "#bbf7d0" : a.severity === "critica" ? "#fecaca" : "#fde68a"
+            };display:grid;gap:0.25rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+              <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;color:${
+                a.reviewed ? "#059669" : a.severity === "critica" ? "#dc2626" : "#b45309"
+              };">${a.reviewed ? "✓ Revisada" : a.severity === "critica" ? "🔴 Crítica" : "🟠 Preventiva"} · ${escapeHtml(a.category)}</span>
+              <strong class="mono-cell" style="font-size:0.8rem;">${escapeHtml(a.impact)}</strong>
+            </div>
+            <strong style="font-size:0.83rem;color:#061830;">${escapeHtml(a.title)}</strong>
+            <span style="font-size:0.74rem;color:#475569;">${escapeHtml(a.branch)} · ${escapeHtml(a.detail)}</span>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    </div>
+  `
+      : "";
 
   const filteredDailyMoves = state.dailyMoves.filter(
     (m) =>
@@ -1539,16 +1712,17 @@ function renderAuditSystem(branch, root) {
     <div class="lab-card" style="display:grid;gap:0.8rem;">
       <div class="lab-card-head" style="margin-bottom:0;">
         <div>
-          <h3>📝 Operación Diaria Reflejada en el Sistema (${filteredDailyMoves.length} movimiento/s)</h3>
+          <h3>🔄 Vista de Movimientos Cargados desde el Sistema Administrativo (${filteredDailyMoves.length} registro/s)</h3>
           <p class="lab-card-sub">
-            Filtro activo: ${escapeHtml(state.clientFilter)} · ${escapeHtml(state.branchFilter)} · ${escapeHtml(state.sellerFilter)} · ${escapeHtml(state.periodFilter)}
+            Lectura automática (sin tipeo manual) · Filtro: ${escapeHtml(state.clientFilter)} · ${escapeHtml(state.branchFilter)} · ${escapeHtml(state.sellerFilter)} · ${escapeHtml(state.periodFilter)}
           </p>
         </div>
+        <span class="live-chip">Solo Lectura ERP</span>
       </div>
       <div class="table-scroll">
         <table class="demo-table">
           <thead>
-            <tr><th>ID</th><th>Hora</th><th>Movimiento</th><th>Cliente</th><th>Sucursal</th><th>Vendedor</th><th>Monto</th></tr>
+            <tr><th>Doc.</th><th>Hora</th><th>Movimiento</th><th>Cliente / Proveedor</th><th>Sucursal</th><th>Vendedor</th><th>Monto</th></tr>
           </thead>
           <tbody>
             ${
@@ -1559,16 +1733,22 @@ function renderAuditSystem(branch, root) {
                   <tr>
                     <td class="mono-cell">${escapeHtml(m.id)}</td>
                     <td class="mono-cell">${escapeHtml(m.time)}</td>
-                    <td><span class="status-pill ${m.type === "Cobro CxC" ? "status-optimo" : "sku-code"}">${escapeHtml(m.type)}</span></td>
+                    <td><span class="status-pill ${
+                      m.type === "Cobro CxC"
+                        ? "status-optimo"
+                        : m.type === "Nota Crédito"
+                        ? "status-critico"
+                        : "sku-code"
+                    }">${escapeHtml(m.type)}</span></td>
                     <td><strong>${escapeHtml(m.client)}</strong></td>
                     <td>${escapeHtml(m.branch)}</td>
                     <td>${escapeHtml(m.seller)}</td>
-                    <td class="mono-cell">${formatMoney(m.amount)}</td>
+                    <td class="mono-cell">${m.amount < 0 ? `-${formatMoney(Math.abs(m.amount))}` : formatMoney(m.amount)}</td>
                   </tr>
                 `
                     )
                     .join("")
-                : `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:1rem;">Sin movimientos diarios para esta combinación de filtros.</td></tr>`
+                : `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:1rem;">Sin movimientos del sistema administrativo para esta combinación de filtros.</td></tr>`
             }
           </tbody>
         </table>
@@ -1654,23 +1834,23 @@ function renderAuditSystem(branch, root) {
         </select>
       </div>
       <div class="control-group">
-        <label for="aud-sim-event">Registrar operación diaria</label>
+        <label for="aud-sim-event">Simular sincronización desde ERP</label>
         <select id="aud-sim-event" class="control-select">
-          <option value="sale-peak">🧾 Venta diaria (+$640 · Marcos Silva)</option>
-          <option value="inv-purchase">📦 Recepción compra (+180 u. inventario)</option>
-          <option value="cxc-payment">💳 Cobro / Abono CxC (+$520 · Carla Ruiz)</option>
-          <option value="price-diff">⚠ Hallazgo auditoría factura (-$120)</option>
-          <option value="reconcile-all">✓ Conciliar hallazgos pendientes</option>
+          <option value="sale-peak">🔄 Cargar lote de ventas ERP (+$640)</option>
+          <option value="inv-purchase">📦 Cargar recepción de compra ERP (+180 u.)</option>
+          <option value="cxc-payment">💳 Cargar abono CxC desde ERP (+$520)</option>
+          <option value="price-diff">🔔 Detectar nueva alerta de factura (-$120)</option>
+          <option value="reconcile-all">✓ Marcar alertas y hallazgos revisados</option>
         </select>
       </div>
       <button type="button" class="btn btn-primary btn-md" id="audTriggerBtn">
-        ▶ Registrar
+        🔄 Sincronizar
       </button>
     </div>
 
     <div class="kpi-row-4">
       <div class="stat-tile tile-blue">
-        <span class="stat-tile-label">🧾 Ventas (${escapeHtml(state.periodFilter)})</span>
+        <span class="stat-tile-label">🧾 Ventas ERP (${escapeHtml(state.periodFilter)})</span>
         <span class="stat-tile-val">${formatMoney(totalBranchSales * (periodMult === 1 ? 4.8 : periodMult * 4.8))}</span>
         <span class="stat-tile-sub">Meta global: ${goalPct}% cumplida</span>
       </div>
@@ -1685,12 +1865,13 @@ function renderAuditSystem(branch, root) {
         <span class="stat-tile-sub">Por vencer: ${formatMoney(state.collections.dueSoon * periodMult)}</span>
       </div>
       <div class="stat-tile tile-red">
-        <span class="stat-tile-label">⚠ CxC Vencida / Auditoría</span>
-        <span class="stat-tile-val">${formatMoney(state.collections.overdue * periodMult)}</span>
+        <span class="stat-tile-label">🔔 Alertas / CxC Vencida</span>
+        <span class="stat-tile-val">${openAlertsCount} alerta/s · ${formatMoney(state.collections.overdue * periodMult)}</span>
         <span class="stat-tile-sub">Desviación abierta: ${formatMoney(pendingImpact)}</span>
       </div>
     </div>
 
+    ${alertsStripCard}
     ${activePanelContent}
     ${dailyMovesCard}
 
@@ -1816,6 +1997,16 @@ function renderAuditSystem(branch, root) {
     });
   });
 
+  root.querySelectorAll("[data-fv-ack-alert]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const al = state.alerts.find((a) => a.id === btn.dataset.fvAckAlert);
+      if (!al) return;
+      al.reviewed = !al.reviewed;
+      showToast(al.reviewed ? `Alerta "${al.title}" marcada como revisada.` : `Alerta "${al.title}" reabierta.`);
+      renderAuditSystem(branch, root);
+    });
+  });
+
   document.getElementById("aud-client-filter")?.addEventListener("change", (e) => {
     state.clientFilter = e.target.value;
     showToast(`Filtro aplicado: Cliente "${state.clientFilter}".`);
@@ -1901,7 +2092,10 @@ function renderAuditSystem(branch, root) {
       state.findings.forEach((f) => {
         f.status = "Conciliado";
       });
-      showToast("Todos los hallazgos fueron conciliados en el cierre.");
+      state.alerts.forEach((a) => {
+        a.reviewed = true;
+      });
+      showToast("Todas las alertas y hallazgos fueron marcados como revisados.");
     }
     renderAuditSystem(branch, root);
   });
@@ -2084,7 +2278,148 @@ function renderArchitectureSystem(branch, root) {
           .join("")}
       </div>
     </div>
+
+    <!-- Dashboard Final Alimentos Andinos: Ventas Semana a Semana + Intervalos de Deudas Expandibles -->
+    ${(() => {
+      const totalWeeklySales = state.weeklySales.reduce((s, w) => s + w.amount, 0);
+      const maxWeekSale = Math.max(...state.weeklySales.map((w) => w.amount), 1);
+      const totalDebt = state.debtBuckets.reduce((s, b) => s + b.total, 0);
+      return `
+      <div class="command-split">
+        <!-- Ventas Semana a Semana -->
+        <div class="lab-card" style="display:grid;gap:1rem;align-content:start;">
+          <div class="lab-card-head" style="margin-bottom:0;">
+            <div>
+              <h3>📈 Dashboard Alimentos Andinos · Ventas Semana a Semana</h3>
+              <p class="lab-card-sub">Lectura automática desde ${escapeHtml(state.erpName)} · Total del mes: <strong>${formatMoney(totalWeeklySales)}</strong></p>
+            </div>
+            <span class="live-chip">+14.8% mensual</span>
+          </div>
+
+          <div class="bar-chart-list">
+            ${state.weeklySales
+              .map((w, idx) => {
+                const pct = Math.round((w.amount / maxWeekSale) * 100);
+                const barBg =
+                  idx === state.weeklySales.length - 1
+                    ? "linear-gradient(90deg,#f59e0b,#d97706)"
+                    : "linear-gradient(90deg,#0056B3,#00B4D8)";
+                return `
+                  <div>
+                    <div class="hbar-top">
+                      <span><strong>${escapeHtml(w.label)}</strong> · <span style="font-size:0.76rem;color:${
+                        w.delta.startsWith("-") ? "#dc2626" : "#059669"
+                      };font-weight:700;">${escapeHtml(w.delta)}</span></span>
+                      <span class="mono-cell">${formatMoney(w.amount)}</span>
+                    </div>
+                    <div class="hbar-track">
+                      <div class="hbar-fill" style="width:${pct}%;background:${barBg};"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+
+          <div class="kpi-row-3" style="grid-template-columns:repeat(3,1fr);">
+            <div class="stat-tile tile-blue" style="padding:0.7rem;">
+              <span class="stat-tile-label">Total mes</span>
+              <span class="stat-tile-val" style="font-size:1.05rem;">${formatMoney(totalWeeklySales)}</span>
+            </div>
+            <div class="stat-tile tile-cyan" style="padding:0.7rem;">
+              <span class="stat-tile-label">Prom. semanal</span>
+              <span class="stat-tile-val" style="font-size:1.05rem;">${formatMoney(totalWeeklySales / state.weeklySales.length)}</span>
+            </div>
+            <div class="stat-tile tile-amber" style="padding:0.7rem;">
+              <span class="stat-tile-label">Cartera CxC</span>
+              <span class="stat-tile-val" style="font-size:1.05rem;">${formatMoney(totalDebt)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intervalos de Deudas con Detalles Expandibles -->
+        <div class="lab-card" style="display:grid;gap:0.85rem;align-content:start;">
+          <div class="lab-card-head" style="margin-bottom:0;">
+            <div>
+              <h3>⏱ Antigüedad de Deudas por Intervalo (Detalles Expandibles)</h3>
+              <p class="lab-card-sub">Haz clic en cualquier intervalo (0–15, 15–20 o 20+ días) para desplegar clientes, facturas y saldos.</p>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:0.7rem;">
+            ${state.debtBuckets
+              .map((bucket) => {
+                const isOpen = !!state.expandedDebtBuckets[bucket.id];
+                const pillClass =
+                  bucket.tone === "optimo"
+                    ? "status-optimo"
+                    : bucket.tone === "alerta"
+                    ? "status-baja-rotacion"
+                    : "status-critico";
+                const borderColor =
+                  bucket.tone === "optimo" ? "#10b981" : bucket.tone === "alerta" ? "#f59e0b" : "#dc2626";
+                return `
+                <div style="border:1.5px solid rgba(6,24,48,0.12);border-left:5px solid ${borderColor};border-radius:14px;overflow:hidden;background:#ffffff;">
+                  <button
+                    type="button"
+                    data-arch-bucket="${escapeHtml(bucket.id)}"
+                    aria-expanded="${isOpen ? "true" : "false"}"
+                    style="width:100%;border:0;background:${isOpen ? "#f8fbff" : "#ffffff"};padding:0.8rem 0.95rem;display:flex;justify-content:space-between;align-items:center;gap:0.7rem;cursor:pointer;text-align:left;"
+                  >
+                    <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                      <span style="font-weight:900;color:#0056b3;">${isOpen ? "▾" : "▸"}</span>
+                      <strong style="font-size:0.92rem;color:#061830;">${escapeHtml(bucket.label)}</strong>
+                      <span class="status-pill ${pillClass}">${bucket.items.length} cuenta(s)</span>
+                    </div>
+                    <strong class="mono-cell" style="font-size:0.98rem;color:#061830;">Saldo: ${formatMoney(bucket.total)}</strong>
+                  </button>
+                  ${
+                    isOpen
+                      ? `
+                    <div class="table-scroll" style="border-top:1px solid rgba(6,24,48,0.08);padding:0.5rem 0.75rem 0.75rem;">
+                      <table class="demo-table">
+                        <thead>
+                          <tr><th>Cliente</th><th>Factura</th><th>Días</th><th>Facturado</th><th>Abonado</th><th>Saldo</th></tr>
+                        </thead>
+                        <tbody>
+                          ${bucket.items
+                            .map(
+                              (item) => `
+                            <tr>
+                              <td><strong>${escapeHtml(item.client)}</strong></td>
+                              <td class="mono-cell">${escapeHtml(item.doc)}</td>
+                              <td class="mono-cell">${item.days} d</td>
+                              <td class="mono-cell">${formatMoney(item.billed)}</td>
+                              <td class="mono-cell" style="color:#059669;">${formatMoney(item.paid)}</td>
+                              <td class="mono-cell"><strong>${formatMoney(item.balance)}</strong></td>
+                            </tr>
+                          `
+                            )
+                            .join("")}
+                        </tbody>
+                      </table>
+                    </div>
+                  `
+                      : ""
+                  }
+                </div>
+              `;
+              })
+              .join("")}
+          </div>
+        </div>
+      </div>
+      `;
+    })()}
   `;
+
+  root.querySelectorAll("[data-arch-bucket]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.archBucket;
+      state.expandedDebtBuckets[id] = !state.expandedDebtBuckets[id];
+      renderArchitectureSystem(branch, root);
+    });
+  });
 
   document.getElementById("arch-erp")?.addEventListener("change", (e) => {
     state.erpName = e.target.value;
